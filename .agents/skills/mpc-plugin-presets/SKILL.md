@@ -1,15 +1,53 @@
 ---
 name: mpc-plugin-presets
-description: Add factory presets (built-in programs) to an MPC plugin, or explain MPC preset (.xpl) files. Use when the user asks for presets, patches, programs, an init patch or a sound bank for their plugin.
+description: Add factory presets to an MPC plugin: built-in programs (addProgram) and MPC preset files (.xpl) organised by number, group and folder, made with tools/presets.py. Use when the user asks for presets, patches, programs, an init patch, a sound bank or a preset library, wants presets in folders, or has saved presets on the MPC to bring into the project, or when a plugin changes and its presets need updating.
 ---
 
 # Presets
 
-The reliable mechanism is built-in programs declared in code. They appear in the MPC's preset selector and are stored by number in projects.
+Two mechanisms; the user usually wants both. Read `docs/presets.md` for the full explanation (numbering rules, groups and folders, why presets belong to one install, the file format).
 
-1. Get the parameter order: `.sdk-tools/host_sim build/native/<slug>.dylib dump` (or read the constructor's `addParam` order).
-2. In the constructor, after all `addParam` calls, add one `addProgram("Name", { plain values in parameter order })` per preset. Values are plain (Hz, dB, 0/1 for bools, choice index for choices), not normalised. Make program 0 a sensible "Init".
-3. Keep lists complete and in order; a comment per value helps future edits. 8–16 presets covering distinct uses is a good factory set.
-4. Rebuild, then verify with `dump` (it lists program names) and `test`.
+| | Built-in programs | MPC preset files (`.xpl`) |
+|---|---|---|
+| Where | `addProgram("Name", {values})` in the C++ | `plugins/<Name>/presets/presets.json`, made into `Presets/*.xpl` by the build |
+| Good for | A few starting points that work in every host | An organised library: folders, groups, numbering; many sounds |
 
-`.xpl` preset files are the MPC's user-saved preset format; they are tied to the plugin's path on the device and are not browsed from inside a plugin folder, so the SDK does not generate them. Details and the XML layout: `docs/presets.md`.
+## Decide what to make
+
+- A few presets (up to ~8) and no folders wanted: built-in programs only.
+- More than that, folders or groups, or "a preset library": **both**. Keep `Init` and 3-4 key sounds as `addProgram` (so the plugin has programs in every host), and put the whole library in `presets.json`, using `"base": "program:<Name>"` so the values are written once.
+- Never put the same values in two places by hand when `base` can share them. The programs are not checked against the plugin like `presets.json` is: after a parameter change, update them by hand.
+
+## Built-in programs
+
+1. Get parameter order and ids: `.sdk-tools/host_sim plugins/<Name>/build/native/<slug>.dylib describe` (ids, kinds, ranges, choices, programs).
+2. After the `addParam` calls: one `addProgram("Name", { plain values in parameter order })` each. Plain values (Hz, dB, 0/1, choice index). Program 0 is a sensible `Init`.
+3. Rebuild; check with `host_sim ... dump` and `test`.
+
+## MPC preset files
+
+```
+python tools/presets.py init plugins/<Name> --from-programs   # or without the flag for a one-preset skeleton
+ ... edit plugins/<Name>/presets/presets.json ...
+python tools/presets.py list plugins/<Name>                     # numbers, groups, folders, file names
+python tools/build.py plugins/<Name>                            # makes <output folder>/Presets/*.xpl (and validates them)
+python tools/presets.py check plugins/<Name>                    # values valid? files consistent and not stale?
+```
+
+`presets.json`: `{"presets": [ {"name", "folder"?, "group"?, "number"?, "base"?, "values"?} ]}`; the order of the file is the order of the presets. Rules to apply every time:
+
+- **Keys in `values` are parameter ids** (the first argument of `floatParam("cutoff", ...)`), not screen names. Choices by **label** (`"Saw"`), switches `true`/`false`, everything else a plain number in the parameter's units. Leave a value out to keep the base/default. The tool rejects bad ids and out-of-range values and says what to fix; fix `presets.json`, never the generated files.
+- **Numbers and names**: numbering is automatic (first is 1; set `"number": 0` on `Init` by convention); numbers must increase. The MPC splits file names at `-`, so a `-` in a name becomes a space (the tool tells you). **A group needs a folder.** Only numbered files (all of ours) can have groups and folders.
+- **Folders** by kind of sound (`Bass`, `Pads`, `Leads`, `Keys`, `FX`); a `group` above them only for large libraries (`Factory`, ...). Keep each folder's presets together in the file, strongest sounds first, 8-16 distinct sounds is a good first set.
+- Presets from the MPC: `python tools/presets.py import plugins/<Name> "<saved>.xpl"` adds them to `presets.json` (by id, with labels); then set their `number`/position.
+
+## Presets belong to one install (tell the user)
+
+A preset only loads if its `file` is the exact path of the plugin's library on that machine. The build leaves a marker; **`tools/mpc_local.py install` and `tools/mpc_remote.py add`/`update` fill in the real path** as they install (only with the user's agreement, as always). Consequences to state plainly:
+
+- A folder copied by hand, a USB drive that was renamed, or a zip leaves presets that will not load (the plugin and its built-in programs still work). `package.py` leaves `Presets/` out of a zip for this reason; do not use `--include-presets` unless the user asks. For a hand copy: `python tools/presets.py retarget "<plugin folder>" --library "<final path of the library>"`.
+- Desktop software: the sounds browser lists them; standalone MPCs are not yet confirmed. Say that when handing over.
+
+## After any change to the plugin
+
+Rebuild: `build.py` remakes every preset from `presets.json`, so presets built by the SDK are never stale. If the build fails with an unknown id, a value out of range or a missing choice label, that is the plugin change showing up: fix `presets.json` (see the table in `docs/presets.md`, "If you change the plugin"). Run `presets.py check plugins/<Name>`; on an installed copy, `presets.py check "<installed folder>" --project plugins/<Name>` (reports STALE files, a wrong library path, a different plugin). Renaming the plugin or changing its `uid` orphans presets users saved on the MPC: never change `uid` after release, and warn before renaming.

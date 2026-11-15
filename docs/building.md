@@ -15,7 +15,7 @@ This:
 3. Copies `plugin.json`, generates (or copies) the `Plugin Skins`, copies the project's `Content/` folder (samples, wavetables, ...) if there is one, writes `version.xml`.
 4. Runs the validator.
 
-Options: `--target native|arm32|arm64|all`, `--desktop`, `--desktop-platforms all|this|<list>`, `--debug`, `--no-ui`, `--no-validate`, `--toolchain zig|gcc|docker`, `--define NAME=VALUE`, `--verbose`.
+Options: `--no-presets` (skip making `Presets/` from `presets/presets.json`), `--target native|arm32|arm64|all`, `--desktop`, `--desktop-platforms all|this|<list>`, `--debug`, `--no-ui`, `--no-validate`, `--toolchain zig|gcc|docker`, `--define NAME=VALUE`, `--verbose`.
 
 ### Desktop builds for the MPC software on your computer (`--desktop`)
 

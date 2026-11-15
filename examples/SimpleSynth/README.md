@@ -9,12 +9,13 @@ An 8-voice subtractive synthesizer for the Akai MPC. Instrument, 0 in / 2 out, M
 | Amp | ADSR, velocity sensitivity, master volume |
 | Modulation | LFO (5 shapes) to pitch and filter, free Hz or tempo-synced to the MPC sequencer, mod wheel vibrato |
 | Performance | glide (portamento), pitch bend with adjustable range, sustain pedal, voice stealing |
-| Programs | Init Saw, Fat Bass, Soft Pad, Pluck |
+| Presets | Init, Fat Bass, Sub Thump, Soft Pad, Pluck, Bright Pluck (MPC preset files) |
 
 ## Files
 
 - `plugin.json` - manifest. `uid` "MxSy" equals `MPC_FOURCC('M','x','S','y')` in the source.
 - `src/SimpleSynth.cpp` - the whole plugin (one file, ~330 lines).
+- `presets/presets.json` - the factory presets, made into MPC preset files (`Presets/*.xpl`) by the build with `tools/presets.py`. See `docs/presets.md`.
 - `ui.json` - four screen pages: OSC, FILTER, AMP, LFO. The LFO page shows "LFO Rate" only when "LFO Sync" is Off and "LFO Div" only when it is On (`visibleWhen`).
 
 Build and test with the SDK tools:
@@ -26,7 +27,7 @@ python tools/build.py examples/SimpleSynth
 ## How the source is structured
 
 1. **Parameters**: an `enum Params { kOsc1Wave, ... kNumParams }` and the constructor adds them in the same order, so `get(kCutoff)` always hits the right one. A `mpc::log()` check warns if the two drift apart.
-2. **Programs**: a small lambda copies every parameter's default into a vector and overrides a few values, then calls `addProgram()`. Nothing else is needed; the framework stores and recalls them.
+2. **Presets**: no built-in programs. The factory sounds are MPC preset files made from `presets/presets.json`, and a plugin ships one or the other, never both (`docs/presets.md`). For built-in programs with `addProgram()`, see `examples/StereoDelay` and `examples/DrumSynth`.
 3. **Voice**: a `struct Voice` holds two `PolyBlepOsc`, one `SVF`, two `ADSR`, a `Smoother` for glide and the note/velocity. `VoiceAllocator<8>` decides which voice to use (oldest released voice first), handles the sustain pedal and pitch bend.
 4. **Sample-accurate MIDI**: `process()` walks the events in order, renders audio up to each event's `sampleOffset`, then applies the event.
 5. **Control rate**: pitch, cutoff modulation and the filter's `tan()` run every 16 samples; envelopes, oscillators and the filter core run every sample. This keeps CPU low without audible stepping.

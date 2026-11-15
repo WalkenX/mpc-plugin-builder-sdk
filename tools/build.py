@@ -58,6 +58,7 @@ DOCKER_IMAGE = "mpc-plugin-sdk-cross"
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import signing  # noqa: E402  (tools/signing.py)
+import presets  # noqa: E402  (tools/presets.py)
 
 IS_WINDOWS = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
@@ -815,6 +816,30 @@ def validate(out_dir, params_json):
 # main
 # ---------------------------------------------------------------------------
 
+def make_presets(project, out_dir, native_ok, skip):
+    """Makes <output folder>/Presets/*.xpl from <project>/presets/presets.json (see tools/presets.py). Returns how many.
+    The folder is always regenerated, so it is never out of date with the plugin."""
+    target = os.path.join(out_dir, "Presets")
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+    if not os.path.isfile(os.path.join(project, presets.SOURCE_REL)):
+        return 0
+    if skip:
+        log("  --no-presets: Presets/ not made")
+        return 0
+    if not native_ok:
+        warn("presets/presets.json was not turned into preset files: they are made by running the plugin, which needs the "
+             "native build (it was skipped)")
+        return 0
+    try:
+        resolved = presets.build(project, out_folder=out_dir, rep=presets.Report())
+    except presets.PresetError as e:
+        raise BuildError("presets/presets.json: %s" % e)
+    log("  made %d MPC preset file%s in Presets/ (their library path is filled in when the plugin is installed)"
+        % (len(resolved), "" if len(resolved) == 1 else "s"))
+    return len(resolved)
+
+
 def desktop_summary(builder, desktop_libs, desktop_keys, out_dir):
     """Says how each desktop library is signed, whether it will work on THIS computer, and what is needed to share it."""
     log("")
@@ -923,6 +948,7 @@ def parse_args(argv):
     ap.add_argument("--toolchain", choices=["zig", "gcc", "docker"], default="zig",
                     help="zig (default, downloads itself), gcc (system cross compilers), docker (tools/docker image)")
     ap.add_argument("--debug", action="store_true", help="build with -O0 -g and keep symbols")
+    ap.add_argument("--no-presets", action="store_true", help="do not make MPC preset files from presets/presets.json")
     ap.add_argument("--no-ui", action="store_true", help="do not generate Plugin Skins (skins/ is still copied if present)")
     ap.add_argument("--no-validate", action="store_true", help="skip tools/validate.py at the end")
     ap.add_argument("--define", action="append", metavar="NAME=VALUE", help="extra -D preprocessor define (repeatable)")
@@ -1032,6 +1058,8 @@ def main(argv=None):
         n_content = copy_content(project, out_dir)
         if n_content:
             log("  copied %d file%s from Content/ into Content/" % (n_content, "" if n_content == 1 else "s"))
+
+        make_presets(project, out_dir, native_ok, args.no_presets)
 
         # 6. version.xml ----------------------------------------------------
         n += 1

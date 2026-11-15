@@ -21,7 +21,7 @@ Use the skills in `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex); 
 | `mpc-plugin-package` | Zip with install instructions for sharing |
 | `mpc-plugin-deploy` | Install/list/update/remove/export plugins on an MPC over the network (`tools/mpc_remote.py`), and set the MPC up for it; install effects on an MPC Sample through its microSD card (SD Card Access mode) |
 | `mpc-plugin-local` | Build for the MPC desktop software (macOS/Windows, Intel/ARM) and install it on this computer (`tools/mpc_local.py`) |
-| `mpc-plugin-presets` | Built-in programs |
+| `mpc-plugin-presets` | Built-in programs and MPC preset files (`.xpl`, numbered, in folders; `tools/presets.py`) |
 | `mpc-plugin-troubleshoot` | Problems on the MPC or with the tools |
 
 ## The workflow, every time
@@ -71,7 +71,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Full UI format | `docs/ui-reference.md` |
 | Toolchains, flags, desktop builds | `docs/building.md` |
 | Testing and installing | `docs/install-and-test.md` |
-| Presets | `docs/presets.md` |
+| Presets (programs, `.xpl` files, numbering, folders, retargeting) | `docs/presets.md` |
 | Problems | `docs/troubleshooting.md` |
 | Legal, JUCE question, community | `docs/faq-and-legal.md` |
 | Worked examples | `examples/SimpleSynth`, `examples/StereoDelay`, `examples/DrumSynth` |

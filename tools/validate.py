@@ -16,6 +16,7 @@ Checks (printed as OK / WARN / ERROR lines; exit code 1 when any ERROR, --strict
   * MPC Sample Knob FX: shortName, knobs / shiftKnobs (up to 3 each, parameter indices in range, labels),
     printed as the resolved knob -> parameter mapping
   * Plugin Skins: TUI.json / Q-Links.json structure, parameter handles in range, Q-Link values, tabs, images
+  * Presets/ (MPC preset files, if any): names and numbers, the plugin each file is for, its saved state
   * version.xml: parses; <uiversion> must be <= 0.1.0.0
 
 Standard library only; Python 3.9+.
@@ -61,6 +62,9 @@ class Report:
 
     def ok(self, msg):
         print("OK     " + msg)
+
+    def note(self, msg):
+        print("NOTE   " + msg)
 
     def warn(self, msg):
         self.warnings += 1
@@ -1009,6 +1013,14 @@ def validate(target, params_path=None, strict=False):
         rep.ok("no browser_images: Sounds mode shows a plain tile with the plugin name "
                "(tools/make_tile.py makes one, see docs/plugin-images.md)")
     check_version_xml(rep, folder, has_skins)
+
+    if pj and os.path.isdir(os.path.join(folder, "Presets")):
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import presets
+            presets.check_folder(folder, presets.load_manifest(folder), rep)
+        except Exception as e:  # a problem in the checker must not stop validation
+            rep.warn("could not check Presets/: %s" % e)
 
     content = os.path.join(folder, "Content")
     if os.path.isdir(content):

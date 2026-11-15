@@ -14,6 +14,7 @@ Every plugin is one folder, named after the manufacturer and plugin name:
 │   ├── <slug>-arm32.so      32-bit ARM build (MPC X, Live, Live II, One, One+, Key 61, Key 37, Force)
 │   └── <slug>-arm64.so      64-bit ARM build (MPC Live III, MPC XL, MPC Sample and later 64-bit products)
 ├── Content/                 optional: your own files (samples, wavetables, impulse responses, presets data)
+├── Presets/                 optional: MPC preset files, NNN-Group-Folder-Name.xpl (see presets.md)
 └── Plugin Skins/            optional: the touch-screen UI and knob mapping
     ├── TUI.json
     ├── Q-Links.json

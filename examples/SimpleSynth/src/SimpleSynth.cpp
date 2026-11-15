@@ -4,7 +4,7 @@
 //
 // What this example demonstrates (search for the [N] markers below):
 //   [1] declaring parameters in an enum + constructor so indices never drift
-//   [2] built-in programs with addProgram()
+//   [2] factory presets as MPC preset files (presets/presets.json), so no addProgram() here
 //   [3] a Voice struct built from framework/dsp pieces and a VoiceAllocator
 //   [4] sample-accurate MIDI: render up to each event's offset, then handle it
 //   [5] "control rate" updates: expensive maths (tan, pow) every 16 samples
@@ -100,25 +100,10 @@ public:
 
         if (numParams() != kNumParams) mpc::log("SimpleSynth: parameter count mismatch (%d vs %d)", numParams(), (int)kNumParams);
 
-        // [2] Built-in programs. Start from the defaults and override a few values.
-        auto program = [this](const char* name, std::initializer_list<std::pair<int, float>> overrides)
-        {
-            std::vector<float> v((size_t)numParams());
-            for (int i = 0; i < numParams(); ++i) v[(size_t)i] = param(i).def;
-            for (const auto& o : overrides) v[(size_t)o.first] = o.second;
-            addProgram(name, std::move(v));
-        };
-        program("Init Saw", {});
-        program("Fat Bass", {{kOsc1Wave, 2}, {kOsc2Wave, 3}, {kOsc2Oct, -1}, {kOsc2Detune, 12}, {kOsc2Level, 80},
-                             {kCutoff, 900}, {kReso, 35}, {kEnvAmount, 70}, {kDrive, 30}, {kFDecay, 250}, {kFSustain, 5},
-                             {kDecay, 300}, {kSustain, 70}, {kRelease, 120}, {kGlide, 60}});
-        program("Soft Pad", {{kOsc1Wave, 2}, {kOsc2Wave, 1}, {kOsc2Detune, -10}, {kOsc2Level, 90},
-                             {kCutoff, 1500}, {kReso, 10}, {kEnvAmount, 30}, {kFAttack, 800}, {kFDecay, 1500}, {kFSustain, 50},
-                             {kAttack, 700}, {kDecay, 1000}, {kSustain, 90}, {kRelease, 1200},
-                             {kLfoShape, 0}, {kLfoRate, 0.4f}, {kLfoFilter, 25}, {kVolume, -10}});
-        program("Pluck", {{kOsc1Wave, 3}, {kPulseWidth, 25}, {kOsc2Wave, 2}, {kOsc2Oct, 1}, {kOsc2Level, 40},
-                          {kCutoff, 600}, {kReso, 30}, {kEnvAmount, 90}, {kKeyTrack, 100}, {kFDecay, 120}, {kFSustain, 0},
-                          {kDecay, 400}, {kSustain, 0}, {kRelease, 150}, {kVelSens, 100}});
+        // [2] Factory presets live in presets/presets.json and are shipped as MPC preset files (.xpl) in the
+        //     plugin folder's Presets/ (tools/presets.py, docs/presets.md). A plugin ships those OR built-in
+        //     programs (addProgram), never both, so there are no addProgram() calls here. StereoDelay and
+        //     DrumSynth show built-in programs.
     }
 
     // ----- lifecycle --------------------------------------------------------

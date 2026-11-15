@@ -31,6 +31,9 @@ jobs:
           python tools/build.py examples/StereoDelay --desktop
           python tools/mpc_local.py install examples/StereoDelay --folder "$RUNNER_TEMP/vst2" --not-running
           python tools/mpc_local.py list --folder "$RUNNER_TEMP/vst2"
+      - name: Check the MPC preset files of an example
+        shell: bash
+        run: python tools/presets.py check examples/SimpleSynth
       - name: Package one example
         shell: bash
         run: python tools/package.py examples/StereoDelay

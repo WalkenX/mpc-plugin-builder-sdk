@@ -59,6 +59,10 @@ Plugins are installed into `MPC 3/VST2 Plugins` inside your Documents folder (ea
 
 Unlike on a standalone MPC there is no External Plugin Support switch to turn on: the desktop software always looks. **The MPC desktop software must be version 3.10.2 or later**; older versions cannot scan this kind of VST2 plugin, so it will not appear.
 
+### Presets
+
+If the plugin has MPC preset files (`plugins/<Name>/presets/presets.json`, see `docs/presets.md`), the build makes them into `Presets/` in the output folder. A preset only loads if it names the plugin's library by its exact path, so `mpc_local.py install` and `mpc_remote.py add` / `update` point the files at the installed copy for you. Files copied by hand (a USB drive, a zip) need `python tools/presets.py retarget` first or they will not load; the plugin and its built-in programs are not affected.
+
 ## 3. Check the UI
 
 - With no `Plugin Skins`, the MPC shows pages of 16 sliders, one per parameter, with the hardware knobs mapped in order.

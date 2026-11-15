@@ -43,6 +43,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import signing  # noqa: E402  (tools/signing.py)
+import presets  # noqa: E402  (tools/presets.py)
 
 DESKTOP_KEYS = ("macOS-arm64", "macOS-intel64", "windows-intel64", "windows-arm64")
 # Names (lower case) of the MPC desktop application's process. A guess: --running / --not-running override it.
@@ -336,6 +337,20 @@ def cmd_install(args):
         subprocess.run(["xattr", "-dr", "com.apple.quarantine", dst], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elif os.name == "nt":
         signing.make_runnable_win(dst)
+    preset_notes = []
+    if key and presets.has_presets(dst):
+        # A preset file only loads if it names the plugin's library by its exact path on this computer, so say where it is.
+        library = os.path.join(dst, *manifest[key].split("/"))
+        try:
+            n = presets.retarget_folder(dst, library)
+            rep = presets.Report(quiet=True)
+            presets.check_folder(dst, presets.load_manifest(dst), rep)
+            if rep.errors:
+                preset_notes.append(("ERROR", "the preset files could not be made to match this plugin (see above); rebuild the plugin"))
+            else:
+                preset_notes.append(("OK", "%d preset file%s in Presets/ now point at this copy of the plugin" % (n, "" if n == 1 else "s")))
+        except presets.PresetError as e:
+            preset_notes.append(("ERROR", "could not point the preset files at the plugin: %s" % e))
     ok("%s %s in %s" % ("Updated" if existed else "Installed", name, dest_root))
     if not (args.folder or os.environ.get("MPC_LOCAL_VST2_FOLDER")):
         for other in search_folders(args)[1:]:
@@ -344,7 +359,7 @@ def cmd_install(args):
                      "         python tools/mpc_local.py remove \"%s\" --folder \"%s\" --yes" % (other, name, other))
     if key:
         ok("library for this computer (%s): %s" % (key, manifest[key]))
-    for level, msg in problems:
+    for level, msg in problems + preset_notes:
         (ok if level == "OK" else err)(msg)
     print()
     for line in rescan_advice(mpc_running(args)):
