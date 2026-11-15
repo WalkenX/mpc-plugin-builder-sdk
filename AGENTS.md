@@ -21,7 +21,7 @@ Use the skills in `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex); 
 | `mpc-plugin-package` | Zip with install instructions for sharing |
 | `mpc-plugin-deploy` | Install/list/update/remove/export plugins on an MPC over the network (`tools/mpc_remote.py`), and set the MPC up for it; install effects on an MPC Sample through its microSD card (SD Card Access mode) |
 | `mpc-plugin-local` | Build for the MPC desktop software (macOS/Windows, Intel/ARM) and install it on this computer (`tools/mpc_local.py`) |
-| `mpc-plugin-presets` | Built-in programs and MPC preset files (`.xpl`, numbered, in folders; `tools/presets.py`) |
+| `mpc-plugin-presets` | Built-in programs or MPC preset files (one or the other, never both) (`.xpl`, numbered, in folders; `tools/presets.py`) |
 | `mpc-plugin-troubleshoot` | Problems on the MPC or with the tools |
 
 ## The workflow, every time
@@ -80,7 +80,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 
 - One `.cpp` per plugin unless it grows past ~800 lines; then split DSP into headers under `src/`.
 - Comment the signal flow at the top of the file and each parameter's purpose. The user will read it.
-- Short, unit-bearing parameter names and sensible defaults; a master volume parameter first; 3–8 built-in programs.
+- Short, unit-bearing parameter names and sensible defaults; a master volume parameter first; 3–8 built-in programs (`addProgram`), unless the plugin ships MPC preset files (`.xpl`); then no `addProgram` at all, as the two must never be combined.
 - A `ui.json` that uses the UI kit: `knob`, `fader` and `switch` widgets (heuristics in the `mpc-plugin-ui` skill), not pages of generic sliders: never use the plain `slider` widget or a bare parameter name in a themed UI (long choice lists use `knob` with `"overlay": "menu"`), and treat the build's "generic slider" WARNING as a bug to fix. Arrange controls in blocks of four, one related set each, all in the plugin's single `"qlinkGroups"` orientation (columns by default, or rows; never mixed), so the Q-Link rectangle encloses each set cleanly.
 - For an instrument, a Sounds mode tile and Track Edit icon in `browser_images/` (skill `mpc-plugin-images`): colourful, in the plugin's own colours, based on its main page, with the name big, bold and centred.
 - Keep the project README honest: what works, what is not implemented, CPU expectations.

@@ -5,7 +5,7 @@ description: Add factory presets to an MPC plugin: built-in programs (addProgram
 
 # Presets
 
-Two mechanisms; the user usually wants both. Read `docs/presets.md` for the full explanation (numbering rules, groups and folders, why presets belong to one install, the file format).
+Two mechanisms; **use one or the other, never both**: a plugin that ships MPC preset files (`.xpl`) must not also contain built-in programs (`addProgram`), or the player gets two overlapping sets of presets. Read `docs/presets.md` for the full explanation (numbering rules, groups and folders, why presets belong to one install, the file format).
 
 | | Built-in programs | MPC preset files (`.xpl`) |
 |---|---|---|
@@ -14,9 +14,9 @@ Two mechanisms; the user usually wants both. Read `docs/presets.md` for the full
 
 ## Decide what to make
 
-- A few presets (up to ~8) and no folders wanted: built-in programs only.
-- More than that, folders or groups, or "a preset library": **both**. Keep `Init` and 3-4 key sounds as `addProgram` (so the plugin has programs in every host), and put the whole library in `presets.json`, using `"base": "program:<Name>"` so the values are written once.
-- Never put the same values in two places by hand when `base` can share them. The programs are not checked against the plugin like `presets.json` is: after a parameter change, update them by hand.
+- A few presets (up to ~8) and no folders wanted: built-in programs only (`addProgram`), no `presets.json`.
+- More than that, folders or groups, or "a preset library": preset files only. Put **every** sound in `presets.json` and **do not call `addProgram` at all**, not even for `Init`; the first preset is the default sound (below). If the plugin already has `addProgram` calls, move them with `presets.py init --from-programs`, then delete them from the C++.
+- If the user asks for both, explain this rule and ask which they want.
 
 ## Built-in programs
 
@@ -27,7 +27,7 @@ Two mechanisms; the user usually wants both. Read `docs/presets.md` for the full
 ## MPC preset files
 
 ```
-python tools/presets.py init plugins/<Name> --from-programs   # or without the flag for a one-preset skeleton
+python tools/presets.py init plugins/<Name> --from-programs   # copies existing addProgram lists (then remove them from the C++); or omit the flag for a one-preset skeleton
  ... edit plugins/<Name>/presets/presets.json ...
 python tools/presets.py list plugins/<Name>                     # numbers, groups, folders, file names
 python tools/build.py plugins/<Name>                            # makes <output folder>/Presets/*.xpl (and validates them)
@@ -37,6 +37,7 @@ python tools/presets.py check plugins/<Name>                    # values valid? 
 `presets.json`: `{"presets": [ {"name", "folder"?, "group"?, "number"?, "base"?, "values"?} ]}`; the order of the file is the order of the presets. Rules to apply every time:
 
 - **Keys in `values` are parameter ids** (the first argument of `floatParam("cutoff", ...)`), not screen names. Choices by **label** (`"Saw"`), switches `true`/`false`, everything else a plain number in the parameter's units. Leave a value out to keep the base/default. The tool rejects bad ids and out-of-range values and says what to fix; fix `presets.json`, never the generated files.
+- **The first preset (position 0, `"number": 0`) is the plugin's default sound.** By custom it is a "basic" patch showing the plugin's main timbre: sometimes an init patch, more often a good simple demo sound that illustrates what the plugin does well. Not an extreme or silent sound.
 - **Numbers and names**: numbering is automatic (first is 1; set `"number": 0` on `Init` by convention); numbers must increase. The MPC splits file names at `-`, so a `-` in a name becomes a space (the tool tells you). **A group needs a folder.** Only numbered files (all of ours) can have groups and folders.
 - **Folders** by kind of sound (`Bass`, `Pads`, `Leads`, `Keys`, `FX`); a `group` above them only for large libraries (`Factory`, ...). Keep each folder's presets together in the file, strongest sounds first, 8-16 distinct sounds is a good first set.
 - Presets from the MPC: `python tools/presets.py import plugins/<Name> "<saved>.xpl"` adds them to `presets.json` (by id, with labels); then set their `number`/position.

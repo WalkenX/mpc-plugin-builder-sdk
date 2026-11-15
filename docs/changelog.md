@@ -52,6 +52,7 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 - Skills and `AGENTS.md` also offer a local install/update in the MPC desktop software (when built
   with `--desktop`), alongside the standalone MPC and MPC Sample installs, and still ask and wait
   for a yes before installing, updating or removing anything.
+- A plugin ships either built-in programs (`addProgram`) or MPC preset files, never both; the presets skill, `docs/presets.md` and `AGENTS.md` now say so.
 - `mpc_resources.h` finds `Content/` for a library inside a `.vst` bundle.
 
 ### Fixed

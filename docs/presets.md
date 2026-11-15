@@ -10,7 +10,7 @@ A plugin can offer sounds to its player in two different ways. Use the first for
 | Where they are tied to | The plugin itself, always correct | One installed copy of the plugin (see [Presets belong to one install](#presets-belong-to-one-install)) |
 | Made with | `addProgram(...)` in the code | `tools/presets.py` from `presets/presets.json` |
 
-You can have both. The built-in programs keep working everywhere; the preset files add the organised library on the MPC software.
+**Choose one; do not ship both.** A plugin that provides MPC preset files must not also contain built-in programs, or the player sees two overlapping sets of presets. Plugins with preset files should call `addProgram` zero times (the first preset in `presets.json` is the plugin's default sound, see below). If a plugin already has programs and you want a library, move them into `presets.json` (`presets.py init --from-programs`) and delete the `addProgram` calls.
 
 ---
 
@@ -54,6 +54,8 @@ The rules, exactly (they come from the MPC's `ParsePresetFileName`):
 4. **Hyphens split.** A name such as `Hi-Hat` is cut in two. The SDK replaces a `-` in any name with a space ("Hi Hat") and tells you.
 5. **The number sets the order.** The MPC sorts the files by their whole name, *as text*, ignoring case, and a preset's position in that sorted list is its index. With numbers of different widths `10` would sort before `2`, so every number needs the same width. The SDK writes at least three digits (`001`) and widens them if you have more than 999.
 6. **Gaps are fine.** Only the order matters, not that the numbers are consecutive. A common convention, which the MPC's own factory plugins follow, is to number the first preset `000` (`000-Init`) and to keep each folder's presets together.
+
+**The first preset (position 0 in the list) is the plugin's default sound.** It is what a player gets when they first load the plugin, so make it count. By custom it is a "basic" patch that shows the plugin's main timbre: sometimes a plain init patch, but more often a good, simple demo sound that illustrates what the plugin does well (a clean, characterful note for a synth; a clearly audible but tasteful setting for an effect). Name it for what it is (`Basic Saw`, `Init`, `Core Tone`), put it first in `presets.json` and give it number `0`. Avoid starting with an extreme or silent sound.
 7. Names are limited by file names: none of `/ \ : * ? " < > |`, no trailing dot, and the SDK caps a name at 60 characters.
 
 **Bank, group and folder.** *Bank* is not in the file name: it is "Factory" for files in the plugin's `Presets/` folder and "User" for a player's own. *Group* and *folder* come from the name as above. The desktop software's sounds browser shows folders (one level); the preset browser shows the full bank > group > folder > name tree. Use a folder for the kind of sound (`Bass`, `Pads`, `Leads`) and, if you have a lot, a group above it for the collection (`Factory`, `Expansion 1`).
