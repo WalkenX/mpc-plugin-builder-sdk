@@ -24,6 +24,13 @@ jobs:
             echo "=== $p"
             python tools/build.py "$p"
           done
+      - name: Desktop builds (cross-compiled for all four platforms) and local install
+        shell: bash
+        run: |
+          set -e
+          python tools/build.py examples/StereoDelay --desktop
+          python tools/mpc_local.py install examples/StereoDelay --folder "$RUNNER_TEMP/vst2" --not-running
+          python tools/mpc_local.py list --folder "$RUNNER_TEMP/vst2"
       - name: Package one example
         shell: bash
         run: python tools/package.py examples/StereoDelay

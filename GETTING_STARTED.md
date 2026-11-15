@@ -28,6 +28,17 @@ You should see a native build, two ARM builds, generated skins and a validator r
 3. Enable external plugins on the device: Preferences → Enhancements (Beta) → turn on **Enable Enhancements** and **External Plugin Support**. This switch only exists on MPC OS 3.10.1 and later; update the MPC first if you do not see it. Read the warning: third-party plugins can crash the MPC; save often.
 4. Add an insert effect to a track; the browser lists **External Plugins → Stereo Delay**. Play something. Press the function keys to switch pages; touch a control to grab the knobs.
 
+### Or try it in the MPC software on your computer
+
+No standalone MPC to hand? Build the desktop libraries (macOS and Windows, Intel and ARM, from any computer) and install into MPC 3:
+
+```
+python tools/build.py examples/StereoDelay --desktop
+python tools/mpc_local.py install examples/StereoDelay
+```
+
+If MPC 3 is running, choose **Tools > Rescan 'External' Plugins**; otherwise the plugin shows up the next time you start it (look under External Plugins).
+
 ## 4. Make your own
 
 Open the SDK folder in your AI agent and describe what you want. Examples of prompts that work well:

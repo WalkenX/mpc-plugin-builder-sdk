@@ -71,6 +71,8 @@ A JSON object. Unknown keys are ignored, so you may add `description`, `author`,
 | `uid` | yes (strongly) | string or int | The plugin's unique id. Must equal the `uniqueId` the binary reports. Write it as a four-character code string such as `"AcWb"`. A decimal integer, a decimal string, or a `"0x…"` hex string (max 10 characters) are also accepted. If missing or invalid the MPC makes one up from the file path, which will not match the loaded plugin, and projects will fail to find it later. |
 | `file32` | see note | string | Path, relative to the plugin folder, of the 32-bit ARM binary. |
 | `file64` | see note | string | Path, relative to the plugin folder, of the 64-bit ARM binary. |
+| `macOS-arm64`, `macOS-intel64` | no | string | Path, relative to the plugin folder, of the `.vst` bundle for the MPC desktop software on an Apple silicon or Intel Mac (`VST/macOS-arm64/<Name>.vst`). |
+| `windows-intel64`, `windows-arm64` | no | string | Path, relative to the plugin folder, of the `.dll` for the MPC desktop software on Intel/AMD or ARM Windows (`VST/windows-intel64/<slug>.dll`). |
 | `file` | see note | string | Single binary for both. Only used when neither `file32` nor `file64` is present. |
 | `format` | yes | string | Plugin format. Always `"vst2"` for now; the SDK writes it into every `plugin.json` so other formats can be added later. |
 | `kind` | no | `"instrument"` or `"effect"` | Default is instrument. Case-insensitive. |
@@ -85,6 +87,7 @@ A JSON object. Unknown keys are ignored, so you may add `description`, `author`,
 
 Binary selection rules:
 
+- The four desktop keys are only read by the MPC desktop software, which ignores `file32`/`file64`; standalone MPCs ignore the desktop keys. A plugin that lists libraries for particular builds but none for the build it is in is ignored there. `tools/build.py --desktop` writes these keys into the *output* folder's `plugin.json` (the project's own `plugin.json` does not need them).
 - If `file32` or `file64` is present, `file` is ignored. A 32-bit MPC uses only `file32`; a 64-bit MPC uses only `file64`. If the key for the current MPC is missing, the plugin is ignored on that MPC.
 - The path must exist, must be a file, must be relative, and must resolve inside the plugin folder (`../x.so` and absolute paths are rejected). Subfolders are fine.
 - Ship both builds. The SDK builds both from one source.

@@ -33,7 +33,7 @@ def output_folder_name(manifest):
     return legal_filename("%s - VST - %s" % (manifest["manufacturer"], manifest["name"]))
 
 
-def install_text(manifest, folder):
+def install_text(manifest, folder, desktop_keys=()):
     name = manifest["name"]
     kind = manifest.get("kind", "")
     description = manifest.get("description")
@@ -80,6 +80,27 @@ def install_text(manifest, folder):
     else:
         lines.append("   Instruments appear when you create a Plugin program; effects appear as insert effects.")
     lines.append("")
+    if desktop_keys:
+        lines.append("ON A COMPUTER (MPC SOFTWARE FOR MAC / WINDOWS)")
+        lines.append("--------------------------------------------")
+        lines.append("")
+        lines.append("This plugin also contains builds for the MPC desktop software (%s)." % ", ".join(desktop_keys))
+        lines.append("Copy the same folder into the MPC software's \"VST2 Plugins\" folder:")
+        lines.append("")
+        lines.append("       <your Documents folder>/MPC 3/VST2 Plugins")
+        lines.append("       (create the \"VST2 Plugins\" folder if it is not there)")
+        lines.append("")
+        lines.append("then, in the MPC software, choose Tools > Rescan 'External' Plugins (or restart it).")
+        lines.append("The plugin appears under External Plugins.")
+        lines.append("")
+        lines.append("macOS: a plugin that was downloaded is blocked by macOS unless its author paid for Apple's notarization.")
+        lines.append("If the MPC software says it cannot verify or open the plugin, open Terminal and run (once):")
+        lines.append("")
+        lines.append('       xattr -dr com.apple.quarantine "<your Documents folder>/MPC 3/VST2 Plugins/%s"' % folder)
+        lines.append("")
+        lines.append("then rescan. (Only do this for plugins you trust.) Windows: if Windows blocked the downloaded zip,")
+        lines.append("right-click the zip > Properties > Unblock before unzipping.")
+        lines.append("")
     lines.append("TO UNINSTALL")
     lines.append("------------")
     lines.append("")
@@ -148,6 +169,14 @@ def main(argv=None):
     if not os.path.isfile(os.path.join(built, "version.xml")):
         print("WARNING: version.xml is missing from the built folder; rebuild with tools/build.py")
 
+    built_manifest = {}
+    try:
+        with open(os.path.join(built, "plugin.json"), "r", encoding="utf-8") as fh:
+            built_manifest = json.load(fh)
+    except (OSError, ValueError):
+        pass
+    desktop_keys = [k for k in ("macOS-arm64", "macOS-intel64", "windows-intel64", "windows-arm64") if k in built_manifest]
+
     version = str(manifest.get("version", "1.0.0")).strip() or "1.0.0"
     out_dir = os.path.abspath(args.out) if args.out else os.path.join(project, "dist")
     os.makedirs(out_dir, exist_ok=True)
@@ -165,7 +194,7 @@ def main(argv=None):
                 arc = os.path.join(folder, os.path.relpath(full, built)).replace(os.sep, "/")
                 zf.write(full, arc)
                 count += 1
-        zf.writestr("INSTALL.txt", install_text(manifest, folder))
+        zf.writestr("INSTALL.txt", install_text(manifest, folder, desktop_keys))
         count += 1
         readme = os.path.join(project, "README.md")
         if os.path.isfile(readme):

@@ -16,6 +16,8 @@ Produces `plugins/<Name>/dist/<slug>-<version>-mpc.zip` containing:
 - `INSTALL.txt` step-by-step install instructions for non-technical users (requires MPC OS 3.10.1 or later; copy to `VST2 Plugins` on a drive; enable VST plugins on the device via Preferences → Enhancements (Beta) → Enable Enhancements + External Plugin Support; find it under External Plugins; warnings; how to uninstall)
 - the project's `README.md` if present
 
+If the plugin was built with `--desktop`, the zip also carries the macOS and Windows libraries and INSTALL.txt gets a section for the MPC desktop software; if it was not, say so and offer to rebuild with `--desktop` first so Mac and Windows users can use it.
+
 Before packaging:
 1. Set `version` in `plugin.json` (semantic: `1.0.0`, bump for every release) and make sure `description`, `author`, `url` and `license` keys are filled; INSTALL.txt uses them.
 2. Make the project `README.md` useful to players: what it does, parameter list by page, tips, known limits, licence, credits for any DSP code you borrowed.

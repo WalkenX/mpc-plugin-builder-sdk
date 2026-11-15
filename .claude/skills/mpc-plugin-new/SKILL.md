@@ -13,6 +13,7 @@ From the description, settle:
 - **Kind**: `instrument` (makes sound from MIDI notes: synths, drum machines, samplers, sequencer-instruments) or `effect` (processes the track's audio; receives NO MIDI). An arpeggiator or step sequencer must be an instrument that makes its own sound, because plugins cannot send MIDI to the MPC.
 - **Name** (short, 1–3 words) and **manufacturer** (the user's name or brand). See "Confirm the manufacturer and plugin name" below; never invent a generic manufacturer such as "MPC Vibecoder".
 - **Parameters**: 6–24 is typical. Each gets a short screen name (≤ 12 chars), a kind (float / int / bool / choice), range, unit, default. Group them into pages of ≤ 16 for the UI.
+- **Where it will run**: ask once, in plain words: *standalone MPCs only*, or *standalone and the MPC desktop software on this computer too* (builds Mac + Windows libraries so they can test it locally). Default to standalone only if they decline to choose. See the `mpc-plugin-local` skill.
 - **Channels**: instruments 0 in / 2 out (multi-out: 4, 6 or 8 outs as stereo pairs); effects 2 in / 2 out.
 - **MPC Sample Knob FX (effects only)**: choose the 3 parameters for the knobs and the 3 for SHIFT + knobs, each with a label of about 8 characters, and a `shortName` (≤ 12 characters). On the MPC Sample these 6 are the plugin's whole UI. Put the most-played controls (character, amount) on the knobs and the next most useful on SHIFT; leave SHIFT knobs empty rather than filling them with filler. Show the choice to the user with the parameter list. Instruments do not run on the MPC Sample. See `docs/knob-fx.md`.
 
@@ -55,7 +56,7 @@ For an **instrument**, after the UI is settled and the first build is clean, mak
 ## 4. Build, test, iterate
 
 ```
-python tools/build.py plugins/<Name>
+python tools/build.py plugins/<Name>             # add --desktop if they want desktop builds
 .sdk-tools/host_sim "plugins/<Name>/build/native/<slug>.dylib" test --seconds 3 --wav plugins/<Name>/build/test.wav
 ```
 (`.so` on Linux, `.dll` on Windows.) For effects, read the validator's Knob FX lines (`knob 1 -> [2] "Time" ...`) and check each knob names the parameter you meant. Fix every compiler error and every `FAIL` in the report; take `WARN` lines seriously (silence, clipping, CPU). Rebuild until clean. See the `mpc-plugin-build` and `mpc-plugin-test` skills.
@@ -64,4 +65,4 @@ python tools/build.py plugins/<Name>
 
 Always ASK (never install without a yes: the user decides what is installed where) whether they want a test install on a standalone MPC over the network (ask for its IP address; `mpc-plugin-deploy` skill). For an effect, also ask whether they want it installed on an MPC Sample through its microSD card (`mpc-plugin-deploy`, MPC Sample section).
 
-Tell the user: the output folder path (`plugins/<Name>/build/<Manufacturer> - VST - <Name>/`), how to copy it to `VST2 Plugins` on a drive, that the MPC needs MPC OS 3.10.1 or later, and that External plugins must be enabled on the device (Preferences → Enhancements (Beta) → Enable Enhancements and External Plugin Support), and offer to package it (`mpc-plugin-package` skill). For an effect, add that it also runs on the MPC Sample as Knob FX (firmware v1.4.0 or later; MIDI Config → Dev Enhancements (Beta), then Custom Plug-In Support) and list its 3 + 3 knobs. For an instrument, say it does not run on the MPC Sample, and show its Sounds mode tile (where to find it: **Sounds** → Plugins). Summarise the parameters and pages you created.
+Tell the user: the output folder path (`plugins/<Name>/build/<Manufacturer> - VST - <Name>/`), how to copy it to `VST2 Plugins` on a drive, that the MPC needs MPC OS 3.10.1 or later, and that External plugins must be enabled on the device (Preferences → Enhancements (Beta) → Enable Enhancements and External Plugin Support), and offer to package it (`mpc-plugin-package` skill). For an effect, add that it also runs on the MPC Sample as Knob FX (firmware v1.4.0 or later; MIDI Config → Dev Enhancements (Beta), then Custom Plug-In Support) and list its 3 + 3 knobs. For an instrument, say it does not run on the MPC Sample, and show its Sounds mode tile (where to find it: **Sounds** → Plugins). If they chose desktop builds (or want to try it on their computer), install it with `tools/mpc_local.py` and tell them to use **Tools > Rescan 'External' Plugins** if MPC 3 is running, or that it appears when MPC 3 next starts (`mpc-plugin-local` skill). Summarise the parameters and pages you created.

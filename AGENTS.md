@@ -20,6 +20,7 @@ Use the skills in `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex); 
 | `mpc-plugin-test` | Run the host simulator, interpret the report, render WAVs |
 | `mpc-plugin-package` | Zip with install instructions for sharing |
 | `mpc-plugin-deploy` | Install/list/update/remove/export plugins on an MPC over the network (`tools/mpc_remote.py`), and set the MPC up for it; install effects on an MPC Sample through its microSD card (SD Card Access mode) |
+| `mpc-plugin-local` | Build for the MPC desktop software (macOS/Windows, Intel/ARM) and install it on this computer (`tools/mpc_local.py`) |
 | `mpc-plugin-presets` | Built-in programs |
 | `mpc-plugin-troubleshoot` | Problems on the MPC or with the tools |
 
@@ -28,9 +29,10 @@ Use the skills in `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex); 
 0. **Manufacturer name**: if the user has not given their name or brand in their prompt, ask for it before doing anything else (it becomes the plugin manufacturer). In the same message, show the plugin name you propose and let them change it. Never fall back to a generic default such as "MPC Vibecoder".
 1. `python tools/new_plugin.py "<Name>" --vendor "<Manufacturer>" --kind instrument|effect`
 2. Write `src/<Class>.cpp` against `framework/mpc_plugin.h` using `framework/dsp/*.h`; write `ui.json`; write `README.md`.
-3. `python tools/build.py plugins/<Name>` until it is clean.
+2b. **Where will it run?** Ask: standalone MPCs only, or standalone plus the MPC desktop software on this computer (`--desktop`)? Offer it once; default to standalone only.
+3. `python tools/build.py plugins/<Name>` (add `--desktop` if they want desktop builds) until it is clean. For desktop builds follow the signing questions in the `mpc-plugin-local` skill and relay the build's signing summary (it says whether the plugin will work on this computer, and why not if it will not).
 4. `.sdk-tools/host_sim plugins/<Name>/build/native/<slug>.<dylib|so|dll> test --wav plugins/<Name>/build/test.wav` until no FAIL and the WARNs are understood.
-5. Always ASK whether they want a test install on a standalone MPC over the network (ask for its IP address), and install only if they say yes. Tell the user where the output folder is and how to install it; offer `python tools/package.py plugins/<Name>`, and, if their MPC is on the same network, offer to install it for them with the `mpc-plugin-deploy` skill. For an effect and an MPC Sample, offer the same skill's SD card install instead (install only on a yes; it also asks before ejecting the card).
+5. Always ASK whether they want a test install on a standalone MPC over the network (ask for its IP address), and install only if they say yes. Tell the user where the output folder is and how to install it; offer `python tools/package.py plugins/<Name>`, and, if their MPC is on the same network, offer to install it for them with the `mpc-plugin-deploy` skill. For an effect and an MPC Sample, offer the same skill's SD card install instead (install only on a yes; it also asks before ejecting the card). For the desktop software on their own computer, build with `--desktop` and install with `tools/mpc_local.py` (`mpc-plugin-local` skill), then tell them: if MPC 3 is running, use **Tools > Rescan 'External' Plugins**; if not, the plugin appears the next time they start it.
 
 Never report a plugin as done without steps 3 and 4 passing.
 
@@ -65,7 +67,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Knob / fader / switch graphics | `ui-kit/README.md`, `ui-kit/preview.png`, `tools/make_ui_kit.py` |
 | Sounds mode tile and Track Edit icon (instruments) | `docs/plugin-images.md`, `tools/make_tile.py` |
 | Full UI format | `docs/ui-reference.md` |
-| Toolchains and flags | `docs/building.md` |
+| Toolchains, flags, desktop builds | `docs/building.md` |
 | Testing and installing | `docs/install-and-test.md` |
 | Presets | `docs/presets.md` |
 | Problems | `docs/troubleshooting.md` |

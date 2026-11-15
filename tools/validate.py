@@ -10,6 +10,8 @@ Checks (printed as OK / WARN / ERROR lines; exit code 1 when any ERROR, --strict
   * folder name equals "<manufacturer> - VST - <name>" (the MPC looks skins up by that name)
   * each .so: ELF magic, class, machine (ARM / AArch64), ET_DYN, DT_NEEDED libraries, GLIBC / GLIBCXX
     symbol-version requirements, exported VSTPluginMain   (pure-python ELF parsing, no dependencies)
+  * desktop builds (optional macOS-arm64 / macOS-intel64 / windows-intel64 / windows-arm64 keys): the library exists
+    inside the folder, is a Mach-O (in a .vst bundle with an Info.plist) or PE DLL of the right CPU, exports VSTPluginMain
   * params.json (what the binary reports) agrees with plugin.json: uid, name, vendor, kind, I/O counts
   * MPC Sample Knob FX: shortName, knobs / shiftKnobs (up to 3 each, parameter indices in range, labels),
     printed as the resolved knob -> parameter mapping
@@ -37,6 +39,14 @@ UIVERSION_MAX = (0, 1, 0, 0)
 MAX_TABS = 32
 ILLEGAL_FILENAME_CHARS = '"#@,;:<>*^|?\\/'  # the exact set the MPC strips when it builds the folder name
 REQUIRED_PLUGIN_KEYS = ("name", "manufacturer", "version", "kind", "uid", "numInputs", "numOutputs", "file32", "file64")
+
+# plugin.json key -> (kind, machine): Mach-O cputype, or PE machine
+DESKTOP_KEYS = {
+    "macOS-arm64": ("macho", 0x0100000C),
+    "macOS-intel64": ("macho", 0x01000007),
+    "windows-intel64": ("pe", 0x8664),
+    "windows-arm64": ("pe", 0xAA64),
+}
 
 EM_ARM, EM_AARCH64 = 40, 183
 ET_DYN = 3
@@ -853,6 +863,90 @@ def locate(target):
     return target, os.path.join(os.path.dirname(target), "params.json")
 
 
+# --------------------------------------------------------------------------------------------
+# desktop libraries (macOS bundles, Windows DLLs)
+# --------------------------------------------------------------------------------------------
+def inside(folder, rel):
+    """The path for a relative plugin.json path, or None if it is absolute or leaves the folder."""
+    if not isinstance(rel, str) or not rel or os.path.isabs(rel) or rel.startswith(("/", "\\")):
+        return None
+    full = os.path.normpath(os.path.join(folder, rel.replace("/", os.sep)))
+    base = os.path.normpath(folder)
+    return full if full.startswith(base + os.sep) else None
+
+
+def macho_cpu(data):
+    """cputype of a thin 64-bit little-endian Mach-O, or None."""
+    if len(data) >= 8 and struct.unpack_from("<I", data, 0)[0] == 0xFEEDFACF:
+        return struct.unpack_from("<I", data, 4)[0]
+    return None
+
+
+def pe_machine(data):
+    """(machine, is_dll) of a PE file, or None."""
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        return None
+    off = struct.unpack_from("<I", data, 0x3C)[0]
+    if off + 24 > len(data) or data[off:off + 4] != b"PE\0\0":
+        return None
+    machine, = struct.unpack_from("<H", data, off + 4)
+    characteristics, = struct.unpack_from("<H", data, off + 22)
+    return machine, bool(characteristics & 0x2000)
+
+
+def check_desktop_libraries(rep, folder, pj):
+    for key, (kind, want) in DESKTOP_KEYS.items():
+        if key not in pj:
+            continue
+        rel = pj[key]
+        path = inside(folder, rel)
+        if path is None:
+            rep.error('plugin.json "%s" must be a relative path inside the plugin folder, got %s' % (key, json.dumps(rel)))
+            continue
+        if kind == "macho":
+            if not (os.path.isdir(path) and path.endswith(".vst")):
+                rep.error('%s: "%s" must be a .vst bundle folder that exists in the plugin folder' % (key, rel))
+                continue
+            if not os.path.isfile(os.path.join(path, "Contents", "Info.plist")):
+                rep.error("%s: the bundle has no Contents/Info.plist" % key)
+                continue
+            macos = os.path.join(path, "Contents", "MacOS")
+            execs = sorted(os.listdir(macos)) if os.path.isdir(macos) else []
+            if not execs:
+                rep.error("%s: the bundle has nothing in Contents/MacOS" % key)
+                continue
+            binary = os.path.join(macos, execs[0])
+        else:
+            if not (os.path.isfile(path) and path.lower().endswith(".dll")):
+                rep.error('%s: "%s" must be a .dll file that exists in the plugin folder' % (key, rel))
+                continue
+            binary = path
+        with open(binary, "rb") as f:
+            data = f.read()
+        if kind == "macho":
+            cpu = macho_cpu(data)
+            if cpu is None:
+                rep.error("%s: %s is not a 64-bit Mach-O library (a universal binary is not supported here; build one per CPU)" % (key, os.path.basename(binary)))
+                continue
+            if cpu != want:
+                rep.error("%s: the library is for the wrong CPU (cputype 0x%X, expected 0x%X)" % (key, cpu, want))
+                continue
+            exported = b"_VSTPluginMain" in data
+        else:
+            info = pe_machine(data)
+            if info is None or not info[1]:
+                rep.error("%s: %s is not a Windows DLL" % (key, os.path.basename(binary)))
+                continue
+            if info[0] != want:
+                rep.error("%s: the DLL is for the wrong CPU (machine 0x%X, expected 0x%X)" % (key, info[0], want))
+                continue
+            exported = b"VSTPluginMain" in data
+        if not exported:
+            rep.error("%s: VSTPluginMain is not exported" % key)
+            continue
+        rep.ok("%s: %s (%s, exports VSTPluginMain)" % (key, rel, "Mach-O" if kind == "macho" else "PE DLL"))
+
+
 def validate(target, params_path=None, strict=False):
     rep = Report()
     folder, default_params = locate(target)
@@ -879,6 +973,7 @@ def validate(target, params_path=None, strict=False):
             full = resolve_binary(rep, folder, pj, key)
             if full:
                 check_binary(rep, full, want64, key)
+        check_desktop_libraries(rep, folder, pj)
 
     nparams = None
     params = None

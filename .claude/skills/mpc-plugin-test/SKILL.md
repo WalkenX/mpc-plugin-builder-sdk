@@ -26,4 +26,6 @@ Then listen to the WAV (ask the user to, or describe what to expect). For "no so
 
 When the tests pass, ASK whether they want it installed on a standalone MPC over the network for a real test (never install without a yes; ask for the IP address). For an effect, also ask whether they want it installed on an MPC Sample through its microSD card. See `mpc-plugin-deploy`.
 
+If the user wants to hear it in MPC 3 on their computer, build with `--desktop` and install with the `mpc-plugin-local` skill.
+
 Finally remind the user to test on the MPC itself (`docs/install-and-test.md`): copy the folder into `VST2 Plugins`, enable Preferences → Enhancements (Beta) → External Plugin Support, load it, save and reload a project. On an MPC Sample (effects only): install it through the microSD card in SD Card Access mode (`mpc-plugin-deploy`), pick it at the bottom of the FX Select list, turn each knob with and without SHIFT, and check labels and values.
