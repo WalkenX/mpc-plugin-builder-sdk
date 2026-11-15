@@ -57,7 +57,7 @@ python3 tools/mpc_local.py list | where | remove "<name>"
 
 Plugins are installed into `MPC 3/VST2 Plugins` inside your Documents folder (easy to find; `mpc_local.py where` prints the exact path). The MPC software also still scans its older folders (`~/Library/Application Support/Akai/MPC 3/VST2 Plugins` on macOS, `C:\ProgramData\Akai\MPC 3\VST2 Plugins` on Windows), and `list` and `remove` look there too. If the MPC software is already running, choose **Tools > Rescan 'External' Plugins** to refresh the plugin list; if it is not running, the plugin appears the next time you start it. After updating a plugin that a project already uses, remove and re-add it on the track. On Windows, a plugin that is loaded cannot be replaced: close the project or quit the MPC software first.
 
-Unlike on a standalone MPC there is no External Plugin Support switch to turn on: the desktop software always looks.
+Unlike on a standalone MPC there is no External Plugin Support switch to turn on: the desktop software always looks. **The MPC desktop software must be version 3.10.2 or later**; older versions cannot scan this kind of VST2 plugin, so it will not appear.
 
 ## 3. Check the UI
 

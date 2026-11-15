@@ -24,8 +24,6 @@ For effects, `python tools/validate.py plugins/<Name>` prints the MPC Sample Kno
 
 Then listen to the WAV (ask the user to, or describe what to expect). For "no sound" problems: check `isNoteOn` handling, envelope attack/gate, output gain, and that `ctx.outputs` is written. For "clicks": smooth parameters, add short attack/release, avoid resetting phase on every block.
 
-When the tests pass, ASK whether they want it installed on a standalone MPC over the network for a real test (never install without a yes; ask for the IP address). For an effect, also ask whether they want it installed on an MPC Sample through its microSD card. See `mpc-plugin-deploy`.
-
-If the user wants to hear it in MPC 3 on their computer, build with `--desktop` and install with the `mpc-plugin-local` skill.
+When the tests pass, ASK whether they want it installed for a real test (never install without a yes): in the MPC software on this computer (built with `--desktop`; needs desktop software 3.10.2 or later) and on a standalone MPC over the network (ask for the IP address). For an effect, also ask whether they want it installed on an MPC Sample through its microSD card. See `mpc-plugin-local` section 1a and `mpc-plugin-deploy`.
 
 Finally remind the user to test on the MPC itself (`docs/install-and-test.md`): copy the folder into `VST2 Plugins`, enable Preferences → Enhancements (Beta) → External Plugin Support, load it, save and reload a project. On an MPC Sample (effects only): install it through the microSD card in SD Card Access mode (`mpc-plugin-deploy`), pick it at the bottom of the FX Select list, turn each knob with and without SHIFT, and check labels and values.

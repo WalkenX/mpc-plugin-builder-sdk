@@ -18,6 +18,9 @@ import re
 import sys
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import signing  # noqa: E402  (tools/signing.py)
+
 ILLEGAL_FILENAME_CHARS = '"#@,;:<>*^|?\\/'  # the exact set the MPC strips when it builds the folder name
 
 
@@ -33,7 +36,25 @@ def output_folder_name(manifest):
     return legal_filename("%s - VST - %s" % (manifest["manufacturer"], manifest["name"]))
 
 
-def install_text(manifest, folder, desktop_keys=()):
+DESKTOP_KEYS = ("macOS-arm64", "macOS-intel64", "windows-intel64", "windows-arm64")
+
+
+def unsigned_reason(built, key, rel):
+    """Why a desktop library is not fit to share (empty if it is signed properly)."""
+    path = os.path.join(built, rel.replace("/", os.sep))
+    if key.startswith("macOS"):
+        info = signing.mac_signature(path)
+        if not signing.IS_MAC:
+            return "its signature cannot be checked here (needs a Mac), so it is not trusted for sharing"
+        if not info["valid"] or info["adhoc"] or not info["authority"].startswith("Developer ID"):
+            return "it is not signed with a Developer ID certificate (macOS blocks other people's downloaded copy)"
+        if not info["notarized"]:
+            return "it is signed but not notarized (use --notarize <profile> when building)"
+        return ""
+    return "" if signing.pe_is_signed(path) else "the DLL is not Authenticode signed (needs a code signing certificate on Windows)"
+
+
+def install_text(manifest, folder, desktop_keys=(), unsigned_mac=False):
     name = manifest["name"]
     kind = manifest.get("kind", "")
     description = manifest.get("description")
@@ -85,6 +106,7 @@ def install_text(manifest, folder, desktop_keys=()):
         lines.append("--------------------------------------------")
         lines.append("")
         lines.append("This plugin also contains builds for the MPC desktop software (%s)." % ", ".join(desktop_keys))
+        lines.append("The MPC desktop software must be version 3.10.2 or later, or it cannot find this kind of plugin.")
         lines.append("Copy the same folder into the MPC software's \"VST2 Plugins\" folder:")
         lines.append("")
         lines.append("       <your Documents folder>/MPC 3/VST2 Plugins")
@@ -93,11 +115,12 @@ def install_text(manifest, folder, desktop_keys=()):
         lines.append("then, in the MPC software, choose Tools > Rescan 'External' Plugins (or restart it).")
         lines.append("The plugin appears under External Plugins.")
         lines.append("")
-        lines.append("macOS: a plugin that was downloaded is blocked by macOS unless its author paid for Apple's notarization.")
-        lines.append("If the MPC software says it cannot verify or open the plugin, open Terminal and run (once):")
-        lines.append("")
-        lines.append('       xattr -dr com.apple.quarantine "<your Documents folder>/MPC 3/VST2 Plugins/%s"' % folder)
-        lines.append("")
+        if unsigned_mac:
+            lines.append("macOS: a plugin that was downloaded is blocked by macOS unless its author paid for Apple's notarization.")
+            lines.append("If the MPC software says it cannot verify or open the plugin, open Terminal and run (once):")
+            lines.append("")
+            lines.append('       xattr -dr com.apple.quarantine "<your Documents folder>/MPC 3/VST2 Plugins/%s"' % folder)
+            lines.append("")
         lines.append("then rescan. (Only do this for plugins you trust.) Windows: if Windows blocked the downloaded zip,")
         lines.append("right-click the zip > Properties > Unblock before unzipping.")
         lines.append("")
@@ -132,6 +155,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Zip a built MPC plugin folder for sharing.")
     ap.add_argument("project", help="plugin project folder (must have been built with tools/build.py)")
     ap.add_argument("--out", default=None, help="output folder for the zip (default: <project>/dist)")
+    ap.add_argument("--allow-unsigned-desktop", action="store_true",
+                    help="include desktop libraries that are not properly signed (macOS: Developer ID + notarized; Windows: "
+                         "Authenticode). Normally they are left out and the zip is for standalone MPCs only")
     args = ap.parse_args(argv)
 
     project = os.path.abspath(args.project)
@@ -175,7 +201,28 @@ def main(argv=None):
             built_manifest = json.load(fh)
     except (OSError, ValueError):
         pass
-    desktop_keys = [k for k in ("macOS-arm64", "macOS-intel64", "windows-intel64", "windows-arm64") if k in built_manifest]
+    desktop_keys = [k for k in DESKTOP_KEYS if k in built_manifest]
+
+    # A shared plugin only carries desktop libraries that are properly signed; otherwise the share is for standalone MPCs.
+    excluded = {}
+    if not args.allow_unsigned_desktop:
+        for k in desktop_keys:
+            why = unsigned_reason(built, k, built_manifest[k])
+            if why:
+                excluded[k] = why
+        desktop_keys = [k for k in desktop_keys if k not in excluded]
+    for k, why in excluded.items():
+        print("NOT INCLUDED: %s build: %s" % (k, why))
+    if excluded:
+        print("  The zip will contain %s." % ("the standalone MPC build and: " + ", ".join(desktop_keys) if desktop_keys else "the standalone MPC build only"))
+        print("  To include desktop builds, sign them (a Developer ID certificate + notarization for macOS; see")
+        print("  `python tools/signing.py`), rebuild with --desktop and package again. (--allow-unsigned-desktop overrides this.)")
+    skip_dirs = set()
+    for k in excluded:
+        skip_dirs.add(os.path.normpath(os.path.dirname(built_manifest[k]).replace("/", os.sep)))
+    out_manifest = {k: v for k, v in built_manifest.items() if k not in excluded}
+    unsigned_mac = any(k.startswith("macOS") for k in desktop_keys) and any(
+        unsigned_reason(built, k, built_manifest[k]) for k in desktop_keys if k.startswith("macOS"))
 
     version = str(manifest.get("version", "1.0.0")).strip() or "1.0.0"
     out_dir = os.path.abspath(args.out) if args.out else os.path.join(project, "dist")
@@ -191,10 +238,17 @@ def main(argv=None):
                 if f in (".DS_Store", "Thumbs.db"):
                     continue
                 full = os.path.join(root, f)
+                rel_dir = os.path.normpath(os.path.relpath(root, built))
+                if any(rel_dir == d or rel_dir.startswith(d + os.sep) for d in skip_dirs):
+                    continue
+                if rel_dir == "." and f == "plugin.json" and excluded:
+                    zf.writestr(folder + "/plugin.json", json.dumps(out_manifest, indent=2, ensure_ascii=False) + "\n")
+                    count += 1
+                    continue
                 arc = os.path.join(folder, os.path.relpath(full, built)).replace(os.sep, "/")
                 zf.write(full, arc)
                 count += 1
-        zf.writestr("INSTALL.txt", install_text(manifest, folder, desktop_keys))
+        zf.writestr("INSTALL.txt", install_text(manifest, folder, desktop_keys, unsigned_mac))
         count += 1
         readme = os.path.join(project, "README.md")
         if os.path.isfile(readme):

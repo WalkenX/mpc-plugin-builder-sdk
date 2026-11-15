@@ -237,6 +237,22 @@ def sign_win(path, choice):
     return code == 0, out.strip()
 
 
+def pe_is_signed(path):
+    """True if a Windows DLL carries an Authenticode signature (its certificate table is not empty). It does not check
+    that the certificate is trusted: this is for deciding whether a signing step happened, on any operating system."""
+    import struct
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read(4096)
+        off = struct.unpack_from("<I", data, 0x3C)[0]
+        magic = struct.unpack_from("<H", data, off + 24)[0]
+        dirs = off + 24 + (112 if magic == 0x20B else 96)
+        size = struct.unpack_from("<II", data, dirs + 4 * 8)[1]
+        return size > 0
+    except (OSError, struct.error):
+        return False
+
+
 def make_runnable_win(folder):
     """For installing on THIS PC: removes the "downloaded from the internet" marks from the plugin's files."""
     if not IS_WINDOWS:
