@@ -417,17 +417,20 @@ def parse_chunk(chunk):
     """Reads the SDK framework's state chunk ('MPCP'): returns ({id: plain value}, extra state bytes)."""
     if len(chunk) < 12 or chunk[:4] != b"MPCP":
         raise PresetError("the plugin's state is not in the SDK framework's format ('MPCP')")
-    version, n = struct.unpack("<II", chunk[4:12])
-    pos, values = 12, {}
-    for _ in range(n):
-        id_len = chunk[pos]
-        pos += 1
-        pid = chunk[pos:pos + id_len].decode("utf-8", "replace")
-        pos += id_len
-        plain = struct.unpack("<f", chunk[pos:pos + 4])[0]
-        pos += 4 + (4 if version >= 2 else 0)
-        values[pid] = plain
-    extra_len = struct.unpack("<I", chunk[pos:pos + 4])[0] if pos + 4 <= len(chunk) else 0
+    try:
+        version, n = struct.unpack("<II", chunk[4:12])
+        pos, values = 12, {}
+        for _ in range(n):
+            id_len = chunk[pos]
+            pos += 1
+            pid = chunk[pos:pos + id_len].decode("utf-8", "replace")
+            pos += id_len
+            plain = struct.unpack("<f", chunk[pos:pos + 4])[0]
+            pos += 4 + (4 if version >= 2 else 0)
+            values[pid] = plain
+        extra_len = struct.unpack("<I", chunk[pos:pos + 4])[0] if pos + 4 <= len(chunk) else 0
+    except (IndexError, struct.error):
+        raise PresetError("the plugin's saved state is truncated or damaged")
     return values, chunk[pos + 4:pos + 4 + extra_len]
 
 
@@ -468,7 +471,11 @@ def build_chunks(project, manifest, desc, resolved):
     if len(chunks) != len(resolved):
         raise PresetError("host_sim returned %d states for %d presets" % (len(chunks), len(resolved)))
     back = run_host_sim([lib, "state"], "\n".join("READ " + base64.b64encode(c).decode("ascii") for c in chunks) + "\n").splitlines()
+    if len(back) != len(resolved):
+        raise PresetError("host_sim read back %d states for %d presets; the check could not be completed" % (len(back), len(resolved)))
     for r, line in zip(resolved, back):
+        if not line.startswith("VALUES"):
+            raise PresetError('preset "%s": host_sim could not read the state back (%s)' % (r["name"], line[:80]))
         got = [float(x) for x in line.split()[1:]]
         for p, want, have in zip(desc["params"], r["values"], got):
             if abs(want - have) > 1e-3 * max(1.0, abs(want)):

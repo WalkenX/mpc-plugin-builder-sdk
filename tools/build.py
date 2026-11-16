@@ -471,6 +471,13 @@ class Builder:
         flags = self.common_flags()
         built = {}
         this = this_desktop_key()
+        if self.args.notarize:
+            if not any(k.startswith("macOS") for k in keys):
+                warn("--notarize does nothing here: no macOS build is being made (it applies to macOS libraries only)")
+            elif self.mac_choice.kind != "developer-id":
+                warn("--notarize is IGNORED: macOS libraries are signed %s, and Apple only notarizes code signed with a Developer ID "
+                     "certificate. Pass --mac-sign \"<certificate>\" (see `python tools/signing.py`) or drop --notarize."
+                     % ("ad-hoc" if self.mac_choice.kind == "adhoc" else "with \"%s\"" % self.mac_choice.name))
         for key in keys:
             zig_target, subdir, label = DESKTOP_TARGETS[key]
             is_mac = key.startswith("macOS")
@@ -505,7 +512,10 @@ class Builder:
                 # the MinGW linker also writes an import library and (a big) symbol file; the MPC needs neither
                 for junk in os.listdir(os.path.dirname(binary)):
                     if junk.endswith(".lib") or (junk.endswith(".pdb") and not self.args.debug):
-                        os.remove(os.path.join(os.path.dirname(binary), junk))
+                        try:
+                            os.remove(os.path.join(os.path.dirname(binary), junk))
+                        except OSError as e:
+                            warn("could not remove %s from the %s build (%s); it is harmless, delete it by hand" % (junk, key, e))
                 self.sign_library(key, binary, False)
             built[key] = rel
         return built
@@ -984,6 +994,8 @@ def main(argv=None):
         builder = Builder(args, project, manifest)
         arm_targets = [] if args.target == "native" else (["arm32", "arm64"] if args.target == "all" else [args.target])
         desktop_keys = desktop_platform_keys(args) if args.desktop else []
+        if args.notarize and not desktop_keys:
+            warn("--notarize is ignored without --desktop (notarization is for the macOS desktop libraries)")
         if args.desktop and not arm_targets:
             raise BuildError("--desktop goes with the full build (the default --target all), not --target native")
         total = 2 + len(arm_targets) + (1 if desktop_keys else 0) + (3 if arm_targets else 0)
@@ -1037,6 +1049,10 @@ def main(argv=None):
         # libraries of desktop platforms that were not built this time are stale: they are not in plugin.json
         for key, (_t, subdir, _l) in DESKTOP_TARGETS.items():
             if key not in desktop_libs and os.path.isdir(os.path.join(out_dir, "VST", subdir)):
+                log("  removing the earlier %s build (VST/%s): it was not built this time, so plugin.json would not list it" % (key, subdir))
+                if key.startswith("macOS"):
+                    warn("if that macOS build was signed and notarized, it is gone: build again with --desktop%s to recreate it"
+                         % (" --notarize " + args.notarize if args.notarize else " (and --mac-sign / --notarize)"))
                 shutil.rmtree(os.path.join(out_dir, "VST", subdir))
 
         # 5. assemble -------------------------------------------------------

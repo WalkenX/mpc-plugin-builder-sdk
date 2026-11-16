@@ -202,8 +202,9 @@ def main(argv=None):
     try:
         with open(os.path.join(built, "plugin.json"), "r", encoding="utf-8") as fh:
             built_manifest = json.load(fh)
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as e:
+        print("WARNING: the built plugin.json could not be read (%s). Desktop builds cannot be checked or included; "
+              "rebuild with tools/build.py." % e)
     desktop_keys = [k for k in DESKTOP_KEYS if k in built_manifest]
 
     # A shared plugin only carries desktop libraries that are properly signed; otherwise the share is for standalone MPCs.

@@ -44,6 +44,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import signing  # noqa: E402  (tools/signing.py)
 import presets  # noqa: E402  (tools/presets.py)
+import validate  # noqa: E402  (tools/validate.py)
 
 DESKTOP_KEYS = ("macOS-arm64", "macOS-intel64", "windows-intel64", "windows-arm64")
 # Names (lower case) of the MPC desktop application's process. A guess: --running / --not-running override it.
@@ -236,7 +237,7 @@ def check_has_desktop_library(folder, manifest):
                             "  Rebuild with all platforms:  python tools/build.py <project> --desktop" % (manifest["name"], ", ".join(have), key))
         raise ToolError("\"%s\" has no desktop build (plugin.json has no \"%s\" entry): it was built for standalone MPCs only.\n"
                         "  Build the desktop libraries too:  python tools/build.py <project> --desktop" % (manifest["name"], key))
-    if os.path.normpath(rel).startswith(("..", os.sep)) or os.path.isabs(rel):
+    if validate.inside(folder, rel) is None:
         raise ToolError("plugin.json \"%s\" points outside the plugin folder: %s" % (key, rel))
     if not os.path.exists(os.path.join(folder, rel.replace("/", os.sep))):
         raise ToolError("plugin.json says \"%s\": \"%s\" but that file is not in the folder. Rebuild with --desktop." % (key, rel))

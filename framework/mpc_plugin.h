@@ -548,6 +548,8 @@ public:
     //   value 1: *(void**)ptr = a JSON description of the plugin and every parameter (id, kind, range, default, choices)
     //            and built-in program; returns its length in bytes.
     //   value 2: ptr = { int32 count; float plain[count] }: sets parameter i to plain[i] (plain units); returns count.
+    //            count must equal the number of parameters (otherwise nothing happens and 0 is returned).
+    //   The setters are not synchronised with process(): use this only from a tool such as host_sim, not on a running host.
     //   value 3: ptr = float[numParams]: fills it with every parameter's plain value; returns numParams.
     // Together with effGetChunk this lets a tool build the exact state chunk for a set of parameter values.
     static constexpr int kSdkToolsMagic = 0x4D506373;   // 'MPcs'
@@ -619,7 +621,8 @@ public:
             int32_t count = 0;
             std::memcpy(&count, ptr, sizeof(count));
             const float* v = reinterpret_cast<const float*>(static_cast<const char*>(ptr) + sizeof(int32_t));
-            if (count > numParams()) count = numParams();
+            // The buffer's size cannot be checked, so insist it holds exactly one value per parameter; anything else is ignored.
+            if (count != numParams()) return 0;
             for (int i = 0; i < count; ++i) set(i, v[i]);
             stateLoadPending_.store(true, std::memory_order_release);
             return count;
