@@ -16,6 +16,48 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
   picture) with the name bold and centred, plus a mock 4 × 4 grid preview; it needs Pillow. The
   validator checks names and sizes. New `docs/plugin-images.md` and skill `mpc-plugin-images`;
   SimpleSynth and DrumSynth ship a tile and icon.
+- **Desktop builds for the MPC software.** `build.py --desktop` cross-compiles a plugin for
+  macOS (arm64, Intel) and Windows (Intel, ARM) with zig, from any computer, alongside the
+  standalone ARM builds. The libraries are listed in the output `plugin.json` as
+  `macOS-arm64`, `macOS-intel64`, `windows-intel64` and `windows-arm64`. This replaces the old
+  generic `--target desktop`. The MPC desktop software must be 3.10.2 or later.
+- **`tools/mpc_local.py`**: install, list and remove plugins in the MPC desktop software's
+  `VST2 Plugins` folder (`Documents/MPC 3` first). It tells you to use *Tools > Rescan 'External'
+  Plugins* (or that the plugin appears on next start), repairs a missing macOS signature and
+  clears the download flag. New `mpc-plugin-local` skill.
+- **Code signing** (`tools/signing.py`; `build.py --mac-sign`, `--notarize`, `--win-sign`).
+  Ad-hoc signing is automatic; a certificate is used only when exactly one exists. The build
+  summary says whether the plugin will work on this computer. Notarization and Windows
+  `signtool` signing are untested.
+- **MPC preset files (`.xpl`)**: plugins can ship organised factory presets in the plugin
+  folder's `Presets/`, authored in a simple `presets/presets.json` (new
+  `schemas/presets.schema.json`; example added to SimpleSynth).
+  - `tools/presets.py` with `init`, `build`, `list`, `check`, `import` and `retarget`. Values are
+    keyed by parameter id, checked against the plugin, run through the compiled plugin to make
+    its real state, wrapped the way the MPC stores them, and read back to verify.
+  - Each file carries a fingerprint of the plugin, so `check` reports stale files, a different
+    plugin or a wrong library path. `validate.py` runs a lighter check.
+  - The MPC only loads a preset whose file path is the library's exact path, so `build.py`
+    leaves a marker and `mpc_local.py` / `mpc_remote.py` fill in the real path on install.
+  - Framework: an SDK-only `effVendorSpecific` query (describe, set and read plain values),
+    plus `host_sim` `describe` / `state` commands.
+- New validator checks: desktop library keys; presets.
+
+### Changed
+
+- `package.py` leaves `Presets/` out of zips unless `--include-presets` is given, and leaves
+  desktop libraries out unless they are properly signed (macOS Developer ID and notarized;
+  Windows Authenticode). `--allow-unsigned-desktop` overrides. It also writes desktop install
+  and unblock instructions.
+- Skills and `AGENTS.md` also offer a local install/update in the MPC desktop software (when built
+  with `--desktop`), alongside the standalone MPC and MPC Sample installs, and still ask and wait
+  for a yes before installing, updating or removing anything.
+- `mpc_resources.h` finds `Content/` for a library inside a `.vst` bundle.
+
+### Fixed
+
+- `docs/presets.md` and the presets skill had the preset uid encoding wrong and claimed the MPC
+  does not browse presets in a plugin folder; both rewritten.
 
 ## 1.1
 
