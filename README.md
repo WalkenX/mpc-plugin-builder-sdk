@@ -22,7 +22,8 @@ flowchart LR
 %%   1. Describe the plugin to your AI agent in plain language.
 %%   2. The agent writes a project in plugins/<Name>/ (C++, UI, presets).
 %%   3. tools/build.py builds it for every MPC with one command.
-%%   4. Install it: copy to a USB drive / SD card, or send it over the network.
+%%   4. Install it: copy to a USB drive / SD card, send it over the network,
+%%      or install it into the MPC desktop software on this computer.
 %%      Effects also go on an MPC Sample, through its microSD card.
 %%   5. Play it: it is listed in the MPC browser under External Plugins
 %%      (on an MPC Sample, at the bottom of the FX Select list as a Knob FX).
@@ -34,14 +35,16 @@ flowchart LR
     C["<b>3. Build</b><br/>tools/build.py<br/>one command, every MPC"]
     D1["<b>MPC hardware</b><br/>copy to USB drive / SD card<br/>'VST2 Plugins' folder"]
     D2["<b>MPC hardware</b><br/>over the network<br/>tools/mpc_remote.py"]
-    D3["<b>MPC Sample</b> (effects only)<br/>microSD card,<br/>SD Card Access mode"]
+    D3["<b>MPC desktop software</b><br/>macOS / Windows<br/>tools/mpc_local.py"]
+    D4["<b>MPC Sample</b> (effects only)<br/>microSD card,<br/>SD Card Access mode"]
     E["<b>5. Play</b><br/>MPC browser:<br/>External Plugins"]
     F["<b>5. Play</b><br/>MPC Sample: Knob FX,<br/>FX Select list"]
 
     A --> B --> C
     C -->|"4. Install"| D1 --> E
     C -->|"4. Install"| D2 --> E
-    C -->|"4. Install"| D3 --> F
+    C -->|"4. Install"| D3 --> E
+    C -->|"4. Install"| D4 --> F
 ```
 
 Each step is explained, with a larger diagram, in **[docs/workflow.md](docs/workflow.md)**.
@@ -78,7 +81,7 @@ Paste one of these prompts into your agent with the SDK folder open:
 | `docs/` | The [workflow](docs/workflow.md) from idea to installed plugin, the [supported MPCs](docs/supported-devices.md) and how they differ, and the specifications: plugin folder and `plugin.json`, the host contract, MPC Sample Knob FX (`knob-fx.md`), the scripted UI JSON system (`ui-reference.md`), the Sounds mode tile and Track Edit icon (`plugin-images.md`), building, testing, presets, troubleshooting, FAQ and legal notes, and the [changelog](docs/changelog.md). |
 | `ui-kit/` | Stylish unipolar/bipolar film-strip knobs and faders plus matching switches, in several colour themes. `ui.json` uses them through the `knob`, `fader` and `switch` widgets. |
 | `schemas/` | JSON Schemas for `plugin.json` and `ui.json`. |
-| `.claude/skills/`, `.agents/skills/` | Agent skills: new, dsp, ui, images, build, test, package, presets, deploy (install on an MPC over the network), troubleshoot. |
+| `.claude/skills/`, `.agents/skills/` | Agent skills: new, dsp, ui, images, build, test, package, presets, deploy (install on an MPC over the network), local (install into the MPC desktop software), troubleshoot. |
 
 ## Requirements
 
