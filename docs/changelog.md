@@ -65,6 +65,8 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 - The framework's SDK-only tools call accepts a parameter set only when it holds exactly one value per parameter.
 - `docs/presets.md` and the presets skill had the preset uid encoding wrong and claimed the MPC
   does not browse presets in a plugin folder; both rewritten.
+- `docs/ui-reference.md` and the UI skill listed `Nexa` as a skin font. It is not available to
+  plugins; the fonts are `Titillium Web` and `Roboto`.
 
 ## 1.1
 

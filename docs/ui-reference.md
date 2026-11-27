@@ -132,13 +132,12 @@ Q-Link columns are.
 
 ### 1.5 Fonts
 
-Three font families are available. There is no way to ship a custom font.
+Two font families are available. There is no way to ship a custom font.
 
 | Font `name` | Notes |
 | --- | --- |
 | `Titillium Web` | The MPC's own UI font. Unknown font names render as this. |
 | `Roboto` | |
-| `Nexa` | |
 
 Font `style` values: `Black`, `Bold`, `BoldItalic`, `Italic`, `Light`,
 `LightItalic`, `Regular`, `Medium` (treated as `Regular`), `SemiBold`,
@@ -905,7 +904,7 @@ TextStyleData:
 
 | TextStyleData key | Values |
 | --- | --- |
-| `font.name` | `"Titillium Web"`, `"Roboto"`, `"Nexa"` (1.5). |
+| `font.name` | `"Titillium Web"`, `"Roboto"` (1.5). |
 | `font.style` | One of the styles in 1.5, e.g. `"Regular"`, `"Bold"`, `"Light"`. |
 | `font.height` | Float, in pixels. |
 | `colour` | `AARRGGBB`. |
@@ -2189,7 +2188,7 @@ check on hardware.
 
 **Assets and text**
 
-- Only `Titillium Web`, `Roboto` and `Nexa`; a wrong font name silently
+- Only `Titillium Web` and `Roboto`; a wrong font name silently
   becomes Titillium Web.
 - Image paths are relative to the JSON file that defines the component
   (`TUI.json` for inline definitions, the imported file for imported

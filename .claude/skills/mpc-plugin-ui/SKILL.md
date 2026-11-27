@@ -57,7 +57,7 @@ Create `plugins/<Name>/skins/` containing `TUI.json`, `Q-Links.json` and any ima
 - `"Parameter N"` handles are 0-based parameter indices; `Q-Links.json` `Tab`/`SubTab` are 1-based; knob values are 0-based indices or -1.
 - Overlay widgets need the documented duplicate `version` keys; do not "fix" them.
 - Film-strip frames and button images are drawn at their native pixel size, never scaled: size the entry bounds to the asset. Labels do not intercept touches, so captions can sit over buttons.
-- Tab area is 1280 × 628; overlays 1280 × 800; fonts Titillium Web / Roboto / Nexa only; images PNG/JPEG relative to the file; colours `AARRGGBB`.
+- Tab area is 1280 × 628; overlays 1280 × 800; fonts Titillium Web / Roboto only; images PNG/JPEG relative to the file; colours `AARRGGBB`.
 - Run `python tools/validate.py plugins/<Name>` after editing; it checks versions, indices, image presence and JSON validity.
 
 An instrument's **Sounds mode tile and Track Edit icon** (`browser_images/soundsmode.png`, `trackedit.png`) are not part of the skin: use the `mpc-plugin-images` skill. Keep them in the same colours as the UI; if you change the theme or accent, offer to regenerate them.
