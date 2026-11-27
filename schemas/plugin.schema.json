@@ -22,6 +22,11 @@
             "description": "Plugin version such as \"1.0.0\". build.py pads it to four components in version.xml (1.0.0.0) and uses it in the zip name.",
             "examples": ["1.0.0"]
         },
+        "sdk-version": {
+            "type": "string",
+            "description": "Optional. The MPC Plugin SDK version the project was created with (from <sdk>/VERSION), written by tools/new_plugin.py. Informational; ignored by the MPC.",
+            "examples": ["1.2"]
+        },
         "format": {
             "type": "string",
             "enum": ["vst2"],

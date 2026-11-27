@@ -8,6 +8,8 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 - **`VERSION` file** at the SDK root holding the SDK version. `python tools/build.py --version`
   prints it, and every build logs it, so you can tell which SDK a plugin was built with.
+  `tools/new_plugin.py` also records it as `"sdk-version"` in a new project's `plugin.json`, so
+  you can tell which SDK a plugin was created with.
 - **Sounds mode tile and Track Edit icon for instruments.** A project's `browser_images/`
   folder (`soundsmode.png`, 270 × 110; `trackedit.png`, 64 × 64) is copied into
   `Plugin Skins/browser_images/`, where the MPC picks up the plugin's tile in the Sounds mode

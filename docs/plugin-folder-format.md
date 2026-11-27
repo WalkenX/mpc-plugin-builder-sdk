@@ -81,6 +81,7 @@ A JSON object. Unknown keys are ignored, so you may add `description`, `author`,
 | `numInputs` | no | int | Audio inputs. Default 0. |
 | `numOutputs` | no | int | Audio outputs. Default 2. **Must be greater than 0** or the plugin never appears in the browser. |
 | `version` | no | string | Free text, e.g. `"1.0.0"`. |
+| `sdk-version` | no | string | The MPC Plugin SDK version the project was created with (from the SDK's `VERSION` file), e.g. `"1.2"`. Written by `tools/new_plugin.py`; informational, ignored by the MPC. |
 | `category` | no | string | Free text, e.g. `"Synth"`, `"Effect"`, `"Delay"`. |
 | `shortName` | no (effects: recommended) | string | MPC Sample only: the name shown where there is little room, at most 12 characters. Default: the first 12 characters of `name`. |
 | `knobs` | no (effects: recommended) | array | MPC Sample only: what Knob FX knobs 1–3 control, as up to 3 `{"parameter": <0-based index>, "label": "<text>"}` objects. See `knob-fx.md`. |
