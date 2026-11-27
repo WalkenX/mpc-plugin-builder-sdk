@@ -17,7 +17,8 @@ Every plugin is one folder, named after the manufacturer and plugin name:
 └── Plugin Skins/            optional: the touch-screen UI and knob mapping
     ├── TUI.json
     ├── Q-Links.json
-    └── *.png                images referenced by TUI.json
+    ├── *.png                images referenced by TUI.json
+    └── browser_images/      optional, instruments: soundsmode.png (Sounds mode tile), trackedit.png (Track Edit icon)
 ```
 
 Rules:
@@ -157,6 +158,8 @@ Optional. Lives at the root of the plugin folder.
 ## Plugin Skins
 
 The touch UI (`TUI.json`) and knob mapping (`Q-Links.json`). Both optional: without them the MPC shows a generic UI with 16 parameter sliders per page and maps the knobs in order. The MPC Sample does not use skins: its only UI is the 6 Knob FX parameters set by `knobs` and `shiftKnobs` in `plugin.json`. See `ui-guide.md` for the easy way (a short `ui.json` that the SDK turns into these files) and `ui-reference.md` for the full format.
+
+`Plugin Skins/browser_images/` holds an instrument's Sounds mode tile (`soundsmode.png`, 270 × 110) and Track Edit icon (`trackedit.png`, 64 × 64). The build copies them from the project's `browser_images/` folder; they are used even when there is no `TUI.json`. See `plugin-images.md`.
 
 Hardware-specific variants are allowed, for example `Q-Links - 8by1.json` for the Force's 8-in-a-row knob layout; the most specific matching file wins.
 

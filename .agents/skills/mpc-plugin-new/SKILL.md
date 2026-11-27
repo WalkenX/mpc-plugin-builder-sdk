@@ -50,6 +50,8 @@ For an effect, set `shortName`, `knobs` and `shiftKnobs` in `plugin.json`: each 
 
 Then edit `ui.json` using the `mpc-plugin-ui` skill: give every control a kit widget (`knob`, `fader` or `switch`, see its heuristics) instead of the generic slider, and pick one theme. Then write `README.md` (what it does, the parameter list, tips). If the plugin needs sample, wavetable or other data files, put them in `plugins/<Name>/Content/` and load them with `mpc::contentPath(...)` / `dsp::loadWav` (see the `mpc-plugin-dsp` skill); never use absolute paths.
 
+For an **instrument**, after the UI is settled and the first build is clean, make its Sounds mode tile and Track Edit icon with the `mpc-plugin-images` skill (`python tools/make_tile.py plugins/<Name> --preview plugins/<Name>/build/tile-grid.png`), look at them, and rebuild. Effects do not have these images.
+
 ## 4. Build, test, iterate
 
 ```
@@ -62,4 +64,4 @@ python tools/build.py plugins/<Name>
 
 Always ASK (never install without a yes: the user decides what is installed where) whether they want a test install on a standalone MPC over the network (ask for its IP address; `mpc-plugin-deploy` skill). For an effect, also ask whether they want it installed on an MPC Sample through its microSD card (`mpc-plugin-deploy`, MPC Sample section).
 
-Tell the user: the output folder path (`plugins/<Name>/build/<Manufacturer> - VST - <Name>/`), how to copy it to `VST2 Plugins` on a drive, that the MPC needs MPC OS 3.10.1 or later, and that External plugins must be enabled on the device (Preferences → Enhancements (Beta) → Enable Enhancements and External Plugin Support), and offer to package it (`mpc-plugin-package` skill). For an effect, add that it also runs on the MPC Sample as Knob FX (firmware v1.4.0 or later; MIDI Config → Dev Enhancements (Beta), then Custom Plug-In Support) and list its 3 + 3 knobs. For an instrument, say it does not run on the MPC Sample. Summarise the parameters and pages you created.
+Tell the user: the output folder path (`plugins/<Name>/build/<Manufacturer> - VST - <Name>/`), how to copy it to `VST2 Plugins` on a drive, that the MPC needs MPC OS 3.10.1 or later, and that External plugins must be enabled on the device (Preferences → Enhancements (Beta) → Enable Enhancements and External Plugin Support), and offer to package it (`mpc-plugin-package` skill). For an effect, add that it also runs on the MPC Sample as Knob FX (firmware v1.4.0 or later; MIDI Config → Dev Enhancements (Beta), then Custom Plug-In Support) and list its 3 + 3 knobs. For an instrument, say it does not run on the MPC Sample, and show its Sounds mode tile (where to find it: **Sounds** → Plugins). Summarise the parameters and pages you created.

@@ -701,6 +701,105 @@ def check_skins(rep, skins_dir, nparams):
 
 
 # --------------------------------------------------------------------------------------------
+# browser_images (Sounds mode tile, Track Edit icon): docs/plugin-images.md
+# --------------------------------------------------------------------------------------------
+TILE_SIZE = (270, 110)       # one tile of the Sounds mode 4 x 4 grid
+ICON_SIZE = (64, 64)         # the MPC's own Track Edit icons
+ICON_BOX = (194, 70)         # the TRACK EDIT button; the icon is centred in it and not scaled
+BROWSER_IMAGES = ("soundsmode", "trackedit")
+
+
+def image_size(path):
+    """(width, height, format) of a PNG or JPEG, read from its header; None if it is neither."""
+    try:
+        with open(path, "rb") as f:
+            data = f.read(65536)
+            if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+                w, h = struct.unpack(">II", data[16:24])
+                return w, h, "PNG"
+            if data[:2] != b"\xff\xd8":
+                return None
+            f.seek(2)
+            while True:
+                marker = f.read(2)
+                if len(marker) < 2 or marker[0] != 0xFF:
+                    return None
+                if marker[1] in (0xD8, 0x01) or 0xD0 <= marker[1] <= 0xD7:
+                    continue
+                length = struct.unpack(">H", f.read(2))[0]
+                if marker[1] in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    h, w = struct.unpack(">xHH", f.read(5))
+                    return w, h, "JPEG"
+                f.seek(length - 2, 1)
+    except (OSError, struct.error):
+        return None
+
+
+def check_browser_images(rep, skins_dir, kind):
+    folder = os.path.join(skins_dir, "browser_images")
+    if not os.path.isdir(folder):
+        if kind != "effect":
+            rep.ok("no browser_images: Sounds mode shows a plain tile with the plugin name "
+                   "(tools/make_tile.py makes one, see docs/plugin-images.md)")
+        return
+    if kind == "effect":
+        rep.warn("Plugin Skins/browser_images: the MPC shows these images for instruments only; this plugin is an effect")
+    files = sorted(f for f in os.listdir(folder) if f not in (".DS_Store", "Thumbs.db"))
+    used = set()
+    for base in BROWSER_IMAGES:
+        if base + ".png" in files:
+            used.add(base + ".png")
+            if base + ".jpg" in files:
+                rep.warn("browser_images: both %s.png and %s.jpg; the MPC uses the PNG and ignores the JPEG" % (base, base))
+                used.add(base + ".jpg")
+        elif base + ".jpg" in files:
+            used.add(base + ".jpg")
+    for f in files:
+        if f not in used:
+            stem = os.path.splitext(f)[0]
+            hint = ""
+            if stem.lower() in BROWSER_IMAGES:
+                hint = ' (names are case-sensitive: use exactly "%s.png" or "%s.jpg")' % (stem.lower(), stem.lower())
+            rep.warn("browser_images/%s is not used by the MPC%s; it reads only soundsmode.png/.jpg and trackedit.png/.jpg"
+                     % (f, hint))
+    for f in sorted(used):
+        if f.endswith(".jpg") and f[:-4] + ".png" in used:
+            continue
+        path = os.path.join(folder, f)
+        size = image_size(path)
+        if size is None:
+            rep.error("browser_images/%s is not a valid PNG or JPEG file" % f)
+            continue
+        w, h, fmt = size
+        if f.endswith(".png") != (fmt == "PNG"):
+            rep.warn("browser_images/%s is really a %s file; give it the matching extension" % (f, fmt))
+        kb = os.path.getsize(path) / 1024.0
+        if kb > 300:
+            rep.warn("browser_images/%s is %.0f KB; a tile this size should be well under 100 KB" % (f, kb))
+        if f.startswith("soundsmode"):
+            if (w, h) == TILE_SIZE:
+                rep.ok("browser_images/%s: %dx%d Sounds mode tile" % (f, w, h))
+            elif w == h:
+                rep.ok("browser_images/%s: square (%dx%d), so the MPC draws it small on the right of the tile, "
+                       "beside the plugin name" % (f, w, h))
+            else:
+                rep.warn("browser_images/%s is %dx%d; the MPC draws it unscaled from the top-left of a %dx%d tile, "
+                         "so it will be %s. Make it exactly %dx%d (or square for a small image beside the name)"
+                         % (f, w, h, TILE_SIZE[0], TILE_SIZE[1],
+                            "cropped" if w >= TILE_SIZE[0] and h >= TILE_SIZE[1] else "cropped or leave gaps",
+                            TILE_SIZE[0], TILE_SIZE[1]))
+        else:
+            if (w, h) == ICON_SIZE:
+                rep.ok("browser_images/%s: %dx%d Track Edit icon" % (f, w, h))
+            elif w > ICON_BOX[0] or h > ICON_BOX[1]:
+                rep.warn("browser_images/%s is %dx%d; the TRACK EDIT button is %dx%d and does not scale the icon, "
+                         "so it will be cut off. Make it %dx%d" % (f, w, h, ICON_BOX[0], ICON_BOX[1], ICON_SIZE[0], ICON_SIZE[1]))
+            else:
+                rep.warn("browser_images/%s is %dx%d; the MPC's own Track Edit icons are %dx%d (it is drawn unscaled)"
+                         % (f, w, h, ICON_SIZE[0], ICON_SIZE[1]))
+
+
+# --------------------------------------------------------------------------------------------
 # version.xml
 # --------------------------------------------------------------------------------------------
 def check_version_xml(rep, folder, has_skins):
@@ -726,7 +825,7 @@ def check_version_xml(rep, folder, has_skins):
         else:
             rep.ok("version.xml uiversion %s" % text)
         if not has_skins:
-            rep.warn("version.xml has <uiversion> but there is no Plugin Skins folder")
+            rep.warn("version.xml has <uiversion> but there is no Plugin Skins/TUI.json")
     elif has_skins:
         rep.warn("version.xml has no <uiversion>; the MPC may ignore the Plugin Skins. build.py writes <uiversion>0.1.0.0</uiversion>.")
     else:
@@ -797,10 +896,23 @@ def validate(target, params_path=None, strict=False):
 
     skins = os.path.join(folder, "Plugin Skins")
     has_skins = os.path.isdir(skins)
-    if has_skins:
+    images_only = has_skins and not any(os.path.isfile(os.path.join(skins, f)) for f in ("TUI.json", "Q-Links.json")) \
+        and os.path.isdir(os.path.join(skins, "browser_images"))
+    if images_only:
+        rep.ok("Plugin Skins holds browser_images only (the MPC will show its generic parameter UI)")
+        has_skins = False
+    elif has_skins:
         check_skins(rep, skins, nparams)
     else:
         rep.ok("no Plugin Skins folder (the MPC will show its generic parameter UI)")
+    kind = None
+    if pj:
+        kind = pj.get("kind") or ("effect" if pj.get("isInstrument") is False else "instrument")
+    if os.path.isdir(skins):
+        check_browser_images(rep, skins, kind)
+    elif kind != "effect":
+        rep.ok("no browser_images: Sounds mode shows a plain tile with the plugin name "
+               "(tools/make_tile.py makes one, see docs/plugin-images.md)")
     check_version_xml(rep, folder, has_skins)
 
     content = os.path.join(folder, "Content")

@@ -67,6 +67,9 @@ The library could not be loaded or returned nothing. Causes: wrong architecture 
 **The plugin loads but the edit screen has no tabs**
 `TUI.json` failed to parse. Common causes: a `version` number the MPC does not accept, a missing required key, a trailing comma. `tools/validate.py` checks the generated skins; for hand-written ones compare against `docs/ui-reference.md`.
 
+**Sounds mode shows a plain grey tile, or the Track Edit button the generic icon**
+The images must be at `Plugin Skins/browser_images/soundsmode.png` and `trackedit.png`, with exactly those lower-case names, and are used for instruments only. A tile that is not exactly 270 × 110 is cut off or leaves a gap; a square one is drawn small beside the name. After replacing an image, restart the MPC to see the new one. `tools/validate.py` checks names and sizes; see `plugin-images.md`.
+
 **Controls are there but the knobs move the wrong parameter**
 `Q-Links.json` indices are 0-based parameter indices and `Tab` numbers are 1-based. The parameter order is the order of `addParam` calls in your constructor; `build/params.json` shows the indices the MPC sees.
 

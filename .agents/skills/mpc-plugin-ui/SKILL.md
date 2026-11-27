@@ -60,4 +60,6 @@ Create `plugins/<Name>/skins/` containing `TUI.json`, `Q-Links.json` and any ima
 - Tab area is 1280 × 628; overlays 1280 × 800; fonts Titillium Web / Roboto / Nexa only; images PNG/JPEG relative to the file; colours `AARRGGBB`.
 - Run `python tools/validate.py plugins/<Name>` after editing; it checks versions, indices, image presence and JSON validity.
 
+An instrument's **Sounds mode tile and Track Edit icon** (`browser_images/soundsmode.png`, `trackedit.png`) are not part of the skin: use the `mpc-plugin-images` skill. Keep them in the same colours as the UI; if you change the theme or accent, offer to regenerate them.
+
 Own knob artwork instead of the kit: `python tools/make_knob.py plugins/<Name>/assets/knob.png --frames 127 --size 90` then `"knobImage": "knob.png"` in `ui.json` (files in `assets/` are copied into `Plugin Skins/`).

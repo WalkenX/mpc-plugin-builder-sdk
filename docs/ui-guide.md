@@ -112,6 +112,10 @@ python tools/gen_ui.py --params plugins/MyPlugin/build/params.json --ui plugins/
 
 To go from generated to hand-written, copy `build/<folder>/Plugin Skins/` to `plugins/MyPlugin/skins/` and edit from there; the kit PNGs come with it.
 
+## The Sounds mode tile and Track Edit icon
+
+Outside its own screen, an instrument appears as a tile in the MPC's Sounds mode browser and as an icon on the Main mode TRACK EDIT button. Give it both, in the same colours as this UI: `python tools/make_tile.py plugins/MyPlugin` draws them from `ui.json` into `plugins/MyPlugin/browser_images/`, which the build copies into `Plugin Skins/`. Guidelines and details: `plugin-images.md`.
+
 ## What the generator cannot do
 
 Vertical faders, custom graphics beyond the kit, envelope displays, XY pads and sub-tabs. All are possible in the full format; see `ui-reference.md` and the hand-written section of `ui-kit/README.md`.

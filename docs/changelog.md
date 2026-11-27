@@ -8,6 +8,14 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 - **`VERSION` file** at the SDK root holding the SDK version. `python tools/build.py --version`
   prints it, and every build logs it, so you can tell which SDK a plugin was built with.
+- **Sounds mode tile and Track Edit icon for instruments.** A project's `browser_images/`
+  folder (`soundsmode.png`, 270 × 110; `trackedit.png`, 64 × 64) is copied into
+  `Plugin Skins/browser_images/`, where the MPC picks up the plugin's tile in the Sounds mode
+  browser and its icon on the Main mode TRACK EDIT button. New `tools/make_tile.py` draws both in
+  the plugin's own look (a slice of UI page 1 in its kit colours, or a gradient, or your own
+  picture) with the name bold and centred, plus a mock 4 × 4 grid preview; it needs Pillow. The
+  validator checks names and sizes. New `docs/plugin-images.md` and skill `mpc-plugin-images`;
+  SimpleSynth and DrumSynth ship a tile and icon.
 
 ## 1.1
 

@@ -54,6 +54,8 @@ the UI description:
         TUI.json          touch-screen UI (tabs, components, data binding)
         Q-Links.json      which parameter each hardware Q-Link knob controls, per tab
         <images>.png      any images the skin references
+        browser_images/   soundsmode.png and trackedit.png: an instrument's Sounds mode
+                          tile and Track Edit icon, not part of the skin (plugin-images.md)
 ```
 
 | File | Purpose |
