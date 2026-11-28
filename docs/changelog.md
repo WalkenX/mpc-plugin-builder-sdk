@@ -10,6 +10,13 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
   prints it, and every build logs it, so you can tell which SDK a plugin was built with.
   `tools/new_plugin.py` also records it as `"sdk-version"` in a new project's `plugin.json`, so
   you can tell which SDK a plugin was created with.
+- **`tools/preview_ui.py`** draws a plugin's skins to PNG files: every touch page, every desktop layout at its
+  on-screen size (or `--zoom 2`), and what the desktop shows where there is no layout. It uses the real
+  fonts (Titillium Web and Roboto, now bundled in `tools/fonts/` under the SIL Open Font License), images,
+  film strips and default values, follows the MPC's visibility rules (`--set` changes a parameter first), and
+  reports blank labels, empty drop-downs, missing images, text too wide for its box, overlapping controls and
+  controls outside the page. `--outline` draws every control's bounds. Needs Pillow. The `mpc-plugin-ui`
+  skill now looks at the previews after every UI change.
 - **Desktop layouts** for the MPC software's plugin window and Program Edit panel. New
   `docs/desktop-gui.md` covers `GUI-Popout.json`, `GUI-ProgramEdit.json` and `GUI.json`: which file
   each place uses and the fallbacks (the touch UI at 0.57 with all pages side by side), the design

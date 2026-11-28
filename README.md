@@ -104,4 +104,4 @@ New features and fixes are described in the SDK [changelog](docs/changelog.md).
 
 ## Licence
 
-MIT. Contains no Steinberg VST SDK code. "VST" is a trademark of Steinberg Media Technologies GmbH. See `LICENSE` and `docs/faq-and-legal.md`.
+MIT, except the fonts in `tools/fonts/` (Titillium Web and Roboto, used only by the preview tool), which are under the SIL Open Font License 1.1 (see `tools/fonts/README.md`). Contains no Steinberg VST SDK code. "VST" is a trademark of Steinberg Media Technologies GmbH. See `LICENSE` and `docs/faq-and-legal.md`.

@@ -32,6 +32,7 @@ Use the skills in `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex); 
 2b. **Where will it run?** Ask: standalone MPCs only, or standalone plus the MPC desktop software on this computer (`--desktop`)? Offer it once; default to standalone only.
 3. `python tools/build.py plugins/<Name>` (add `--desktop` if they want desktop builds) until it is clean. For desktop builds follow the signing questions in the `mpc-plugin-local` skill and relay the build's signing summary (it says whether the plugin will work on this computer, and why not if it will not).
 4. `.sdk-tools/host_sim plugins/<Name>/build/native/<slug>.<dylib|so|dll> test --wav plugins/<Name>/build/test.wav` until no FAIL and the WARNs are understood.
+4b. `python tools/preview_ui.py plugins/<Name>` and look at the PNGs in `build/preview/` (touch pages, desktop layouts) until it reports no problems and the UI looks right.
 5. Always ASK whether they want a test install, and install only if they say yes: in the MPC software on this computer (if built with `--desktop`; it must be version **3.10.2 or later**, warn the user) and on a standalone MPC over the network (ask for its IP address). Tell the user where the output folder is and how to install it; offer `python tools/package.py plugins/<Name>`, and, if their MPC is on the same network, offer to install it for them with the `mpc-plugin-deploy` skill. For an effect and an MPC Sample, offer the same skill's SD card install instead (install only on a yes; it also asks before ejecting the card). For the desktop software on their own computer, build with `--desktop` and install with `tools/mpc_local.py` (`mpc-plugin-local` skill), then tell them: if MPC 3 is running, use **Tools > Rescan 'External' Plugins**; if not, the plugin appears the next time they start it.
 
 When the user wants to **share** a plugin, try to sign the desktop builds properly (Developer ID + notarization on macOS, `mpc-plugin-local` section 1b); if no signing certificate is available the share is for standalone MPCs only (`package.py` leaves unsigned desktop libraries out) and you must tell the user that and why.
@@ -70,6 +71,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Sounds mode tile and Track Edit icon (instruments) | `docs/plugin-images.md`, `tools/make_tile.py` |
 | Full UI format | `docs/ui-reference.md` |
 | Desktop layouts: plugin window and Program Edit panel in the MPC software (`GUI*.json`) | `docs/desktop-gui.md` |
+| Seeing a UI without an MPC (PNG previews of touch pages and desktop layouts) | `tools/preview_ui.py` |
 | Toolchains, flags, desktop builds | `docs/building.md` |
 | Testing and installing | `docs/install-and-test.md` |
 | Presets (programs, `.xpl` files, numbering, folders, retargeting) | `docs/presets.md` |

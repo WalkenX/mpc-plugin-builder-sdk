@@ -110,7 +110,8 @@ finished-looking layout from a page of controls:
 - **Optional artwork.** A full-window background image drawn at 2× (a logo, panel textures, printed legends)
   lifts a layout from tidy to polished; draw it in an image editor at exactly `initialSize` and put it first
   in the root's `componentsData`. Keep text that changes (values) as Labels, not in the image.
-- **Check it at 100 % and 200 %.** Nothing clipped, nothing touching a panel edge, text readable at 100 %.
+- **Check it at 100 % and 200 %** with `tools/preview_ui.py` (section 8). Nothing clipped, nothing touching a
+  panel edge, text readable at 100 %.
 
 ## 3. Size and scale
 
@@ -387,8 +388,18 @@ has no Program Edit panel and needs no other file.
   `componentName` exists (locally or in an import), that imports and images exist, that parameter handles are
   in range, the on-screen size and which place the file is used for, the Program Edit height, actions the
   desktop ignores, Text labels that would be blank, and drop-downs or radio buttons with no `replacementStrings`. Problems in these files are warnings, because the standalone MPCs never read them.
-- The host simulator does not draw layouts. Try it in the MPC software: build with `--desktop`, install with
-  `tools/mpc_local.py` (skill `mpc-plugin-local`), open the plugin window and Program Edit. After changing a
+- **Look at it**: `python tools/preview_ui.py plugins/<Name>` draws every skin file of the built plugin to
+  `build/preview/`: each touch page, each GUI layout at its on-screen size (all tabs side by side, as the
+  desktop places them), and `desktop-fallback.png` (the touch pages at 0.57) for any place that has no GUI
+  file. It uses the real fonts, images and film strips, the parameters' default values and display text, and
+  the MPC's visibility rules, and it prints what it finds wrong: blank labels, empty drop-downs, missing
+  images, text too wide for its box, overlapping controls, controls outside the page. Options:
+  `--set Sync=Off` (a choice by name, or any parameter as a 0..1 value) to see conditional controls,
+  `--zoom 2` for Retina / the 200 % Scale setting, `--outline` to draw every control's bounds and problems in
+  red, `--file GUI-Popout.json` for one file. Generic MPC widgets (generic knobs and sliders, meters,
+  envelopes) are drawn as simple stand-ins; everything made of images is drawn as it is.
+- Then try it in the MPC software: build with `--desktop`, install with `tools/mpc_local.py` (skill
+  `mpc-plugin-local`, only when the user asks), open the plugin window and Program Edit. After changing a
   layout, reinstall and restart the MPC software if the change does not appear.
 - Check: the window size at 100 %, the Scale menu at 200 % (images sharp), every control drags or clicks, the
   values update while the plugin plays, conditional controls appear and disappear with their switch, and (for
@@ -406,4 +417,5 @@ has no Program Edit panel and needs no other file.
 - [ ] A grid, three text sizes plus a title, sections as panels, the plugin's own colours (2.1).
 - [ ] Images shared with the touch UI by file name; shared components in a small imported file.
 - [ ] Files in `assets/` (with `ui.json`) or `skins/` (hand-written skins).
-- [ ] `validate.py` clean, and tried in the MPC software.
+- [ ] `validate.py` clean, `preview_ui.py` reports no problems and the PNGs look right (also with `--set` for
+      each conditional control and `--zoom 2`), and tried in the MPC software.

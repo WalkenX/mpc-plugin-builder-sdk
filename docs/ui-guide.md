@@ -102,6 +102,10 @@ Rules of thumb:
 - One theme per plugin. `mpc-red` matches the MPC; `amber` suits drums and analogue-style synths, `cyan` delays, reverbs and digital effects, `lime` and `violet` playful instruments, `mono` utilities. An `accent` colour makes the kit match a brand.
 - Do not rely on colour alone; the MPC screen is small and often viewed from an angle. Short names and unit-bearing value text (`1.2 kHz`, `-6.0 dB`, `1/8T`) matter more than the graphics.
 
+## Looking at it without an MPC
+
+`python tools/preview_ui.py plugins/MyPlugin` draws each page of the built plugin to `plugins/MyPlugin/build/preview/` (1280 × 628 PNGs with the real fonts, kit graphics and default values), plus what the MPC desktop software shows. It lists problems such as text wider than its box. `--set "Wave=Saw"` draws the pages with a parameter changed, to check conditional controls. Needs Pillow.
+
 ## Regenerating
 
 `build.py` regenerates the skins on every full build unless `plugins/MyPlugin/skins/` exists. For a quick check without cross-compiling, run the generator directly:

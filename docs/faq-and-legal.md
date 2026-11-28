@@ -40,4 +40,4 @@ Hobbyists worked out how to run plugins on the MPC before this SDK existed, and 
 
 ## Licence
 
-The SDK (framework, tools, docs, examples) is MIT licensed; see `LICENSE`. Plugins you build with it are yours. The MPC firmware, its skins and content are not part of this SDK.
+The SDK (framework, tools, docs, examples) is MIT licensed; see `LICENSE`. Plugins you build with it are yours. The MPC firmware, its skins and content are not part of this SDK. The fonts in `tools/fonts/` (Titillium Web and Roboto, used only by `tools/preview_ui.py`) are under the SIL Open Font License 1.1; see `tools/fonts/README.md`.
