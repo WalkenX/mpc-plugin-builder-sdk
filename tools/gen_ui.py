@@ -677,8 +677,11 @@ def tab_component(page, style):
         if ctl.widget == "empty":
             continue
         if ctl.widget == "text":
+            # A Label draws its text only while its handle is valid, even a "Text" label, and "Data" is not a
+            # parameter at the tab root; bind it to Parameter 0, which every plugin has.
             children.append(entry("text %d" % i, "Label", label_data("Text", style["text"], 30.0, "left", ctl.text),
-                                  bounds, "No", "Show", "Always", invalidating=invalidating))
+                                  bounds, "No", "Show", "Always", remap=[("Data", "Parameter 0")],
+                                  invalidating=invalidating))
             continue
         children.append(entry(ctl.param.name, ctl.definition, obj(("version", 1), ("handleName", "Data")), bounds,
                               "Yes", "Hide", "Always", remap=[("Data", ctl.param.handle)], invalidating=invalidating))
@@ -689,7 +692,8 @@ def tab_component(page, style):
                 children.append(entry("%s seg %d" % (ctl.param.name, ci), "Label",
                                       label_data("Text", style["text"], 22.0, "horizontallyCentred verticallyCentred", choice),
                                       "%d %d %d 40" % (SLOT_X[col] + x, SLOT_Y[row] + 54, width),
-                                      "No", "Hide", "Always", invalidating=invalidating))
+                                      "No", "Hide", "Always", remap=[("Data", ctl.param.handle)],
+                                      invalidating=invalidating))
     return component_definition([], children, style["background"], bg_image=page.background)
 
 

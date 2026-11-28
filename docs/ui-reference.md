@@ -885,7 +885,7 @@ Text: the parameter's name, its current value string, or fixed text.
 | `version` | int | exactly `1` | |
 | `textStyle` | TextStyleData | | Font, colour, justification, case. |
 | `type` | enum | `"Name"`, `"Value"`, `"Text"` | `Name` shows the bound parameter's name; `Value` its display string (or the `replacementStrings` label); `Text` shows the `text` key. |
-| `handleName` | handle | `"Data"` | Ignored for `Text`, but must still be present (use `"Invalid"` or `"Data"`). |
+| `handleName` | handle | `"Data"` | The bound parameter. **Must be valid even for `Text`**: a Label draws nothing at all while its handle is invalid. For fixed text use `"Data"` and remap it to a parameter that always exists (`"Parameter 0"`), as in the example below. |
 | `text` | string | only when `type` is `"Text"` | The fixed text. |
 
 Key order: `version, textStyle, type, handleName, [text]`.
@@ -929,10 +929,15 @@ Fixed text:
   "version": 1,
   "textStyle": {"version": 1, "font": {"version": 1, "name": "Roboto", "style": "Light", "height": 22.0}, "colour": "ff6a6a6c", "justification": "horizontallyCentred verticallyCentred", "case": "Original"},
   "type": "Text",
-  "handleName": "Invalid",
+  "handleName": "Data",
   "text": "FILTER"
 }
 ```
+
+with the entry's `"handle remapping"` mapping `Data` to `Parameter 0`. Inside a
+reusable component whose `Data` is already remapped to a parameter, `"Data"`
+alone is enough. Bound to `"Invalid"`, or to `"Data"` at the root of a tab
+(where it is not a parameter), the label is blank.
 
 Binds to: a parameter handle for `Name` and `Value`. Labels do not edit the
 value and do not take focus; set `acceptsHWFocus: "No"` on their entry.

@@ -59,6 +59,12 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### Fixed
 
+- **Blank text in generated touch UIs.** A Label draws nothing while its handle is invalid, even a fixed
+  `Text` label, and `gen_ui.py` bound `text` widgets and the captions of 3- and 4-way `switch` segments to an
+  unremapped `"Data"`, which is no parameter at a page's root. Text widgets are now bound to `Parameter 0`
+  and segment captions to their switch's parameter; rebuild to pick it up. `ui-reference.md` 6.3 no longer
+  suggests `"Invalid"` for fixed text, and `validate.py` warns about labels that would be blank and about
+  drop-downs or radio buttons whose parameter has no `replacementStrings`.
 - `examples/StereoDelay` had no built-in programs; it now has six.
 - `build.py` warns when `--notarize` cannot take effect (no Developer ID signing, no macOS build, or no `--desktop`), says when it removes an earlier desktop build, and survives a Windows import library it cannot delete.
 - `presets.py` reports a damaged saved state as an error instead of crashing, and fails if the read-back check cannot be completed.
