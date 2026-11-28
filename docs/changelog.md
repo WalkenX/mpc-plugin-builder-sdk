@@ -59,6 +59,7 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### Fixed
 
+- `examples/StereoDelay` had no built-in programs; it now has six.
 - `build.py` warns when `--notarize` cannot take effect (no Developer ID signing, no macOS build, or no `--desktop`), says when it removes an earlier desktop build, and survives a Windows import library it cannot delete.
 - `presets.py` reports a damaged saved state as an error instead of crashing, and fails if the read-back check cannot be completed.
 - `package.py` warns when the built `plugin.json` cannot be read; `mpc_local.py` reuses `validate.inside` for its path check.
