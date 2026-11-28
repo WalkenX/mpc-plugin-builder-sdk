@@ -63,9 +63,12 @@ the UI description:
 | `TUI.json` | The touch UI: the list of tabs shown as function-key buttons along the bottom of the screen, and for each tab a tree of components (knobs, sliders, labels, images, overlays) bound to plugin parameters. Always loaded, because it also supplies the tab names. |
 | `Q-Links.json` | For every tab (and sub-tab), which 0-based parameter index each of the 16 Q-Link knobs controls, plus the default "Program Mode" knob assignment. |
 
-Other skin files (`GUI.json`, `GUI-ProgramEdit.json`, `GUI-Popout.json`) exist
-for the desktop MPC application and are ignored by the hardware; they are not
-covered here.
+Other skin files (`GUI.json`, `GUI-ProgramEdit.json`, `GUI-Popout.json`) are
+the MPC desktop software's layouts for its plugin window and Program Edit
+panel. The hardware ignores them. They use the format described here, with the
+differences (sizes, scale, mouse widgets, no pages) covered in
+`desktop-gui.md`. Without them the desktop shows `TUI.json` at 0.57 of its
+size.
 
 ### 1.2 How the skin is matched to the plugin
 
@@ -1452,9 +1455,9 @@ Draws a vector path, optionally scaled by a value.
 ### 6.20 Desktop-oriented widgets (not recommended on hardware)
 
 `GuiButton`, `GuiComboBox`, `GuiKnob`, `EditNumberSlider` and `Decorator`
-exist for the desktop application's mouse-driven skins. They load on
-hardware but are not designed for touch and are not documented here. Use the
-touch widgets above.
+exist for the desktop software's mouse-driven layouts (`GUI*.json`) and are
+documented in `desktop-gui.md` section 4. They load on hardware but are not
+designed for touch; in `TUI.json` use the touch widgets above.
 
 ---
 

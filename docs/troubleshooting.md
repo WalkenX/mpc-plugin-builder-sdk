@@ -87,3 +87,14 @@ The host nudges parameter 0 on every prepare. Make parameter 0 something harmles
 
 **The MPC freezes or restarts**
 A crash in your plugin. Remove the folder from the drive to recover, then reproduce in the host simulator with `--block 32` and `--seconds 30`.
+
+## In the MPC desktop software
+
+**The plugin window is small, shows only the first page, or Program Edit is a long strip of pages**
+With no desktop layout the MPC software shows the touch UI (`TUI.json`) at 0.57 of its size, every page side by side, because the desktop has no function keys. Add a `GUI-Popout.json` (plugin window) and, for an instrument with several pages, a `GUI-ProgramEdit.json`; see `desktop-gui.md`.
+
+**Double-clicking a control on the desktop does nothing**
+Knob overlays are touch-screen features and the desktop ignores them (the menu overlay still opens as a pop-up menu). In a desktop layout, show values with `Label` widgets and use `GuiComboBox` or `EditNumberSlider` to edit them (`desktop-gui.md` section 4).
+
+**A desktop layout change does not show up**
+Reinstall the plugin (`tools/mpc_local.py install`), then reopen the plugin window; if it is still the old layout, restart MPC 3. Check the build's validation lines for the `GUI*.json` file: a file that fails to load leaves the desktop on its fallback (`desktop-gui.md` section 1).

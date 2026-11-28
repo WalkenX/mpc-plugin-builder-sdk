@@ -10,6 +10,14 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
   prints it, and every build logs it, so you can tell which SDK a plugin was built with.
   `tools/new_plugin.py` also records it as `"sdk-version"` in a new project's `plugin.json`, so
   you can tell which SDK a plugin was created with.
+- **Desktop layouts** for the MPC software's plugin window and Program Edit panel. New
+  `docs/desktop-gui.md` covers `GUI-Popout.json`, `GUI-ProgramEdit.json` and `GUI.json`: which file
+  each place uses and the fallbacks (the touch UI at 0.57 with all pages side by side), the design
+  rules (mouse, one canvas, no pages, custom size, drawn at 2× with `scale` 0.5), the desktop
+  widgets (`GuiKnob`, `GuiButton`, `GuiComboBox`, `EditNumberSlider`, `Decorator`), sharing images
+  and components with the touch UI, and when a Program Edit layout is worth making.
+  `validate.py` checks every `GUI*.json`. `examples/StereoDelay` ships a plugin window
+  (`assets/GUI-Popout.json`). The `mpc-plugin-ui` skill has a new desktop section.
 - **Sounds mode tile and Track Edit icon for instruments.** A project's `browser_images/`
   folder (`soundsmode.png`, 270 × 110; `trackedit.png`, 64 × 64) is copied into
   `Plugin Skins/browser_images/`, where the MPC picks up the plugin's tile in the Sounds mode

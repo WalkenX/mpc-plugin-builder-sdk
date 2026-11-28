@@ -1,6 +1,6 @@
 ---
 name: mpc-plugin-ui
-description: Design or change an MPC plugin's touch-screen UI and hardware knob (Q-Link) mapping, via the simple ui.json layout (film-strip knobs, faders and switches from the SDK's UI kit) or the full Plugin Skins JSON format (TUI.json, Q-Links.json). Use when the user wants pages, knobs, faders, switches, layout, labels, themes, conditional controls, images or custom skins for their plugin.
+description: Design or change an MPC plugin's touch-screen UI and hardware knob (Q-Link) mapping, via the simple ui.json layout (film-strip knobs, faders and switches from the SDK's UI kit) or the full Plugin Skins JSON format (TUI.json, Q-Links.json). Also the MPC desktop software's own layouts (GUI.json, GUI-Popout.json, GUI-ProgramEdit.json) for its plugin window and Program Edit panel. Use when the user wants pages, knobs, faders, switches, layout, labels, themes, conditional controls, images or custom skins for their plugin, or a better-looking plugin window or Program Edit panel in the MPC desktop software.
 ---
 
 # Plugin UI on the MPC
@@ -59,6 +59,24 @@ Create `plugins/<Name>/skins/` containing `TUI.json`, `Q-Links.json` and any ima
 - Film-strip frames and button images are drawn at their native pixel size, never scaled: size the entry bounds to the asset. Labels do not intercept touches, so captions can sit over buttons.
 - Tab area is 1280 × 628; overlays 1280 × 800; fonts Titillium Web / Roboto only; images PNG/JPEG relative to the file; colours `AARRGGBB`.
 - Run `python tools/validate.py plugins/<Name>` after editing; it checks versions, indices, image presence and JSON validity.
+
+## C. The MPC desktop software: GUI layouts (plugin window, Program Edit)
+
+Only for plugins built with `--desktop`. Read `docs/desktop-gui.md` before writing one. Facts that decide the design:
+- The desktop reads `GUI-Popout.json` (plugin window), `GUI-ProgramEdit.json` (Program Edit panel, **instruments only**: effects have no program) and `GUI.json` (fallback for both). Without them it shows `TUI.json` at **0.57** (each page 730 × 358) with **all pages side by side**, the window opening at the first page's width. The standalone MPCs never read GUI files.
+- **Different design rules from the touch UI**: mouse, not finger; **no function keys, so no pages**: the plugin window is ONE tab, one canvas, sections with headings instead of pages; **custom size** chosen for the content (aim 450–1200 × 250–750 on screen); every value visible (value labels; `GuiComboBox` for choices); no overlays (only `"menu overlay"` works, as a pop-up), no Q-Link actions, rectangles or focus rings; group by signal flow, not blocks of four.
+- Version 3 tab: `componentName` (a component in `localComponentDefinitions`), `initialSize` in design pixels, `scale`. **Design at 2× with `"scale": 0.5`** so images are sharp on Retina and at the window's 200 % Scale setting; then kit PNGs made for the MPC screen are used at their pixel size (a 90 px knob shows at 45 px).
+- Program Edit panel: about **359 px tall on screen** (`"0 0 <w> 718"` at 0.5); width free (it scrolls). Several tabs there sit side by side as adjacent panels, the one place several tabs help.
+- **Two silent failures (the control draws empty, no error), both warned about by the build's validation:** (1) every Label needs a valid handle, even a `Text` heading: use `"handleName": "Data"` with the entry's remap `Data` -> `Parameter 0` for titles and headings (never `"Invalid"`, never bare `"Data"` at a tab's root); (2) each GUI file needs its own `replacementStrings` (copy the array from `TUI.json`) for every choice and bool parameter it shows, or `GuiComboBox` lists nothing and radio buttons select nothing.
+- **Look finished** (`docs/desktop-gui.md` 2.1): one grid of cells and gutters; title + at most three text sizes; each section a lighter panel (`Image` with only a `colour`) with its heading and a hairline rule inside; the kit's background and accent; same widget and size for the same role; optional full-window 2× background art with values kept as Labels. Check at 100 % and 200 %.
+- Mouse widgets: `GuiKnob` (film strip, `sliderStyle` `Vertical` for knobs, `Horizontal` for faders), `GuiButton` (toggle, or radio group via `numButtonsInGroup` / `buttonId` 0..n-1), `GuiComboBox`, `EditNumberSlider`, `Decorator`; plus `Label`, `Image`, `Knob`, `Slider`, `Meter`. Key order as in `docs/desktop-gui.md` section 4.
+- **Share with the touch UI**: same image file names (all skin files sit in `Plugin Skins/`); shared component definitions in a small `Components.json` listed in each file's `importFiles` (paths relative to the importing file; keep touch-only and `Gui*` widgets out of shared files). A hand-written TUI with named pages lets a GUI file show one chosen touch page at 0.57.
+- Where: with `ui.json`, put GUI files in `plugins/<Name>/assets/` (copied into `Plugin Skins/`; the kit PNGs the touch UI uses are available, render more with `make_ui_kit.py --out plugins/<Name>/assets`); with hand-written skins, in `skins/`.
+- **Program Edit layout, when worth it**: offer one for an instrument with 3+ touch pages, a TUI that relies on overlays or small text, or when a compact "front panel" (the 8 or so key controls) in Program Edit plus the full editor in the plugin window suits the plugin. One or two clean pages: leave Program Edit to the scaled TUI. Never for effects.
+- Worked example: `examples/StereoDelay/assets/GUI-Popout.json` (one tab, 1400 × 400 at 0.5, reusing the kit PNGs).
+- The build's validation checks every `GUI*.json` (components, imports, images, parameter handles, on-screen size, Program Edit height, ignored overlays); fix its warnings. The host simulator does not draw layouts: install in the MPC software (`mpc-plugin-local`, only when the user says so) to look at it.
+
+When a plugin is built with `--desktop` and has more than one touch page, or the user mentions the desktop window looking small or cramped, offer a desktop layout (plugin window, and for instruments say whether a Program Edit layout is worth it and why).
 
 An instrument's **Sounds mode tile and Track Edit icon** (`browser_images/soundsmode.png`, `trackedit.png`) are not part of the skin: use the `mpc-plugin-images` skill. Keep them in the same colours as the UI; if you change the theme or accent, offer to regenerate them.
 

@@ -67,6 +67,8 @@ The tool prints this; repeat it to the user in your own words:
 - **MPC software running** → in it choose **Tools > Rescan 'External' Plugins**; the plugin is then under External Plugins in the plugin browser. (For a track that already uses an updated plugin, remove and re-add the plugin.)
 - **Not running** → nothing to do; it appears in the plugin list the next time they start MPC 3.
 
+**How it looks there.** The desktop shows the plugin's touch UI at 0.57 of its size, with all pages side by side, in the plugin window and (instruments) Program Edit. If that is cramped (several pages, small text, overlays), offer a desktop layout (`GUI-Popout.json` / `GUI-ProgramEdit.json`): `mpc-plugin-ui` section C and `docs/desktop-gui.md`. After changing a layout, reinstall; if the change does not show, the user restarts MPC 3.
+
 The tool guesses whether MPC is running from the process list; if it says "unknown" or you know better, pass `--running` / `--not-running`. Never quit or restart the user's MPC software yourself. On Windows a loaded plugin cannot be replaced: if the install fails with a permission error, ask the user to close the project or quit MPC 3 and retry.
 
 ## Caveats to mention

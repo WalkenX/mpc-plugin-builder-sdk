@@ -69,6 +69,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Knob / fader / switch graphics | `ui-kit/README.md`, `ui-kit/preview.png`, `tools/make_ui_kit.py` |
 | Sounds mode tile and Track Edit icon (instruments) | `docs/plugin-images.md`, `tools/make_tile.py` |
 | Full UI format | `docs/ui-reference.md` |
+| Desktop layouts: plugin window and Program Edit panel in the MPC software (`GUI*.json`) | `docs/desktop-gui.md` |
 | Toolchains, flags, desktop builds | `docs/building.md` |
 | Testing and installing | `docs/install-and-test.md` |
 | Presets (programs, `.xpl` files, numbering, folders, retargeting) | `docs/presets.md` |

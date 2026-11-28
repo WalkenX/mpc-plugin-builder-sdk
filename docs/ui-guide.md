@@ -116,6 +116,10 @@ To go from generated to hand-written, copy `build/<folder>/Plugin Skins/` to `pl
 
 Outside its own screen, an instrument appears as a tile in the MPC's Sounds mode browser and as an icon on the Main mode TRACK EDIT button. Give it both, in the same colours as this UI: `python tools/make_tile.py plugins/MyPlugin` draws them from `ui.json` into `plugins/MyPlugin/browser_images/`, which the build copies into `Plugin Skins/`. Guidelines and details: `plugin-images.md`.
 
+## In the MPC desktop software
+
+The desktop software (when the plugin is built with `--desktop`) shows this same touch UI at 0.57 of its size, in the plugin window and, for instruments, in Program Edit, with all pages side by side because there are no function keys. That works for one or two pages. For a window designed for the mouse (one canvas, any size, drop-downs, values always visible) or a compact Program Edit panel, add a desktop layout (`GUI-Popout.json`, `GUI-ProgramEdit.json` or `GUI.json`) in `plugins/MyPlugin/assets/`; it can use the same kit images. See `desktop-gui.md`.
+
 ## What the generator cannot do
 
 Vertical faders, custom graphics beyond the kit, envelope displays, XY pads and sub-tabs. All are possible in the full format; see `ui-reference.md` and the hand-written section of `ui-kit/README.md`.

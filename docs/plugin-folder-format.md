@@ -18,7 +18,9 @@ Every plugin is one folder, named after the manufacturer and plugin name:
 └── Plugin Skins/            optional: the touch-screen UI and knob mapping
     ├── TUI.json
     ├── Q-Links.json
-    ├── *.png                images referenced by TUI.json
+    ├── GUI-Popout.json      optional: the MPC desktop software's plugin window (desktop-gui.md)
+    ├── GUI-ProgramEdit.json optional: its Program Edit panel (instruments; GUI.json serves both)
+    ├── *.png                images referenced by TUI.json and the GUI files
     └── browser_images/      optional, instruments: soundsmode.png (Sounds mode tile), trackedit.png (Track Edit icon)
 ```
 
@@ -162,7 +164,7 @@ Optional. Lives at the root of the plugin folder.
 
 ## Plugin Skins
 
-The touch UI (`TUI.json`) and knob mapping (`Q-Links.json`). Both optional: without them the MPC shows a generic UI with 16 parameter sliders per page and maps the knobs in order. The MPC Sample does not use skins: its only UI is the 6 Knob FX parameters set by `knobs` and `shiftKnobs` in `plugin.json`. See `ui-guide.md` for the easy way (a short `ui.json` that the SDK turns into these files) and `ui-reference.md` for the full format.
+The touch UI (`TUI.json`) and knob mapping (`Q-Links.json`). Both optional: without them the MPC shows a generic UI with 16 parameter sliders per page and maps the knobs in order. The MPC Sample does not use skins: its only UI is the 6 Knob FX parameters set by `knobs` and `shiftKnobs` in `plugin.json`. See `ui-guide.md` for the easy way (a short `ui.json` that the SDK turns into these files) and `ui-reference.md` for the full format. The MPC desktop software also reads optional `GUI-Popout.json`, `GUI-ProgramEdit.json` and `GUI.json` (layouts for its plugin window and Program Edit panel; it shows `TUI.json` scaled down when they are absent); see `desktop-gui.md`.
 
 `Plugin Skins/browser_images/` holds an instrument's Sounds mode tile (`soundsmode.png`, 270 × 110) and Track Edit icon (`trackedit.png`, 64 × 64). The build copies them from the project's `browser_images/` folder; they are used even when there is no `TUI.json`. See `plugin-images.md`.
 

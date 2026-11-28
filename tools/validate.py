@@ -16,6 +16,8 @@ Checks (printed as OK / WARN / ERROR lines; exit code 1 when any ERROR, --strict
   * MPC Sample Knob FX: shortName, knobs / shiftKnobs (up to 3 each, parameter indices in range, labels),
     printed as the resolved knob -> parameter mapping
   * Plugin Skins: TUI.json / Q-Links.json structure, parameter handles in range, Q-Link values, tabs, images
+  * desktop GUI layouts (GUI.json, GUI-Popout.json, GUI-ProgramEdit.json, optional): structure, tab components,
+    imports, parameter handles, images, sizes (Program Edit panel height), touch-only actions
   * Presets/ (MPC preset files, if any): names and numbers, the plugin each file is for, its saved state
   * version.xml: parses; <uiversion> must be <= 0.1.0.0
 
@@ -631,6 +633,7 @@ def check_skins(rep, skins_dir, nparams):
                 else:
                     tabs_in_tui = len(tabs)
                     check_qlink_rects(rep, tabs)
+                    check_bindings(rep, "TUI.json", page)
                     if len(tabs) > MAX_TABS:
                         rep.error("TUI.json: %d tabs; at most %d are supported" % (len(tabs), MAX_TABS))
                     seen = {}
@@ -712,6 +715,230 @@ def check_skins(rep, skins_dir, nparams):
                 check_qmap(q["Program Mode Q-Links"], "Program Mode")
             if not bad:
                 rep.ok("Q-Links.json: %d tab map%s, all values in range" % (len(entries), "" if len(entries) == 1 else "s"))
+
+
+# --------------------------------------------------------------------------------------------
+# Desktop GUI layouts (GUI.json, GUI-Popout.json, GUI-ProgramEdit.json): docs/desktop-gui.md
+# --------------------------------------------------------------------------------------------
+GUI_FILE_RE = re.compile(r"^GUI(-Popout|-ProgramEdit)?( - .+)?\.json$")
+IMAGE_KEYS = ("/filmStrip", "/image", "/onImage", "/offImage")
+
+
+def load_component_defs(path, seen=None):
+    """Names defined by a component-definitions object in the file at path, following importFiles
+    (relative to each file's folder). Returns (names, missing_imports, images) where images are
+    (image path, folder it is relative to)."""
+    seen = set() if seen is None else seen
+    names, missing, images = set(), [], []
+    real = os.path.realpath(path)
+    if real in seen:
+        return names, missing, images
+    seen.add(real)
+    try:
+        data = load_json_last_wins(path)
+    except (OSError, ValueError):
+        return names, [path], images
+    defs = data.get("pageData", {}).get("componentDefinitions") if "pageData" in data else data
+    if not isinstance(defs, dict):
+        return names, missing, images
+    folder = os.path.dirname(path)
+    for entry in defs.get("localComponentDefinitions") or []:
+        if isinstance(entry, dict) and isinstance(entry.get("key"), str):
+            names.add(entry["key"])
+    for p, v in walk(defs.get("localComponentDefinitions")):
+        if isinstance(v, str) and v and v != "Invalid" and p.endswith(IMAGE_KEYS):
+            images.append((v, folder))
+    for imp in defs.get("importFiles") or []:
+        if not isinstance(imp, str):
+            continue
+        full = os.path.normpath(os.path.join(folder, imp))
+        if not os.path.isfile(full):
+            missing.append(imp)
+            continue
+        n, m, im = load_component_defs(full, seen)
+        names |= n
+        missing += m
+        images += im
+    return names, missing, images
+
+
+def remap_of(entry):
+    """{handle: target} of an entry's handle remapping."""
+    try:
+        return {m["key"]: m["value"] for m in entry["handle remapping"]["map"]}
+    except (KeyError, TypeError):
+        return {}
+
+
+def check_bindings(rep, fname, page):
+    """Mistakes that leave a skin's controls blank without any error from the MPC:
+    - a Label draws its text only while its handle is valid, even a "Text" label, so a heading bound to "Invalid",
+      or left on "Data" at the root of a tab (where "Data" is no parameter), shows nothing;
+    - a GuiComboBox (or a GuiButton radio group) only lists choices for a parameter that has replacementStrings
+      in the same file, because a VST2 parameter has no steps of its own."""
+    defs = {}
+    for e in (page.get("componentDefinitions") or {}).get("localComponentDefinitions") or []:
+        if isinstance(e, dict) and isinstance(e.get("value"), dict):
+            defs[e.get("key")] = e["value"]
+    roots = []
+    for t in page.get("tabs") or []:
+        if isinstance(t, dict):
+            if isinstance(t.get("componentDefinition"), dict):
+                roots.append(t["componentDefinition"])
+            elif t.get("componentName") in defs:
+                roots.append(defs[t["componentName"]])
+    replaced = {r.get("key") for r in page.get("replacementStrings") or [] if isinstance(r, dict)}
+
+    def children(comp):
+        return [c for c in (comp.get("componentsData") or []) if isinstance(c, dict)] if isinstance(comp, dict) else []
+
+    def needs_steps(type_, data, seen=()):
+        """True when this component (or one inside it, bound to "Data") is a combo box or radio group."""
+        if type_ == "GuiComboBox" or (type_ == "GuiButton" and isinstance(data, dict) and data.get("numButtonsInGroup", 1) > 1):
+            return True
+        if type_ in defs and type_ not in seen:
+            for c in children(defs[type_]):
+                cd = c.get("componentData") or {}
+                inner = cd.get("data") if isinstance(cd.get("data"), dict) else {}
+                if inner.get("handleName") == "Data" and remap_of(c).get("Data", "Data") == "Data" \
+                        and needs_steps(cd.get("type"), inner, seen + (type_,)):
+                    return True
+        return False
+
+    blank, unstepped = [], set()
+    root_ids = {id(r) for r in roots}
+    unique = {id(c): c for c in list(defs.values()) + roots}
+    for comp in unique.values():
+        for c in children(comp):
+            cd = c.get("componentData") or {}
+            data = cd.get("data") if isinstance(cd.get("data"), dict) else {}
+            handle = remap_of(c).get(data.get("handleName"), data.get("handleName"))
+            if cd.get("type") == "Label" and data.get("type") == "Text" and \
+                    (handle == "Invalid" or (handle == "Data" and id(comp) in root_ids)):
+                blank.append(data.get("text", cd.get("name")))
+            if isinstance(handle, str) and handle.startswith("Parameter ") and handle not in replaced \
+                    and needs_steps(cd.get("type"), data):
+                unstepped.add(handle)
+    if blank:
+        rep.warn('%s: text label%s %s will be blank: a Label draws nothing while its handle is invalid. Remap its "Data" '
+                 'to "Parameter 0" (docs/ui-reference.md 6.3)' % (fname, "" if len(blank) == 1 else "s",
+                                                                 ", ".join('"%s"' % b for b in blank[:6])))
+    for h in sorted(unstepped):
+        rep.warn('%s: a drop-down or radio button is bound to "%s", which has no replacementStrings entry in this file, '
+                 'so it lists no choices. Add {"key": "%s", "value": [<choice names>]} (copy it from TUI.json)'
+                 % (fname, h, h))
+
+
+def gui_roles(name, files, kind):
+    """What the desktop uses a GUI layout file for: the plugin window and/or the Program Edit panel
+    (instruments only). GUI.json is the fallback for whichever specific file is absent."""
+    suffix = name[len(name.split(" - ")[0]):] if " - " in name else ".json"   # hardware variant suffix, kept
+    base = name.split(" - ")[0].replace(".json", "")
+    has = lambda b: (b + suffix) in files
+    roles = []
+    if base == "GUI-Popout" or (base == "GUI" and not has("GUI-Popout")):
+        roles.append("plugin window")
+    if kind != "effect" and (base == "GUI-ProgramEdit" or (base == "GUI" and not has("GUI-ProgramEdit"))):
+        roles.append("Program Edit panel")
+    return roles
+
+
+def check_gui_skins(rep, skins_dir, nparams, kind):
+    """The desktop MPC software's layouts. The standalone MPCs never read them, so problems are warnings
+    unless the file would not load at all on the desktop."""
+    files = sorted(f for f in os.listdir(skins_dir) if GUI_FILE_RE.match(f))
+    if not files:
+        rep.ok("no GUI layouts: the MPC desktop software shows TUI.json scaled to 0.57 in the plugin window%s "
+               "(docs/desktop-gui.md)" % ("" if kind == "effect" else " and Program Edit"))
+        return
+    if kind == "effect" and any(f.startswith("GUI-ProgramEdit") for f in files):
+        rep.warn("GUI-ProgramEdit.json: effects have no Program Edit panel on the desktop (only instruments do); "
+                 "the desktop only uses GUI-Popout.json / GUI.json for an effect's window")
+    for name in files:
+        path = os.path.join(skins_dir, name)
+        try:
+            data = load_json_last_wins(path)
+        except ValueError as e:
+            rep.error("%s is not valid JSON: %s (the desktop software will show no layout)" % (name, e))
+            continue
+        page = data.get("pageData") if isinstance(data, dict) else None
+        if not isinstance(page, dict):
+            rep.error('%s: top level must be {"pageData": {...}}' % name)
+            continue
+        if page.get("version") != 1:
+            rep.error("%s: pageData.version must be 1, got %s" % (name, json.dumps(page.get("version"))))
+        defs = page.get("componentDefinitions")
+        if not isinstance(defs, dict):
+            rep.error("%s: pageData.componentDefinitions is missing" % name)
+            continue
+        if defs.get("importFiles") and defs.get("version") != 2:
+            rep.error("%s: componentDefinitions.version must be 2 for importFiles to be relative to this file" % name)
+        check_bindings(rep, name, page)
+        known, missing, images = load_component_defs(path)
+        for m in missing:
+            rep.warn("%s: importFiles entry %s does not exist (the desktop silently ignores it, so components "
+                      "defined there will be blank)" % (name, m))
+        tabs = page.get("tabs")
+        if not isinstance(tabs, list) or not tabs:
+            rep.error("%s: pageData.tabs must be a non-empty array" % name)
+            continue
+        sizes = []
+        for i, t in enumerate(tabs):
+            if not isinstance(t, dict):
+                rep.error("%s: tabs[%d] is not an object" % (name, i))
+                continue
+            v = t.get("version")
+            if v not in (1, 2, 3):
+                rep.error("%s: tabs[%d].version must be 1, 2 or 3 (use 3)" % (name, i))
+                continue
+            if v == 1:
+                rep.warn("%s: tabs[%d] is version 1, which forces the touch screen's 1280 x 628 size; use version 3 "
+                         "with componentName, initialSize and scale for a desktop layout" % (name, i))
+                continue
+            comp = t.get("componentName")
+            if not isinstance(comp, str) or comp not in known:
+                rep.error('%s: tabs[%d].componentName "%s" is not a component defined in this file or its imports'
+                          % (name, i, comp))
+            box = parse_box(t.get("initialSize"))
+            scale = t.get("scale", 1.0) if v == 3 else 1.0
+            if box is None or box[2] <= 0 or box[3] <= 0:
+                rep.error('%s: tabs[%d].initialSize must be "0 0 <width> <height>"' % (name, i))
+            elif not isinstance(scale, (int, float)) or isinstance(scale, bool) or scale <= 0:
+                rep.error("%s: tabs[%d].scale must be a number above 0" % (name, i))
+            else:
+                sizes.append((t.get("tabName", "tab %d" % (i + 1)), (box[2] - box[0]) * scale, (box[3] - box[1]) * scale))
+        # Parameter handles in range; images present; touch-only actions.
+        bad = []
+        knob_overlays = 0
+        for p, v in walk(data):
+            if isinstance(v, str):
+                m = PARAM_HANDLE_RE.search(v)
+                if m and nparams is not None and int(m.group(1)) >= nparams:
+                    bad.append((p, v))
+            if isinstance(v, dict) and v.get("handler") == "Show Overlay" and v.get("additionalData") != "menu overlay":
+                knob_overlays += 1
+        for p, v in bad[:10]:
+            rep.error('%s: "%s" at %s refers to a parameter the plugin does not have' % (name, v, p))
+        missing_imgs = sorted({img for img, folder in images if not os.path.isfile(os.path.join(folder, img))})
+        for img in missing_imgs:
+            rep.warn("%s: references image %s which is not in Plugin Skins/ (the desktop draws nothing there)" % (name, img))
+        if knob_overlays:
+            rep.warn("%s: %d Show Overlay action%s other than \"menu overlay\"; the desktop ignores them (only the menu "
+                     "overlay works there, as a pop-up menu)" % (name, knob_overlays, "" if knob_overlays == 1 else "s"))
+        if sizes:
+            w = sum(s[1] for s in sizes)
+            h = max(s[2] for s in sizes)
+            roles = gui_roles(name, files, kind)
+            rep.ok("%s: %s %d x %d px on screen (%s)"
+                   % (name, "1 tab," if len(sizes) == 1 else "%d tabs side by side," % len(sizes), round(w), round(h),
+                      " and ".join(roles) if roles else "not used: a more specific file replaces it"))
+            if "Program Edit panel" in roles and abs(h - 359) > 12:
+                rep.warn("%s: %d px tall; the desktop's Program Edit panel is about 359 px tall (628 x 0.57), so "
+                         "this panel will be clipped or leave a gap" % (name, round(h)))
+            if roles == ["plugin window"] and len(sizes) > 1:
+                rep.warn("%s: %d tabs. The desktop has no function keys: tabs sit side by side and the window opens "
+                         "at the first tab's width with a scroll bar. Put a plugin window on one tab"
+                         % (name, len(sizes)))
 
 
 # --------------------------------------------------------------------------------------------
@@ -1007,6 +1234,8 @@ def validate(target, params_path=None, strict=False):
     kind = None
     if pj:
         kind = pj.get("kind") or ("effect" if pj.get("isInstrument") is False else "instrument")
+    if has_skins:
+        check_gui_skins(rep, skins, nparams, kind)
     if os.path.isdir(skins):
         check_browser_images(rep, skins, kind)
     elif kind != "effect":
