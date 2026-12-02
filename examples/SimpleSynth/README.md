@@ -17,6 +17,7 @@ An 8-voice subtractive synthesizer for the Akai MPC. Instrument, 0 in / 2 out, M
 - `src/SimpleSynth.cpp` - the whole plugin (one file, ~330 lines).
 - `presets/presets.json` - the factory presets, made into MPC preset files (`Presets/*.xpl`) by the build with `tools/presets.py`. See `docs/presets.md`.
 - `ui.json` - four screen pages: OSC, FILTER, AMP, LFO. The LFO page shows "LFO Rate" only when "LFO Sync" is Off and "LFO Div" only when it is On (`visibleWhen`).
+- `gui_layout.py` - writes the MPC desktop software's layouts into `assets/` with `tools/gui_builder.py`: `GUI-Popout.json`, a plugin window organised for navigation (tabbed OSC 1 / OSC 2 and AMP / FILTER sections, a "..." filter detail panel, controls that follow Wave and Sync; at most 23 of the 34 parameters in view), and `GUI-ProgramEdit.json`, a 13-control front panel. `assets/` also holds the kit pieces they use beyond the touch UI's. Run it after a build, then `python tools/preview_ui.py examples/SimpleSynth`. See `docs/desktop-gui.md` section 7.
 
 Build and test with the SDK tools:
 

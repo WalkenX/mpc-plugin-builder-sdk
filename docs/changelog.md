@@ -17,10 +17,19 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
   reports blank labels, empty drop-downs, missing images, text too wide for its box, overlapping controls and
   controls outside the page. `--outline` draws every control's bounds. Needs Pillow. The `mpc-plugin-ui`
   skill now looks at the previews after every UI change.
+- **`tools/gui_builder.py`** writes structured desktop layouts from a short Python script: panels, control
+  cells, segmented switches, tabbed sections and pages, "…" detail panels, content that follows a mode and
+  reusable sections, with valid label bindings and `replacementStrings` filled in. `examples/SimpleSynth`
+  ships `gui_layout.py`, a plugin window (34 parameters, at most 23 in view) and a 13-control Program Edit
+  front panel. The UI kit (version 2) adds `tab_on/off` and `more_on/off`. `preview_ui.py` draws every
+  tab and "…" state, reports how many parameters each view shows and warns above 30 (16 for Program Edit);
+  `--local` picks a selector state. `validate.py` checks selectors: content no button can show, mismatched
+  sizes and step counts. The UI skill and guides now say not to cram a screen: one task per view or page.
 - **Desktop layouts** for the MPC software's plugin window and Program Edit panel. New
   `docs/desktop-gui.md` covers `GUI-Popout.json`, `GUI-ProgramEdit.json` and `GUI.json`: which file
   each place uses and the fallbacks (the touch UI at 0.57 with all pages side by side), the design
-  rules (mouse, one canvas, no pages, custom size, drawn at 2× with `scale` 0.5), the desktop
+  rules (structure first: at most about 24 parameters per view, navigation with tabs, "…" detail panels
+  and pages built from UI-only selectors; mouse, custom size, drawn at 2× with `scale` 0.5), the desktop
   widgets (`GuiKnob`, `GuiButton`, `GuiComboBox`, `EditNumberSlider`, `Decorator`), sharing images
   and components with the touch UI, and when a Program Edit layout is worth making.
   `validate.py` checks every `GUI*.json`. `examples/StereoDelay` ships a plugin window

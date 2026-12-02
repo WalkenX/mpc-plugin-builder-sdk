@@ -10,6 +10,7 @@ For full control over the look (images, custom widgets, envelopes), read `ui-ref
 - Each page offers a 4 × 4 grid of control slots, matching the 16 hardware knobs (Q-Links) in their 4 × 4 arrangement on MPCs. The grid is a convenience of the simple `ui.json` layout, not a limit of the MPC: with a hand-written skin controls can go anywhere (see `ui-reference.md`).
 - The hardware knobs work in **groups of four**. Touching a control selects its group, and the MPC draws a focus rectangle around that group on screen. That rectangle looks right only when the four controls it encloses sit together as one block, so lay pages out as blocks of four. A group is a column of four slots by default (controls *n*, *n*+4, *n*+8, *n*+12 in reading order, like the hardware knob columns); set `"qlinkGroups": "rows"` in `ui.json` to make it a row of four consecutive controls instead. The orientation is one choice for the whole plugin: design every related set as one group in that orientation. The generator draws each group's rectangle around its own slots with an equal gap on every side, so it never cuts into a control (`validate.py` warns if a hand-written skin's rectangle does). On products with fewer knobs (Force, MPC X) the mapping still works; the bank buttons select the group.
 - Controls are listed in reading order: left to right, top to bottom. Leave a slot empty with `"empty"`.
+- **Do not cram a page.** Each page is one task (oscillators, filter, an envelope, effects), so users find a control by knowing where it belongs. Eight to twelve controls is typical and 16 the maximum; an empty slot is better than an unrelated control. Split a crowded page into two by task, and put settings used rarely on a `MORE` page.
 - Each control shows the parameter's name and current value text from your code. Double-tap or Enter opens a large edit overlay.
 
 ## ui.json
@@ -122,7 +123,7 @@ Outside its own screen, an instrument appears as a tile in the MPC's Sounds mode
 
 ## In the MPC desktop software
 
-The desktop software (when the plugin is built with `--desktop`) shows this same touch UI at 0.57 of its size, in the plugin window and, for instruments, in Program Edit, with all pages side by side because there are no function keys. That works for one or two pages. For a window designed for the mouse (one canvas, any size, drop-downs, values always visible) or a compact Program Edit panel, add a desktop layout (`GUI-Popout.json`, `GUI-ProgramEdit.json` or `GUI.json`) in `plugins/MyPlugin/assets/`; it can use the same kit images. See `desktop-gui.md`.
+The desktop software (when the plugin is built with `--desktop`) shows this same touch UI at 0.57 of its size, in the plugin window and, for instruments, in Program Edit, with all pages side by side because there are no function keys. That works for one or two pages. For a window designed for the mouse (sections with tabs and "…" detail panels, any size, drop-downs, values always visible) or a compact Program Edit panel, add a desktop layout (`GUI-Popout.json`, `GUI-ProgramEdit.json` or `GUI.json`) in `plugins/MyPlugin/assets/`; it can use the same kit images. See `desktop-gui.md`.
 
 ## What the generator cannot do
 

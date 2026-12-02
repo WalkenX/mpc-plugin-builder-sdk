@@ -15,6 +15,10 @@ What it draws (into <project>/build/preview/ unless --out is given):
   * desktop-fallback-*.png  when a plugin has no GUI file for a place, what the desktop shows instead: the touch
                         pages at 0.57, side by side
 
+UI-only selectors (Local/<n>/<id> handles, used for tab buttons and panels that switch in place) start at 0.
+Each other state of each selector is also drawn, one selector at a time, as <file>@<id>=<n>.png, so every
+panel gets looked at (--no-states skips them); --local <id>=<n> sets a selector for every picture.
+
 Values: every parameter starts at its default (from build/params.json, written by the build). --set changes one:
 a choice or bool by its choice name ("Sync=Off", "Wave=Saw"), any parameter by a normalised 0..1 number
 ("Mix=0.8"), by name or by index ("3=0.5"). Use it to see conditional controls. Value labels show the plugin's
@@ -53,6 +57,8 @@ import validate  # noqa: E402  (locate(), load_json_last_wins())
 FONT_DIR = os.path.join(TOOLS_DIR, "fonts")
 TUI_SIZE = (1280, 628)
 TUI_DESKTOP_SCALE = 0.57          # the desktop draws a touch page at this scale when there is no GUI file
+# Most parameters one view should show at once (docs/desktop-gui.md 2.1); more is a "sea of knobs".
+VIEW_LIMIT = {"GUI-ProgramEdit": 16, "GUI-Popout": 30, "GUI": 30}
 INTERACTIVE = {"GuiKnob", "Knob", "Slider", "GuiButton", "Button", "GuiComboBox", "ComboBox", "EditNumberSlider",
                "XYPad", "Envelope"}
 PLACEHOLDER = {"Meter", "Plotter", "HaloDisplay", "Indicator", "Path", "XYPad", "Envelope", "ComboBox", "Separator"}
@@ -173,7 +179,7 @@ INVALID = Element(False)
 class Model:
     """Resolves handle strings to Elements, like the MPC's data model for a plugin."""
 
-    def __init__(self, params, overrides, replacements, qlinks):
+    def __init__(self, params, overrides, replacements, qlinks, locals_=None):
         self.params = params            # list of dicts from params.json
         self.values = {}
         for p in params:
@@ -185,7 +191,7 @@ class Model:
         for k, v in overrides.items():
             self.values[k] = v
             self.changed.add(k)
-        self.locals = {}
+        self.locals = dict(locals_ or {})
 
     def param_element(self, index):
         if not self.params and index >= 0:
@@ -321,6 +327,8 @@ class Renderer:
         self.problems = []              # (message, rect or None)
         self.leaves = []                # (label, type, rect) of drawn interactive controls
         self.boxes = []                 # (rect, problem) to outline
+        self.visible = set()            # parameter handles with a visible control in the current view
+        self.view_counts = []
 
     def problem(self, msg, rect=None):
         if msg not in [p[0] for p in self.problems]:
@@ -352,8 +360,16 @@ class Renderer:
             size = (max(1, int(round(r[2]))), max(1, int(round(r[3]))))
         canvas = Image.new("RGBA", size, (0, 0, 0, 255))
         self.tab_rect = (0, 0, size[0], size[1])
+        self.visible = set()
         self.draw_definition(canvas, root, folder, (0, 0, size[0], size[1]), [], 0)
         self.check_overlaps()
+        base = os.path.basename(self.skin_file).split(" - ")[0].replace(".json", "")
+        limit = VIEW_LIMIT.get(base)
+        if limit and len(self.visible) > limit:
+            self.problem("shows %d parameters at once (more than %d): too many to take in. Group them into tabbed "
+                         "sections, \"...\" detail panels or pages so each view shows one task "
+                         "(docs/desktop-gui.md section 2)" % (len(self.visible), limit))
+        self.view_counts.append(len(self.visible))
         if self.outline:
             d = ImageDraw.Draw(canvas)
             for (x, y, w, h), bad in self.boxes:
@@ -421,7 +437,10 @@ class Renderer:
         x, y, w, h = rect
         d = ImageDraw.Draw(canvas)
         if ctype in INTERACTIVE:
-            self.leaves.append((label, remap(data.get("handleName", "Data"), maps), rect))
+            bound = remap(data.get("handleName", "Data"), maps)
+            self.leaves.append((label, bound, rect))
+            if el.valid and not bound.startswith("Local/"):
+                self.visible.add(bound)
             self.boxes.append((rect, False))
         if ctype == "Label":
             ltype = data.get("type")
@@ -656,12 +675,12 @@ def component_defs(path, seen=None):
     return out
 
 
-def render_file(path, params, overrides, qlinks, fonts, outline):
+def render_file(path, params, overrides, qlinks, fonts, outline, locals_=None):
     """Returns (list of (tab name, image, scale), problems)."""
     data = validate.load_json_last_wins(path)
     page = data["pageData"]
     reps = {r["key"]: r["value"] for r in page.get("replacementStrings") or [] if isinstance(r, dict)}
-    model = Model(params, overrides, reps, qlinks)
+    model = Model(params, overrides, reps, qlinks, locals_)
     r = Renderer(path, page, component_defs(path), model, fonts, outline)
     out = []
     for i, tab in enumerate(page.get("tabs") or []):
@@ -671,7 +690,7 @@ def render_file(path, params, overrides, qlinks, fonts, outline):
         img = r.render_tab(tab, i + 1)
         scale = float(tab.get("scale", 1.0)) if tab.get("version", 1) >= 3 else 1.0
         out.append((tab.get("tabName") or "tab %d" % (i + 1), img, scale))
-    return out, r.problems
+    return out, r.problems, r.view_counts
 
 
 def side_by_side(tabs, extra_scale, zoom):
@@ -722,6 +741,10 @@ def main(argv=None):
     ap.add_argument("--out", help="output folder (default <project>/build/preview)")
     ap.add_argument("--params", help="params.json (default <project>/build/params.json)")
     ap.add_argument("--set", action="append", metavar="NAME=VALUE", help="change a parameter before drawing")
+    ap.add_argument("--local", action="append", metavar="ID=N",
+                    help="set a UI-only Local/<n>/<id> value (a tab or panel selector) before drawing, e.g. panel=2")
+    ap.add_argument("--no-states", action="store_true",
+                    help="do not also draw each tab/panel selector state (Local/<n>/<id>) one at a time")
     ap.add_argument("--zoom", type=float, default=1.0, help="desktop layouts: 1 = 100 %% (default), 2 = Retina / 200 %%")
     ap.add_argument("--outline", action="store_true", help="draw every control's bounds, problems in red")
     args = ap.parse_args(argv)
@@ -741,6 +764,13 @@ def main(argv=None):
     else:
         print("WARN   no params.json: parameters show no names or values (build the plugin first)")
     overrides = parse_overrides(args.set, params)
+    locals_ = {}
+    for item in args.local or []:
+        k, _, v = item.partition("=")
+        if not v.strip().isdigit():
+            print("ERROR  --local needs ID=N with a whole number, got %r" % item)
+            return 1
+        locals_[k.strip()] = int(v)
     kind = "instrument"
     try:
         pj = json.load(open(os.path.join(folder, "plugin.json"), encoding="utf-8"))
@@ -774,28 +804,54 @@ def main(argv=None):
             print("ERROR  %s not found in %s" % (name, skins))
             return 1
         try:
-            tabs, problems = render_file(path, params, overrides, qlinks, fonts, args.outline)
+            tabs, problems, counts = render_file(path, params, overrides, qlinks, fonts, args.outline, locals_)
         except (ValueError, KeyError, TypeError) as e:
             print("ERROR  %s could not be read: %s" % (name, e))
             total_problems += 1
             continue
         stem = name[:-5]
+        # Every other state of each UI-only selector (tab buttons, "more" toggles), one selector at a time.
+        state_images = []
+        if not args.no_states:
+            text = open(path, encoding="utf-8").read()
+            selectors = {}
+            for n, ident in re.findall(r"Local/(\d+)/([^\"/\],]+)", text):
+                selectors[ident] = max(selectors.get(ident, 0), int(n))
+            for ident in sorted(selectors):
+                if ident in locals_:
+                    continue
+                for v in range(1, selectors[ident]):
+                    st_tabs, st_problems, st_counts = render_file(path, params, overrides, qlinks, fonts,
+                                                                  args.outline, dict(locals_, **{ident: v}))
+                    counts += st_counts
+                    state_images.append(("%s=%d" % (ident, v), st_tabs))
+                    for msg, rect in st_problems:
+                        if msg not in [m for m, _r in problems]:
+                            problems.append(("[%s=%d] %s" % (ident, v, msg), rect))
         if name.startswith("TUI"):
             if name == "TUI.json":
                 tui_tabs = tabs
-            for i, (tname, img, _s) in enumerate(tabs):
-                fn = os.path.join(out_dir, "%s-%d-%s.png" % (stem, i + 1, re.sub(r"[^A-Za-z0-9]+", "_", tname)))
-                img.convert("RGB").save(fn)
-                written.append(fn)
+            for label, st in [("", tabs)] + [("@" + l, t) for l, t in state_images]:
+                for i, (tname, img, _s) in enumerate(st):
+                    fn = os.path.join(out_dir, "%s-%d-%s%s.png" % (stem, i + 1, re.sub(r"[^A-Za-z0-9]+", "_", tname), label))
+                    img.convert("RGB").save(fn)
+                    written.append(fn)
         else:
             strip, first_w = side_by_side(tabs, 1.0, args.zoom)
             fn = os.path.join(out_dir, "%s.png" % stem)
             strip.convert("RGB").save(fn)
             written.append(fn)
+            for label, st_tabs in state_images:
+                st_strip, _w = side_by_side(st_tabs, 1.0, args.zoom)
+                fn = os.path.join(out_dir, "%s@%s.png" % (stem, label))
+                st_strip.convert("RGB").save(fn)
+                written.append(fn)
             roles = validate.gui_roles(name, all_gui, kind)
-            print("OK     %s: %d x %d px%s (%s)" % (name, strip.width, strip.height,
-                  " at zoom %g" % args.zoom if args.zoom != 1 else "",
-                  " and ".join(roles) if roles else "replaced by a more specific file"))
+            total = len(set(re.findall(r'"Parameter (\d+)"', open(path, encoding="utf-8").read())))
+            print("OK     %s: %d x %d px%s (%s); shows up to %d of its %d parameters at once%s"
+                  % (name, strip.width, strip.height, " at zoom %g" % args.zoom if args.zoom != 1 else "",
+                     " and ".join(roles) if roles else "replaced by a more specific file", max(counts or [0]), total,
+                     ", over %d views" % len(counts) if len(counts) > 1 else ""))
             if "plugin window" in roles and len(tabs) > 1:
                 print("       the plugin window opens %d px wide (its first tab) and scrolls to the rest" % first_w)
         for msg, _rect in problems:

@@ -829,6 +829,34 @@ def check_bindings(rep, fname, page):
                  % (fname, h, h))
 
 
+def check_selectors(rep, fname, data):
+    """Tabs and detail panels switch on UI-only selectors (Local/<n>/<id>). Mistakes leave a panel that can never
+    be shown, or shown at the wrong time, without any error from the MPC."""
+    sizes, controlled, gates = {}, set(), []
+    for _p, v in walk(data):
+        if not isinstance(v, str):
+            continue
+        for n, ident in re.findall(r"Local/(\d+)/([^\"/\],]+)", v):
+            sizes.setdefault(ident, set()).add(int(n))
+        m = re.fullmatch(r"Local/(\d+)/(.+)", v)
+        if m:
+            controlled.add(m.group(2))          # bound directly: a tab button, a "..." toggle
+        for i, k, n, ident in re.findall(r"(?:Indexed|Ranged)Enabling/(\d+)/(?:\d+/)?(\d+)/Local/(\d+)/([^\"/\],]+)", v):
+            gates.append((int(i), int(k), int(n), ident))
+    for ident, ns in sorted(sizes.items()):
+        if len(ns) > 1:
+            rep.warn('%s: selector "%s" is declared with different sizes (%s); use one Local/<n>/%s everywhere'
+                     % (fname, ident, ", ".join(str(n) for n in sorted(ns)), ident))
+    for i, k, n, ident in gates:
+        if ident not in controlled:
+            rep.warn('%s: content is shown on selector "%s", but no button sets it (bind a tab or "..." button to '
+                     'Local/%d/%s), so it is stuck on its first state' % (fname, ident, n, ident))
+            controlled.add(ident)               # say it once
+        elif k != n or i >= n:
+            rep.warn('%s: "IndexedEnabling/%d/%d/Local/%d/%s": the step count must equal the selector size (%d) '
+                     'and the state must be below it' % (fname, i, k, n, ident, n))
+
+
 def gui_roles(name, files, kind):
     """What the desktop uses a GUI layout file for: the plugin window and/or the Program Edit panel
     (instruments only). GUI.json is the fallback for whichever specific file is absent."""
@@ -874,6 +902,7 @@ def check_gui_skins(rep, skins_dir, nparams, kind):
         if defs.get("importFiles") and defs.get("version") != 2:
             rep.error("%s: componentDefinitions.version must be 2 for importFiles to be relative to this file" % name)
         check_bindings(rep, name, page)
+        check_selectors(rep, name, data)
         known, missing, images = load_component_defs(path)
         for m in missing:
             rep.warn("%s: importFiles entry %s does not exist (the desktop silently ignores it, so components "

@@ -60,46 +60,126 @@ shows the touch UI at 0.57 of its size, in both places:
 That is usable for a one- or two-page plugin, and it costs nothing. A desktop layout is worth making when it is
 not good enough (section 6 says when).
 
-## 2. Design principles: a desktop layout is not a touch page
+## 2. Structure first: a window people can find their way around
+
+The most common failure of a desktop layout is the **sea of knobs**: every parameter on one canvas, nicely
+drawn and grouped, and unusable, because nobody can find anything among 60 identical controls. Good scripted
+layouts (the AIR instruments that ship with the MPC software are the reference) show **a subset of the
+parameters at a time** and let the user move between subsets: page buttons, tabbed sections, "…" detail panels
+and content that follows a mode. Design that structure before placing a single control.
+
+### 2.1 The rule: one task per view
+
+- **A view** is what the user sees without clicking a tab or "…": everything visible at once.
+- **Show at most about 24 parameters in a view** (30 is a hard ceiling: `preview_ui.py` warns above it; a
+  Program Edit panel: about 12, at most 16).
+- **Each section shows at most 8 controls**, the ones used most. The rest go behind a "…" detail panel or a tab.
+- **Every parameter is at most two clicks away**: a page button, then a section tab or "…". No deeper nesting.
+- **The first view is the one people need first**: what most users touch in their first minute with the plugin
+  (the sound-shaping controls of a synth, time / feedback / mix of a delay).
+- **Two to five tabs per tab strip, two to five pages.** More than that is another sea, just of tabs.
+- Leave nothing out to make it fit; give it a place instead. (Rarely used settings still need a home, on a
+  detail panel or a settings page.)
+
+How the structure scales with the number of parameters:
+
+| Parameters | Structure | Shipping examples |
+| --- | --- | --- |
+| up to about 12 | One canvas, all visible, in labelled sections. | AIR Delay, AIR Chorus, `examples/StereoDelay` |
+| 13 to 30 | One canvas of sections. Similar things share one tabbed section (OSC 1 / OSC 2, AMP / FILTER envelope); secondary settings behind "…". | `examples/SimpleSynth` (34) |
+| 30 to 80 | Sections with tabs and detail panels everywhere; or two or three pages. | TubeSynth's tabbed LFO / MOD / ENV 3 / CTRL area, Stage EP |
+| 80 and more | **Pages** in a header (for example MAIN / EDIT / FX), each page built from sections with tabs and "…". MAIN is a front panel of about 8 to 12 macro controls. | Vintage Jup (246): SYNTH / EDIT / FX+ARP / settings |
+
+### 2.2 Plan it before you place anything
+
+1. **List the parameters** (`build/params.json`) and mark each **primary** (shapes the sound, touched often),
+   **secondary** (refines it) or **rare** (set once: ranges, modes, utilities).
+2. **Group them by task and signal flow**: source, filter, envelopes, modulation, effects, global.
+3. **Find the repeats**: two oscillators, two envelopes, two LFOs are one section with a tab each, drawn by one
+   reusable component (2.3).
+4. **Pick the content model** from the table above: canvas, tabbed sections, pages.
+5. **Place the primary controls** in the always-visible part of each section; secondary and rare behind "…",
+   tabs or a page. Only then think about pixels.
+6. **Count**: after building, `preview_ui.py` prints "shows up to N of its M parameters at once" and draws
+   every tab state. If N is over about 24, go back to step 4.
+
+### 2.3 The patterns
+
+Every pattern below switches what is visible with a **selector**: a UI-only value `Local/<n>/<id>` with states
+`0 .. n-1`. It is not a plugin parameter: it is not saved, not automatable, and starts at state 0 when the
+window opens. A button sets it; content is shown for one state by giving its entry
+`"additionalInvalidatingHandles": ["IndexedEnabling/<state>/<n>/Local/<n>/<id>"]`. `tools/gui_builder.py` writes
+all of this for you (section 7); the raw mechanics are given so you can read and hand-edit a layout.
+
+**Pages.** For big plugins. A header row that is always visible holds the title, the page buttons and global
+controls (output level, meters); below it, one full-size panel per page, each shown for one state. Page
+buttons: a `Text` label per caption, and over each a `GuiButton` with `"handleName": "Local/3/page"`,
+`"numButtonsInGroup": 3`, `"buttonId"` 0, 1, 2 and the kit's `tab_on.png` / `tab_off.png` (transparent when
+off, so the caption shows; a Label on top of a button would catch its clicks). Builder: `tabs("page", [...])`
+plus `group(page_content, ..., when=L.on_tab("page", i))`.
+
+**Tabbed section.** Several things of the same kind share one area of the window: OSC 1 / OSC 2, AMP / FILTER
+envelope, LFO 1 / LFO 2, DELAY / REVERB. Tab buttons in the section's header, one content group per tab. The
+section keeps its place and size; only its contents change. This is the pattern that most often turns a sea of
+knobs into a calm window.
+
+**Detail panel ("…").** A section shows its few primary controls; a "…" button (`more_on.png` / `more_off.png`,
+a `GuiButton` with `"numButtonsInGroup": 1`, `"buttonId": 1` on `Local/2/<id>`) swaps them for the secondary
+ones, in the same place. Compact content is shown for state 0, detail for state 1. Builder: `more_button(id)`.
+
+**Content that follows a mode.** Show only what the current setting uses: the pulse width for a square wave,
+Division instead of Rate when Sync is on, the controls of the selected filter type or effect algorithm.
+`"additionalInvalidatingHandles": ["IndexedEnabling/<choice>/<choices>/Parameter N"]` (the parameter needs
+`replacementStrings`, 4.0). Builder: `when=L.when("LFO Sync", "On")`. Place alternatives in the same spot.
+
+**Reusable section.** One component definition for every copy of a section (each envelope, each LFO), with named
+handles (`Attack`, `Rate`, …) inside it, mapped to different parameters by each entry's `"handle remapping"`
+(`{"key": "Rate", "value": "Parameter 18"}`). The copies stay identical, and a tabbed section of them is two
+entries of the same component. Builder: `define("adsr", ... "@A" ...)` and `use("adsr", ..., handles={...})`.
+
+**Section switched off.** When a section has an on/off parameter, dim it while it is off: as the section's last
+entry, a full-section `GuiButton` bound to the on/off parameter, with a semi-transparent dark image, shown only
+while the parameter is 0 (`IndexedEnabling/0/2/Parameter N`). It dims the section, and clicking anywhere on it
+switches the section on.
+
+**Front panel.** A first page (or the Program Edit panel, section 6) with the 8 to 12 controls that matter
+most, large and with room around them, ideally on the plugin's own artwork; the full editor is on the other
+pages. Players live on the front panel; sound designers go deeper.
+
+### 2.4 How a desktop layout differs from a touch page
 
 | | Touch UI (`TUI.json`) | Desktop layout (`GUI*.json`) |
 | --- | --- | --- |
 | Input | A finger; big targets; double-tap opens a full-screen overlay to edit precisely. | A mouse pointer; small targets are fine; edit in place. |
-| Pages | Tabs on function keys; one page at a time. | **No function keys, so no pages.** Tabs are shown side by side. |
+| Navigation | Pages on the function keys. | **No function keys**: navigation is built into the layout with selectors (2.3). The file has **one tab**; several tabs would be laid side by side, not paged. |
 | Size | Fixed: 1280 × 628 per page. | **Whatever suits the content** (`initialSize`), within the limits in section 3. |
-| Hardware knobs | Groups of four controls, Q-Link rectangles, focus rings. | None. Lay out by signal flow; `qlinkBoundsData` is `[]`. |
-| Values | Shown in the overlay while editing. | Always visible: give each control a value label, or use a widget that shows its own value. |
-| Choices | Menu overlay or segmented switch. | A drop-down (`GuiComboBox`), or buttons. |
+| Hardware knobs | Groups of four controls, Q-Link rectangles, focus rings. | None. Lay out by task and signal flow; `qlinkBoundsData` is `[]`. |
+| Values | Shown in the overlay while editing. | Always visible: a value label, or a widget that shows its own value. |
+| Choices | Menu overlay or segmented switch. | A drop-down (`GuiComboBox`) or a segmented switch. |
 
-What follows from that:
+### 2.5 Other rules
 
-1. **One canvas.** Put the whole plugin window on **one tab**. Group controls into labelled sections (headings,
-   rules, panel images) instead of pages. If there are too many controls for one window, the layout needs
-   editing, not paging: leave rarely used settings out (they are still saved and automatable) or make sections
-   smaller. Several tabs only make sense as adjacent panels in the Program Edit strip (section 6).
-2. **Size to the content**, not to the MPC screen. Shipping plugin windows are between about 450 × 250 and
-   1500 × 900 logical pixels. Stay within about 1200 × 750 so the window fits a laptop screen at 100 %.
-3. **Edit in place.** Knobs drag vertically, faders along their length, buttons click, choices drop down,
-   numbers can be typed (`EditNumberSlider`). Nothing should need an overlay.
-4. **Show values.** A `Label` of type `Value` under each knob, or a widget that displays its own value.
-5. **Draw at 2×.** Lay the tab out at twice its on-screen size and set `"scale": 0.5` (section 3). Images then
-   stay sharp on high-resolution screens and when the user zooms the window to 200 %.
-6. **Keep the plugin's look.** Same colours, kit and fonts as the touch UI, so the plugin is recognisably the
-   same on both. Sharing the image files makes this automatic (section 5).
-7. **No Q-Link behaviour.** Do not add `Q-Link` actions or `Focus` rings; they do nothing on the desktop.
-8. **Same rules for visibility.** Conditional controls (`additionalInvalidatingHandles`, `ui-reference.md`
-   7.4) work exactly as on the MPC; a desktop layout should show and hide the same things as the touch UI.
+1. **Size to the content**, not to the MPC screen: shipping windows are about 450 × 250 to 1500 × 900 on
+   screen; stay within about 1200 × 750 so the window fits a laptop at 100 %.
+2. **Edit in place.** Knobs drag vertically, faders along their length, buttons click, choices drop down,
+   numbers can be typed (`EditNumberSlider`). Nothing needs an overlay.
+3. **Show values** under or beside every control.
+4. **Draw at 2×** and set `"scale": 0.5` (section 3).
+5. **Keep the plugin's look**: the touch UI's colours, kit and fonts, by sharing its images (section 5).
+6. **No Q-Link behaviour**: no `Q-Link` actions or `Focus` rings; they do nothing on the desktop.
+7. **Hide and show the same things as the touch UI** (conditional controls, `ui-reference.md` 7.4).
 
-### 2.1 Making it look finished
+### 2.6 Making it look finished
 
 A desktop window is looked at closely, on a large screen, next to commercial plugins. What separates a
 finished-looking layout from a page of controls:
 
 - **A grid.** Pick one cell size and gutter (for example 160 × 200 cells, 16 px gutters, at 2×) and put every
   control on it. Equal spacing between sections, equal margins round the window.
-- **Hierarchy.** A title (36 to 44 px at 2×, bold), section headings (24 px, the accent colour or a muted
-  tone), control names (24 to 26 px), values (24 to 26 px, the accent colour). Never more than three text sizes
-  plus the title.
+- **Hierarchy.** A title (36 to 44 px at 2×, bold), section headings (24 px, accent colour), control names
+  (24 px, a muted grey, upper case), values (24 px, bright text). Use the accent for headings, the selected tab
+  or segment and the kit's arcs, not for running text: accent-coloured values are hard to read. Never more
+  than three text sizes plus the title.
 - **Sections as panels.** A slightly lighter rectangle behind each section (an `Image` with only a `colour`),
   its heading inside the panel's top edge, a hairline rule under the heading. Panels make groups obvious
   without any artwork.
@@ -291,7 +371,8 @@ That is the quickest custom Program Edit panel: the page you want, not the whole
 | `skins/` (hand-written) | `skins/`, beside `TUI.json` | everything in `skins/` |
 
 The build copies only the kit PNGs that the generated touch UI uses. For other kit pieces (vertical faders, small
-knobs, LED buttons) render a kit into `assets/` with `python tools/make_ui_kit.py --out plugins/<Name>/assets
+knobs, LED buttons, and the desktop's `tab_on` / `tab_off` tab buttons and `more_on` / `more_off` "…" buttons)
+render a kit into `assets/` with `python tools/make_ui_kit.py --out plugins/<Name>/assets
 --theme <theme>` and delete what you do not use.
 
 ## 6. Program Edit layouts: when one is worth making
@@ -324,10 +405,56 @@ nothing important needs an overlay. Most small instruments are in this group.
 4. Or reuse a touch page directly (section 5, "Whole touch pages").
 5. Validate and try it (section 8).
 
+`examples/SimpleSynth/assets/GUI-ProgramEdit.json` is an example: the 13 controls that shape the sound (wave,
+detune, oscillator 2 level, glide, volume, cutoff, resonance, envelope amount, LFO to filter, and the amp
+envelope), in three panels, 604 × 359 on screen.
+
 If one design suits both places (a short plugin window), write it once as `GUI.json`. Otherwise write
 `GUI-Popout.json` and `GUI-ProgramEdit.json`, and no `GUI.json`.
 
-## 7. Worked example: Stereo Delay
+## 7. Building a layout: tools/gui_builder.py, and two worked examples
+
+Hand-written layout JSON runs to thousands of lines, and that effort pushes layouts towards one flat page.
+`tools/gui_builder.py` writes it from a short Python script instead, with the patterns of 2.3 as functions:
+
+| Function | Makes |
+| --- | --- |
+| `panel(x, y, w, h, "TITLE")` | a section: lighter rectangle, heading, hairline rule |
+| `knob_cell`, `small_knob_cell`, `fader_cell`, `toggle_cell`, `combo_cell` | a control with its name above and value below; `label="ATTACK"` replaces the parameter's name |
+| `segmented(param, ...)` | a 2- to 5-way choice as clickable segments |
+| `tabs(id, ["A", "B"], ...)` + `group(content, ..., when=L.on_tab(id, i))` | tab buttons and the content of each tab (tabbed sections, pages) |
+| `more_button(id, ...)` + `group(..., when=L.on_tab(id, 0 or 1))` | a "…" detail panel |
+| `when=L.when(param, "Square")` | content that follows a mode |
+| `define("adsr", ... "@A" ...)` + `use("adsr", ..., handles={"A": "Amp Attack"})` | reusable sections |
+| `text`, `name`, `value`, `knob`, `fader`, `toggle`, `combo`, `rect`, `image` | single pieces |
+| `save(path, title, pieces, w, h, scale=0.5)` | the file, with `replacementStrings` for every choice and bool parameter it shows |
+
+Every function returns a list of pieces; combine them with `+`. Parameters are named as in `params.json`.
+Text labels are bound so that they draw (4.0). Put the script in the project (for example
+`plugins/<Name>/gui_layout.py`), write into `assets/`, and render the kit pieces it needs (the build only
+copies the ones the touch UI uses) into `assets/` with
+`python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only tab_on,tab_off,more_on,more_off,...`.
+The builder's last line lists the images the layout uses.
+
+### 7.1 SimpleSynth: 34 parameters, at most 23 in view
+
+`examples/SimpleSynth/gui_layout.py` writes `assets/GUI-Popout.json` (830 × 430 on screen) and
+`assets/GUI-ProgramEdit.json` (604 × 359). The plugin window is planned as in 2.2:
+
+| Section | Always visible | Behind a selector |
+| --- | --- | --- |
+| header | title, Volume | |
+| SOURCE | wave, octave, level | tabs OSC 1 / OSC 2; Pulse Width only for the Square wave; OSC 2's semi and detune |
+| FILTER | mode, cutoff, resonance, envelope amount | "…": drive, key tracking |
+| ENVELOPE | attack, decay, sustain, release (one reusable ADSR section) | tabs AMP / FILTER; velocity on the AMP tab |
+| LFO | shape, sync, rate or division (by Sync), to pitch, to filter | |
+| PLAY | glide, bend range, wheel vibrato | |
+
+`preview_ui.py` reports "shows up to 23 of its 34 parameters at once, over 4 views" and draws each view. The
+Program Edit panel is a front panel of 13 controls in three sections (section 6); without it, the desktop would
+show the four touch pages side by side, 2920 px wide.
+
+### 7.2 Stereo Delay: a small effect on one canvas
 
 `examples/StereoDelay/assets/GUI-Popout.json` is a complete desktop window for the example effect. Its touch UI
 comes from `ui.json`, so the window reuses the kit PNGs the build already copies (`knob_uni.png`,
@@ -393,7 +520,10 @@ has no Program Edit panel and needs no other file.
   desktop places them), and `desktop-fallback.png` (the touch pages at 0.57) for any place that has no GUI
   file. It uses the real fonts, images and film strips, the parameters' default values and display text, and
   the MPC's visibility rules, and it prints what it finds wrong: blank labels, empty drop-downs, missing
-  images, text too wide for its box, overlapping controls, controls outside the page. Options:
+  images, text too wide for its box, overlapping controls, controls outside the page, and views showing more
+  than 30 parameters. It also draws **every state of every selector** (each tab, each "…" panel, one at a
+  time) as `<file>@<selector>=<n>.png`, and prints "shows up to N of its M parameters at once, over V views":
+  look at every picture, and keep N at about 24 or below (2.1). Options:
   `--set Sync=Off` (a choice by name, or any parameter as a 0..1 value) to see conditional controls,
   `--zoom 2` for Retina / the 200 % Scale setting, `--outline` to draw every control's bounds and problems in
   red, `--file GUI-Popout.json` for one file. Generic MPC widgets (generic knobs and sliders, meters,
@@ -409,12 +539,14 @@ has no Program Edit panel and needs no other file.
 
 - [ ] `pageData.version` 1, `componentDefinitions.version` 2, version 3 tabs with `componentName`,
       `initialSize` and `scale`; the key order of `ui-reference.md`.
-- [ ] Plugin window: one tab, designed at 2× with `scale` 0.5, under about 1200 × 750 on screen.
+- [ ] A structure planned first (2.2): at most about 24 parameters per view, 8 per section, every parameter
+      within two clicks; the first view is the most used one.
+- [ ] Plugin window: one file tab, designed at 2× with `scale` 0.5, under about 1200 × 750 on screen.
 - [ ] Program Edit (instruments only, when worth it): 718 design pixels tall at 0.5.
-- [ ] No pages, no overlays, no Q-Link actions or focus rings; every value visible.
+- [ ] Navigation with selectors (tabs, "…", pages), no overlays, no Q-Link actions or focus rings; every value visible.
 - [ ] Every Text label (title, headings) remapped to `Parameter 0`; `replacementStrings` for every choice and
       bool parameter shown, copied from `TUI.json`.
-- [ ] A grid, three text sizes plus a title, sections as panels, the plugin's own colours (2.1).
+- [ ] A grid, three text sizes plus a title, sections as panels, the plugin's own colours (2.6).
 - [ ] Images shared with the touch UI by file name; shared components in a small imported file.
 - [ ] Files in `assets/` (with `ui.json`) or `skins/` (hand-written skins).
 - [ ] `validate.py` clean, `preview_ui.py` reports no problems and the PNGs look right (also with `--set` for

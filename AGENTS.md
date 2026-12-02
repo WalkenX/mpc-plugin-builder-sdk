@@ -72,6 +72,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Full UI format | `docs/ui-reference.md` |
 | Desktop layouts: plugin window and Program Edit panel in the MPC software (`GUI*.json`) | `docs/desktop-gui.md` |
 | Seeing a UI without an MPC (PNG previews of touch pages and desktop layouts) | `tools/preview_ui.py` |
+| Writing a desktop layout (panels, tabs, "..." detail panels, reusable sections) | `tools/gui_builder.py`, `examples/SimpleSynth/gui_layout.py` |
 | Toolchains, flags, desktop builds | `docs/building.md` |
 | Testing and installing | `docs/install-and-test.md` |
 | Presets (programs, `.xpl` files, numbering, folders, retargeting) | `docs/presets.md` |
