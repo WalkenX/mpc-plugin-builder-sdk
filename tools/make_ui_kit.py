@@ -14,6 +14,8 @@ Assets written to <dir> (see ui-kit/README.md for pictures and how to use each o
 
     knob_uni.png / knob_bi.png              90 x 90, 127 frames   rotary knob, arc from min / from centre
     knob_small_uni.png / knob_small_bi.png  56 x 56, 127 frames   the same, for dense hand-written layouts
+    knob_large_uni.png / knob_large_bi.png  140 x 140, 127 frames the same, for a desktop front panel; only
+                                                                  rendered when named in --only
     fader_h_uni.png / fader_h_bi.png        248 x 36, 127 frames  horizontal fader with cap, fill from left / centre
     fader_v_uni.png / fader_v_bi.png        36 x 160, 127 frames  vertical fader (hand-written skins)
     toggle_on.png / toggle_off.png          64 x 32               pill switch for bool parameters (Button widget)
@@ -464,6 +466,8 @@ def asset_table():
     t["knob_bi"] = (lambda th: render_knob(90, FRAMES, th, True), (90, 90), FRAMES)
     t["knob_small_uni"] = (lambda th: render_knob(56, FRAMES, th, False), (56, 56), FRAMES)
     t["knob_small_bi"] = (lambda th: render_knob(56, FRAMES, th, True), (56, 56), FRAMES)
+    t["knob_large_uni"] = (lambda th: render_knob(140, FRAMES, th, False), (140, 140), FRAMES)
+    t["knob_large_bi"] = (lambda th: render_knob(140, FRAMES, th, True), (140, 140), FRAMES)
     t["fader_h_uni"] = (lambda th: render_fader(248, 36, FRAMES, th, False, False), (248, 36), FRAMES)
     t["fader_h_bi"] = (lambda th: render_fader(248, 36, FRAMES, th, True, False), (248, 36), FRAMES)
     t["fader_v_uni"] = (lambda th: render_fader(160, 36, FRAMES, th, False, True), (36, 160), FRAMES)
@@ -482,6 +486,10 @@ def asset_table():
     return t
 
 
+# Rendered only when asked for by name (--only): they are slow to draw and only desktop layouts use them.
+OPTIONAL = ("knob_large_uni", "knob_large_bi")
+
+
 def manifest(theme_name, th, assets):
     return {
         "kitVersion": KIT_VERSION,
@@ -496,12 +504,14 @@ def manifest(theme_name, th, assets):
 def render_kit(out_dir, theme_name="mpc-red", accent=None, only=None, quiet=False):
     th = make_theme(theme_name, accent)
     assets = asset_table()
-    names = list(assets)
+    names = [n for n in assets if n not in OPTIONAL]
+    listed = dict((n, assets[n]) for n in names)    # kit.json lists the standard kit and whatever was rendered
     if only:
         bad = [n for n in only if n not in assets]
         if bad:
-            raise ValueError("unknown asset(s): %s (choose from %s)" % (", ".join(bad), ", ".join(names)))
+            raise ValueError("unknown asset(s): %s (choose from %s)" % (", ".join(bad), ", ".join(assets)))
         names = list(only)
+        listed.update((n, assets[n]) for n in names)
     os.makedirs(out_dir, exist_ok=True)
     for name in names:
         render, size, frames = assets[name]
@@ -511,7 +521,7 @@ def render_kit(out_dir, theme_name="mpc-red", accent=None, only=None, quiet=Fals
         if not quiet:
             print("make_ui_kit: wrote %s (%dx%d%s)" % (path, size[0], size[1], ", %d frames" % frames if frames > 1 else ""))
     with open(os.path.join(out_dir, "kit.json"), "w", encoding="utf-8") as f:
-        json.dump(manifest(theme_name, th, assets), f, indent=2)
+        json.dump(manifest(theme_name, th, listed), f, indent=2)
         f.write("\n")
     return th
 
@@ -583,14 +593,15 @@ def main(argv=None):
     ap.add_argument("--out", help="output directory (e.g. plugins/<Name>/skins or ui-kit/mpc-red)")
     ap.add_argument("--theme", default="mpc-red", choices=sorted(THEMES), help="accent colour preset")
     ap.add_argument("--accent", help="override the accent colour (ARGB hex, e.g. ff19c6e0)")
-    ap.add_argument("--only", help="comma-separated asset names to render (default: all)")
+    ap.add_argument("--only", help="comma-separated asset names to render (default: all but %s)" % ", ".join(OPTIONAL))
     ap.add_argument("--preview", help="also write a preview sheet PNG to this path")
     ap.add_argument("--list", action="store_true", help="list the assets and exit")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
     if args.list:
         for name, (_, size, frames) in asset_table().items():
-            print("%-16s %4d x %-4d %s" % (name, size[0], size[1], "%d frames" % frames if frames > 1 else "1 image"))
+            print("%-16s %4d x %-4d %s%s" % (name, size[0], size[1], "%d frames" % frames if frames > 1 else "1 image",
+                                           "  (only with --only)" if name in OPTIONAL else ""))
         return 0
     if not args.out and not args.preview:
         ap.error("--out and/or --preview is required")

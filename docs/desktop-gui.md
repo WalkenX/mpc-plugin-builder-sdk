@@ -429,21 +429,25 @@ Hand-written layout JSON runs to thousands of lines, and that effort pushes layo
 | Function | Makes |
 | --- | --- |
 | `panel(x, y, w, h, "TITLE")` | a section: lighter rectangle, heading, hairline rule |
-| `knob_cell`, `small_knob_cell`, `fader_cell`, `toggle_cell`, `combo_cell` | a control with its name above and value below; `label="ATTACK"` replaces the parameter's name |
-| `segmented(param, ...)` | a 2- to 5-way choice as clickable segments |
-| `tabs(id, ["A", "B"], ...)` + `group(content, ..., when=L.on_tab(id, i))` | tab buttons and the content of each tab (tabbed sections, pages) |
-| `more_button(id, ...)` + `group(..., when=L.on_tab(id, 0 or 1))` | a "…" detail panel |
+| `knob_cell`, `small_knob_cell`, `large_knob_cell`, `fader_cell`, `toggle_cell`, `combo_cell` | a control with its name above and value below; `label="ATTACK"` replaces the parameter's name. `large_knob_cell` uses the kit's 140 px knob, for a front panel |
+| `add_strip("dial", "dial.png", 180, 180)` then `knob_cell(..., kind="dial")` | your own knob or fader film strip at any size (`tools/make_knob.py --size 180`); it is drawn at its own size |
+| `segmented(param, ...)` | a 2- to 5-way choice as a row of clickable segments; `columns=1` stacks them, `columns=2` or more makes a grid of up to 12 (a waveform picker); `gap=` spaces them; `on_image=`/`off_image=` for your own segment art |
+| `tabs(id, ["A", "B"], ...)` + `group(content, ..., when=L.on_tab(id, i))` | tab buttons and the content of each tab (tabbed sections, pages); `vertical=True` stacks them, `on_image=`/`off_image=` use your own tab art, a label of `None` draws no caption (for tab images with their own text or icon) |
+| `more_button(id, ...)` + `group(..., when=L.on_tab(id, 0 or 1))` | a "…" detail panel; `on_image=`/`off_image=`, `w=`, `h=` for your own button |
 | `when=L.when(param, "Square")` | content that follows a mode |
 | `define("adsr", ... "@A" ...)` + `use("adsr", ..., handles={"A": "Amp Attack"})` | reusable sections |
 | `strip(path, x, y, w, h, frames, param="Model")` or `animated=True` | a picture from a film strip whose frame follows a parameter, or loops by itself (the same strips as a touch page's `art`, see ui-guide.md) |
 | `text`, `name`, `value`, `knob`, `fader`, `toggle`, `combo`, `rect`, `image` | single pieces |
-| `save(path, title, pieces, w, h, scale=0.5)` | the file, with `replacementStrings` for every choice and bool parameter it shows |
+| `save(path, title, pieces, w, h, scale=0.5)` | the file, with `replacementStrings` for every choice and bool parameter it shows; `background_image="panel.png"` puts a picture of `w` x `h` design pixels behind everything |
 
 Every function returns a list of pieces; combine them with `+`. Parameters are named as in `params.json`.
 Text labels are bound so that they draw (4.0). Put the script in the project (for example
 `plugins/<Name>/gui_layout.py`), write into `assets/`, and render the kit pieces it needs (the build only
 copies the ones the touch UI uses) into `assets/` with
-`python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only tab_on,tab_off,more_on,more_off,...`.
+`python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only tab_on,tab_off,more_on,more_off,...`
+(the large knobs, `knob_large_uni` and `knob_large_bi`, are rendered only when named there). Images of your
+own (a background, tab art, a dial) go in `assets/` too; like every image they are drawn at their own size,
+so make each one at the size it is placed at.
 The builder's last line lists the images the layout uses.
 
 ### 7.1 SimpleSynth: 34 parameters, at most 23 in view

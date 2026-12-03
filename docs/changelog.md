@@ -27,6 +27,9 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
   Ask your AI agent to "install it on my MPC" and it does the rest. If you have more than one MPC, it asks which.
 - **See a plugin's screens without an MPC.** A new tool draws them as pictures on your computer and points out
   problems such as overlapping controls.
+- **More ways to style a desktop plugin window** without writing the layout by hand: a picture behind the whole
+  window, your own images for tabs and "…" buttons, tabs down the side, choice buttons in a column or a grid,
+  and bigger knobs (a large knob in the UI kit, or your own knob pictures at any size).
 - **Listen to a plugin on your computer** with the settings you choose: the test tool can now save a sound file.
 - **Signing for desktop builds**, so they can be shared with other people. Mac notarisation and Windows signing
   have not been tested yet.

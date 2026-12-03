@@ -72,6 +72,7 @@ with frame 0 (minimum) at the top; 127 frames puts the bipolar centre on frame 6
 |---|---|---|---|
 | `knob_uni.png`, `knob_bi.png` | 90 × 90 | 127 | `Knob`, `knobType: "FilmStrip"` |
 | `knob_small_uni.png`, `knob_small_bi.png` | 56 × 56 | 127 | `Knob`, `knobType: "FilmStrip"` |
+| `knob_large_uni.png`, `knob_large_bi.png` | 140 × 140 | 127 | `GuiKnob` in a desktop layout (front panels); rendered only with `--only` |
 | `fader_h_uni.png`, `fader_h_bi.png` | 248 × 36 | 127 | `Knob`, `knobType: "FilmStrip"`, version 3, `dragOrientation: "Horizontal"` |
 | `fader_v_uni.png`, `fader_v_bi.png` | 36 × 160 | 127 | `Knob`, `knobType: "FilmStrip"` (vertical drag, the default) |
 | `toggle_on.png`, `toggle_off.png` | 64 × 32 | 1 | `Button`, `numButtonsInGroup: 1`, `buttonId: 1` |
