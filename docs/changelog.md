@@ -4,135 +4,49 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ## Unreleased (will become 1.2)
 
-### Added
+### New
 
-- **One skills tree for every agent.** The skills are written in `.agents/skills/` (read by Codex, GitHub
-  Copilot, Cursor, Gemini CLI and OpenCode); `.claude/skills/` is now a generated copy for Claude Code, made by
-  `python3 tools/sync_skills.py`, and CI fails if the two differ (`--check`). It stays a real copy, not a symbolic
-  link, so it works on Windows checkouts. New `GEMINI.md` points Gemini CLI at `AGENTS.md`, as `CLAUDE.md` does
-  for Claude Code.
+- **Plugins for the MPC desktop software.** Plugins can also be built for MPC 3 on Mac and Windows, and
+  installed on your own computer to try them. This needs MPC 3.10.2 or later.
+- **Desktop plugin windows.** A plugin can have its own window in the MPC desktop software, and its own panel in
+  Program Edit.
+- **Presets as MPC preset files**, organised in folders, as an alternative to presets built into the plugin.
+- **Pictures on plugin screens.** Plugin pages on the MPC can show artwork, including pictures that change with a
+  setting and simple animations.
+- **A tile and icon for instruments**, shown in the MPC's Sounds browser and on the Track Edit button.
+- **Five new example plugins** to learn from and play with. Each has presets, illustrated screens on the MPC and
+  its own window in the MPC desktop software.
+  - **Modal**: an instrument that sounds like struck bells, wooden bars, glass, metal plates and drums.
+  - **Orbit**: an instrument that plays evolving rhythms and melodies by itself, in time with your song.
+  - **Bloom**: an effect that turns any sound into a shimmering cloud, and can freeze it.
+  - **Cathedral**: a large reverb with an optional shimmering, pitched tail.
+  - **Sympathy**: an effect that makes any sound ring with a chord of strings.
 
-- **Find MPCs on the network: `tools/mpc_discover.py`.** MPCs announce themselves over mDNS
-  (`_inmusic-device._tcp`, the Network MIDI service); the script lists each one's model, host name, address and
-  serial number, and whether its SSH server is on (developer mode), in a table or as JSON. Standard library only,
-  no admin rights, macOS / Windows / Linux. `mpc_remote.py` uses it: leave the address out to use the only MPC on
-  the network, or name it by model, host name or serial (`mpc_remote.py "MPC XL" add ...`); `mpc_remote.py find`
-  lists them. Without a terminal and with several drives it now installs to the internal storage (`--drive auto`).
-  New `mpc-plugin-find` skill; the deploy, new, local and test skills and AGENTS.md now find the user's MPC and
-  offer it by name instead of asking for an IP address, so "install it on my MPC" needs no further input.
-
-- **Five showcase examples**, each with original DSP, 8 built-in programs, illustrated touch pages and desktop
-  layouts: `examples/Modal` (modal physical-modelling instrument: bars, bells, glass, plates, strings, drums),
-  `examples/Orbit` (generative instrument: four Euclidean rhythm rings of tuned modal percussion, locked to the
-  song position), `examples/Bloom` (granular cloud and freeze effect), `examples/Cathedral` (8-line FDN reverb
-  with shimmer and freeze) and `examples/Sympathy` (a chord resonator of 24 tuned strings, with progressions).
-  The effects ship MPC Sample Knob FX mappings.
-- **Pictures on touch pages**: a page in `ui.json` can have `"art"`, pictures placed anywhere over its background:
-  still images, film strips whose frame follows a parameter (an illustration of the current mode, a display that
-  follows a value) and animated film strips, with optional `visibleWhen`. See "Pictures on a page" in
-  `docs/ui-guide.md`; `schemas/ui.schema.json` describes it. `gui_builder.py` gains `strip()` for the same
-  pictures in desktop layouts.
-- **`tools/skin_art.py`**: draw skin artwork in Python (supersampled gradients, glows, panels, line art, text in
-  the MPC's font, the touch page's slot geometry and `film_strip()`). The showcase examples' `art.py` files use it.
-- **`host_sim render`** plays a plugin with chosen settings and writes a WAV, for listening and level checks:
-  `--program`, `--set Name=V` (screen names, choice labels), `--at t:Name=V` (a change during the render),
-  `--notes`/`--cc`/`--bend` for instruments, `--input drums|pluck|pad|tone|noise|silence|file.wav` for effects,
-  `--bpm`, `--stopped`, `--sr`, `--block`, `--24bit`. It prints peak and RMS per second and the CPU used.
-
-- **`VERSION` file** at the SDK root holding the SDK version. `python tools/build.py --version`
-  prints it, and every build logs it, so you can tell which SDK a plugin was built with.
-  `tools/new_plugin.py` also records it as `"sdk-version"` in a new project's `plugin.json`, so
-  you can tell which SDK a plugin was created with.
-- **`tools/preview_ui.py`** draws a plugin's skins to PNG files: every touch page, every desktop layout at its
-  on-screen size (or `--zoom 2`), and what the desktop shows where there is no layout. It uses the real
-  fonts (Titillium Web and Roboto, now bundled in `tools/fonts/` under the SIL Open Font License), images,
-  film strips and default values, follows the MPC's visibility rules (`--set` changes a parameter first), and
-  reports blank labels, empty drop-downs, missing images, text too wide for its box, overlapping controls and
-  controls outside the page. `--outline` draws every control's bounds. Needs Pillow. The `mpc-plugin-ui`
-  skill now looks at the previews after every UI change.
-- **`tools/gui_builder.py`** writes structured desktop layouts from a short Python script: panels, control
-  cells, segmented switches, tabbed sections and pages, "…" detail panels, content that follows a mode and
-  reusable sections, with valid label bindings and `replacementStrings` filled in. `examples/SimpleSynth`
-  ships `gui_layout.py`, a plugin window (34 parameters, at most 23 in view) and a 13-control Program Edit
-  front panel. The UI kit (version 2) adds `tab_on/off` and `more_on/off`. `preview_ui.py` draws every
-  tab and "…" state, reports how many parameters each view shows and warns above 30 (16 for Program Edit);
-  `--local` picks a selector state. `validate.py` checks selectors: content no button can show, mismatched
-  sizes and step counts. The UI skill and guides now say not to cram a screen: one task per view or page.
-- **Desktop layouts** for the MPC software's plugin window and Program Edit panel. New
-  `docs/desktop-gui.md` covers `GUI-Popout.json`, `GUI-ProgramEdit.json` and `GUI.json`: which file
-  each place uses and the fallbacks (the touch UI at 0.57 with all pages side by side), the design
-  rules (structure first: at most about 24 parameters per view, navigation with tabs, "…" detail panels
-  and pages built from UI-only selectors; mouse, custom size, drawn at 2× with `scale` 0.5), the desktop
-  widgets (`GuiKnob`, `GuiButton`, `GuiComboBox`, `EditNumberSlider`, `Decorator`), sharing images
-  and components with the touch UI, and when a Program Edit layout is worth making.
-  `validate.py` checks every `GUI*.json`. `examples/StereoDelay` ships a plugin window
-  (`assets/GUI-Popout.json`). The `mpc-plugin-ui` skill has a new desktop section.
-- **Sounds mode tile and Track Edit icon for instruments.** A project's `browser_images/`
-  folder (`soundsmode.png`, 270 × 110; `trackedit.png`, 64 × 64) is copied into
-  `Plugin Skins/browser_images/`, where the MPC picks up the plugin's tile in the Sounds mode
-  browser and its icon on the Main mode TRACK EDIT button. New `tools/make_tile.py` draws both in
-  the plugin's own look (a slice of UI page 1 in its kit colours, or a gradient, or your own
-  picture) with the name bold and centred, plus a mock 4 × 4 grid preview; it needs Pillow. The
-  validator checks names and sizes. New `docs/plugin-images.md` and skill `mpc-plugin-images`;
-  SimpleSynth and DrumSynth ship a tile and icon.
-- **Desktop builds for the MPC software.** `build.py --desktop` cross-compiles a plugin for
-  macOS (arm64, Intel) and Windows (Intel, ARM) with zig, from any computer, alongside the
-  standalone ARM builds. The libraries are listed in the output `plugin.json` as
-  `macOS-arm64`, `macOS-intel64`, `windows-intel64` and `windows-arm64`. This replaces the old
-  generic `--target desktop`. The MPC desktop software must be 3.10.2 or later.
-- **`tools/mpc_local.py`**: install, list and remove plugins in the MPC desktop software's
-  `VST2 Plugins` folder (`Documents/MPC 3` first). It tells you to use *Tools > Rescan 'External'
-  Plugins* (or that the plugin appears on next start), repairs a missing macOS signature and
-  clears the download flag. New `mpc-plugin-local` skill.
-- **Code signing** (`tools/signing.py`; `build.py --mac-sign`, `--notarize`, `--win-sign`).
-  Ad-hoc signing is automatic; a certificate is used only when exactly one exists. The build
-  summary says whether the plugin will work on this computer. Notarization and Windows
-  `signtool` signing are untested.
-- **MPC preset files (`.xpl`)**: plugins can ship organised factory presets in the plugin
-  folder's `Presets/`, authored in a simple `presets/presets.json` (new
-  `schemas/presets.schema.json`; example added to SimpleSynth).
-  - `tools/presets.py` with `init`, `build`, `list`, `check`, `import` and `retarget`. Values are
-    keyed by parameter id, checked against the plugin, run through the compiled plugin to make
-    its real state, wrapped the way the MPC stores them, and read back to verify.
-  - Each file carries a fingerprint of the plugin, so `check` reports stale files, a different
-    plugin or a wrong library path. `validate.py` runs a lighter check.
-  - The MPC only loads a preset whose file path is the library's exact path, so `build.py`
-    leaves a marker and `mpc_local.py` / `mpc_remote.py` fill in the real path on install.
-  - Framework: an SDK-only `effVendorSpecific` query (describe, set and read plain values),
-    plus `host_sim` `describe` / `state` commands.
-- New validator checks: desktop library keys; presets.
+  The three effects also work on the MPC Sample.
+- **Install on your MPC without typing its IP address.** The SDK now finds the MPCs on your network by itself.
+  Ask your AI agent to "install it on my MPC" and it does the rest. If you have more than one MPC, it asks which.
+- **See a plugin's screens without an MPC.** A new tool draws them as pictures on your computer and points out
+  problems such as overlapping controls.
+- **Listen to a plugin on your computer** with the settings you choose: the test tool can now save a sound file.
+- **Signing for desktop builds**, so they can be shared with other people. Mac notarisation and Windows signing
+  have not been tested yet.
+- **Works with more AI agents.** As well as Claude Code and Codex, the instructions now work with GitHub
+  Copilot, Cursor, Gemini CLI and OpenCode.
+- **A version number for the SDK.** Every build shows it, and each new plugin records the version it was made with.
 
 ### Changed
 
-- `package.py` leaves `Presets/` out of zips unless `--include-presets` is given, and leaves
-  desktop libraries out unless they are properly signed (macOS Developer ID and notarized;
-  Windows Authenticode). `--allow-unsigned-desktop` overrides. It also writes desktop install
-  and unblock instructions.
-- Skills and `AGENTS.md` also offer a local install/update in the MPC desktop software (when built
-  with `--desktop`), alongside the standalone MPC and MPC Sample installs, and still ask and wait
-  for a yes before installing, updating or removing anything.
-- A plugin ships either built-in programs (`addProgram`) or MPC preset files, never both; the presets skill, `docs/presets.md` and `AGENTS.md` now say so.
-- `mpc_resources.h` finds `Content/` for a library inside a `.vst` bundle.
+- Your AI agent still asks before installing, updating or removing anything, on your computer, an MPC or an MPC
+  Sample.
+- Shared zip files leave out preset files unless you ask for them, and leave out desktop builds that are not
+  properly signed, because those would not load on other people's computers.
+- A plugin now uses either built-in presets or preset files, never both.
 
 ### Fixed
 
-- Bool parameters now also accept the words they display, "On" and "Off", as text from the host
-  (`effString2Parameter`), so `host_sim render --set Freeze=On` and hosts that type values work.
-- **Blank text in generated touch UIs.** A Label draws nothing while its handle is invalid, even a fixed
-  `Text` label, and `gen_ui.py` bound `text` widgets and the captions of 3- and 4-way `switch` segments to an
-  unremapped `"Data"`, which is no parameter at a page's root. Text widgets are now bound to `Parameter 0`
-  and segment captions to their switch's parameter; rebuild to pick it up. `ui-reference.md` 6.3 no longer
-  suggests `"Invalid"` for fixed text, and `validate.py` warns about labels that would be blank and about
-  drop-downs or radio buttons whose parameter has no `replacementStrings`.
-- `examples/StereoDelay` had no built-in programs; it now has six.
-- `build.py` warns when `--notarize` cannot take effect (no Developer ID signing, no macOS build, or no `--desktop`), says when it removes an earlier desktop build, and survives a Windows import library it cannot delete.
-- `presets.py` reports a damaged saved state as an error instead of crashing, and fails if the read-back check cannot be completed.
-- `package.py` warns when the built `plugin.json` cannot be read; `mpc_local.py` reuses `validate.inside` for its path check.
-- The framework's SDK-only tools call accepts a parameter set only when it holds exactly one value per parameter.
-- `docs/presets.md` and the presets skill had the preset uid encoding wrong and claimed the MPC
-  does not browse presets in a plugin folder; both rewritten.
-- `docs/ui-reference.md` and the UI skill listed `Nexa` as a skin font. It is not available to
-  plugins; the fonts are `Titillium Web` and `Roboto`.
+- Some text on generated plugin screens was blank.
+- The Stereo Delay example had no presets; it now has six.
+- Smaller fixes to building, presets, packaging and the documentation.
 
 ## 1.1
 
