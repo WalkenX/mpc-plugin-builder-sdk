@@ -78,7 +78,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Toolchains, flags, desktop builds | `docs/building.md` |
 | Testing and installing | `docs/install-and-test.md` |
 | Finding MPCs on the network (mDNS) | `tools/mpc_discover.py`, skill `mpc-plugin-find` |
-| Presets (programs, `.xpl` files, numbering, folders, retargeting) | `docs/presets.md` |
+| Presets (programs, `.xpl` files, numbering, folders, how a preset names its plugin) | `docs/presets.md` |
 | Problems | `docs/troubleshooting.md` |
 | Legal, JUCE question, community | `docs/faq-and-legal.md` |
 | Worked examples | `examples/SimpleSynth`, `examples/StereoDelay`, `examples/DrumSynth` |

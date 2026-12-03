@@ -156,8 +156,8 @@ def main(argv=None):
     ap.add_argument("project", help="plugin project folder (must have been built with tools/build.py)")
     ap.add_argument("--out", default=None, help="output folder for the zip (default: <project>/dist)")
     ap.add_argument("--no-presets", action="store_true",
-                    help="leave out the MPC preset files (Presets/*.xpl). They are included by default: the plugin's preset browser "
-                         "loads them wherever the folder is copied (docs/presets.md, \"Where the library path matters\")")
+                    help="leave out the MPC preset files (Presets/*.xpl). They are included by default: they name the plugin, not "
+                         "a path, so they work wherever the folder is copied (docs/presets.md)")
     ap.add_argument("--include-presets", action="store_true", help=argparse.SUPPRESS)  # the default now; kept for old scripts
     ap.add_argument("--allow-unsigned-desktop", action="store_true",
                     help="include desktop libraries that are not properly signed (macOS: Developer ID + notarized; Windows: "
@@ -271,9 +271,7 @@ def main(argv=None):
         print("NOT INCLUDED: %d MPC preset file%s (Presets/), as --no-presets asked."
               % (skipped_presets, "" if skipped_presets == 1 else "s"))
     elif presets_seen:
-        print("Included %d MPC preset file%s (Presets/). They load from the plugin's preset browser wherever the folder is copied;"
-              % (presets_seen, "" if presets_seen == 1 else "s"))
-        print("  opening one directly from the MPC's file browser needs `tools/presets.py retarget` (or an SDK install) first.")
+        print("Included %d MPC preset file%s (Presets/)." % (presets_seen, "" if presets_seen == 1 else "s"))
     print("Packaged %d files into:" % count)
     print("  " + zip_path)
     print("Share that zip. Users unzip it and copy the \"%s\" folder into \"VST2 Plugins\" on their MPC drive" % folder)

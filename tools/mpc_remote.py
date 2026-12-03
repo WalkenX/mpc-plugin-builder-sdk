@@ -64,7 +64,6 @@ import time
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import presets  # noqa: E402  (tools/presets.py)
 import mpc_discover  # noqa: E402  (tools/mpc_discover.py)
 
 ILLEGAL_FILENAME_CHARS = '"#@,;:<>*^|?\\/'  # the exact set the MPC strips when it builds the folder name
@@ -1152,10 +1151,8 @@ def load_sources(source, workdir):
     return plugins
 
 
-def build_tar(lp, library=None):
-    """Tar the plugin folder with normalised owners and modes. Returns (bytes, {relpath: size}).
-    library: the plugin's library path as the MPC will see it; the preset files (Presets/*.xpl) are pointed at it, so that
-    they also open from the MPC's file browser, which needs the library's exact path."""
+def build_tar(lp):
+    """Tar the plugin folder with normalised owners and modes. Returns (bytes, {relpath: size})."""
     buf = io.BytesIO()
     sizes = {}
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.GNU_FORMAT) as tf:
@@ -1171,14 +1168,8 @@ def build_tar(lp, library=None):
                     head = fh.read(4)
                 ti.mode = 0o755 if head == b"\x7fELF" else 0o644
                 rel_arc = arc[len(lp.folder) + 1:]
-                if library and rel_arc.startswith(presets.PRESETS_FOLDER + "/") and rel_arc.lower().endswith(".xpl"):
-                    with open(path, "r", encoding="utf-8") as fh:
-                        body = presets.retarget_text(fh.read(), library).encode("utf-8")
-                    ti.size = len(body)
-                    tf.addfile(ti, io.BytesIO(body))
-                else:
-                    with open(path, "rb") as fh:
-                        tf.addfile(ti, fh)
+                with open(path, "rb") as fh:
+                    tf.addfile(ti, fh)
                 sizes[rel_arc] = ti.size
 
         add(lp.path, lp.folder)
@@ -1258,17 +1249,7 @@ def install(ctx, lp, replace):
         say("  %s %s" % (S.badc(S.bad), "This MPC needs an %s build and %s only contains %s." % (
             ctx.arch, lp.folder, "/".join(sorted(lp.builds)) or "nothing usable")))
         return False
-    library = None
-    if os.path.isdir(os.path.join(lp.path, presets.PRESETS_FOLDER)):
-        if ctx.arch and ctx.arch in lp.builds:
-            library = vst + "/" + name + "/" + lp.builds[ctx.arch]
-        else:
-            say("  %s %s" % (S.warnc(S.warn), "The preset files in Presets/ cannot be pointed at this MPC's library (its processor is not known), "
-                                              "so they will not load. Built-in programs are not affected."))
-    data, sizes = build_tar(lp, library)
-    n_presets = sum(1 for k in sizes if k.startswith(presets.PRESETS_FOLDER + "/") and k.lower().endswith(".xpl"))
-    if library and n_presets:
-        say("  %s %s" % (S.good(S.ok), "%d preset file%s pointed at %s" % (n_presets, "" if n_presets == 1 else "s", library)))
+    data, sizes = build_tar(lp)
     # The plugin is streamed as a tar and unpacked straight into a staging folder on the drive, so no zip
     # is ever copied over. While it is staged any old copy still occupies its space, so the whole new
     # plugin (plus filesystem block rounding) must fit in what is free right now.

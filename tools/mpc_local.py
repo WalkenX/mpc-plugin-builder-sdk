@@ -339,20 +339,15 @@ def cmd_install(args):
     elif os.name == "nt":
         signing.make_runnable_win(dst)
     preset_notes = []
-    if key and presets.has_presets(dst):
-        # Opening a preset file from the MPC's file browser needs it to name the plugin's library by its exact path on this
-        # computer (the plugin's preset browser does not), so say where it is.
-        library = os.path.join(dst, *manifest[key].split("/"))
+    if presets.has_presets(dst):
+        # Preset files name the plugin ("VST:<name>"), not a path, so they are copied as they are; only check them.
         try:
-            n = presets.retarget_folder(dst, library)
             rep = presets.Report(quiet=True)
             presets.check_folder(dst, presets.load_manifest(dst), rep)
             if rep.errors:
-                preset_notes.append(("ERROR", "the preset files could not be made to match this plugin (see above); rebuild the plugin"))
-            else:
-                preset_notes.append(("OK", "%d preset file%s in Presets/ now point at this copy of the plugin" % (n, "" if n == 1 else "s")))
+                preset_notes.append(("ERROR", "the preset files do not match this plugin; rebuild it (python tools/build.py <project>)"))
         except presets.PresetError as e:
-            preset_notes.append(("ERROR", "could not point the preset files at the plugin: %s" % e))
+            preset_notes.append(("ERROR", "could not read the preset files: %s" % e))
     ok("%s %s in %s" % ("Updated" if existed else "Installed", name, dest_root))
     if not (args.folder or os.environ.get("MPC_LOCAL_VST2_FOLDER")):
         for other in search_folders(args)[1:]:

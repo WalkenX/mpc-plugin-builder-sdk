@@ -845,7 +845,7 @@ def make_presets(project, out_dir, native_ok, skip):
         resolved = presets.build(project, out_folder=out_dir, rep=presets.Report())
     except presets.PresetError as e:
         raise BuildError("presets/presets.json: %s" % e)
-    log("  made %d MPC preset file%s in Presets/ (their library path is filled in when the plugin is installed)"
+    log("  made %d MPC preset file%s in Presets/"
         % (len(resolved), "" if len(resolved) == 1 else "s"))
     return len(resolved)
 

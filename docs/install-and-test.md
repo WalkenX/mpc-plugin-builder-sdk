@@ -70,7 +70,7 @@ Unlike on a standalone MPC there is no External Plugin Support switch to turn on
 
 ### Presets
 
-If the plugin has MPC preset files (`plugins/<Name>/presets/presets.json`, see `docs/presets.md`), the build makes them into `Presets/` in the output folder. They load from the plugin's preset browser wherever the folder is copied (by hand, a USB drive, a zip). Opening an `.xpl` directly from the MPC's file browser also needs the preset to name the plugin's library by its exact path: `mpc_local.py install` and `mpc_remote.py add` / `update` point the files at the installed copy for you, and `python tools/presets.py retarget` does it for a hand copy (`docs/presets.md`, "Where the library path matters").
+If the plugin has MPC preset files (`plugins/<Name>/presets/presets.json`, see `docs/presets.md`), the build makes them into `Presets/` in the output folder. Each file names the plugin (`file="VST:<plugin name>"`), not a path on disk, so the presets work wherever the folder is copied (an installer, by hand, a USB drive, a zip), from the plugin's preset browser and from the MPC's file browser (`docs/presets.md`, "How a preset names its plugin").
 
 ## 3. Check the UI
 

@@ -7,7 +7,7 @@ A plugin can offer sounds to its player in two different ways. Use the first for
 | What they are | Lists of values in your C++ (`addProgram`) | One small file per sound in the plugin folder's `Presets/` folder |
 | Reach the player through | The VST2 program list, so every host shows them | The MPC's own preset browsing: bank, group, folder, name |
 | Can be grouped in folders | No (a flat list) | Yes |
-| Where they are tied to | The plugin itself, always correct | The plugin folder: they travel with it. Opening one as a file from the MPC's file browser also needs the library's path (see [Where the library path matters](#where-the-library-path-matters)) |
+| Where they are tied to | The plugin itself, always correct | The plugin, by name: they travel with the plugin folder wherever it is copied (see [How a preset names its plugin](#how-a-preset-names-its-plugin)) |
 | Made with | `addProgram(...)` in the code | `tools/presets.py` from `presets/presets.json` |
 
 **Choose one; do not ship both.** A plugin that provides MPC preset files must not also contain built-in programs, or the player sees two overlapping sets of presets. Plugins with preset files should call `addProgram` zero times (the first preset in `presets.json` is the plugin's default sound, see below). If a plugin already has programs and you want a library, move them into `presets.json` (`presets.py init --from-programs`) and delete the `addProgram` calls.
@@ -118,34 +118,19 @@ A player can tweak a sound on the MPC and save it as a preset. `presets.py impor
 
 ---
 
-## Where the library path matters
+## How a preset names its plugin
 
-Each preset's `<PLUGIN>` element records the plugin's library path in `file`. The build leaves the marker `@LIBRARY@` there, because the real path differs on a 32-bit and a 64-bit MPC, on every drive and on every computer, and is not known when you build. Whether the path matters depends on how the preset is opened:
+Each preset's `<PLUGIN>` element names the plugin it is for in its `file` attribute as **`VST:<plugin name>`**, for example `file="VST:Wobble"`. It never holds a path on disk. This is how the MPC names its own plugins in their presets (`file="MPC:TubeSynth"`): the prefix is the plugin format and the rest is the plugin's name, the `name` in `plugin.json`.
 
-- **From the plugin's preset browser (the normal way): the path does not matter.** The MPC lists the files in the plugin's `Presets/` folder and loads the one you pick by its position in the list (`VST2PluginWithExtendedPresets::setCurrentProgram`), without looking at `file`. Presets work wherever the folder is copied: by an installer, by hand, from a USB stick or from a zip.
-- **As a file, from the MPC's file browser: the path matters.** Opening an `.xpl` directly makes a plugin track from the library named in `file`. It then checks that the preset is for that plugin by comparing the unique id and the `file` path (JUCE's `PluginDescription::isDuplicateOf`, in `PluginPresetFile::LoadToPluginProgram` and `LoadWithCommand`). A preset still holding the marker, or naming a path that no longer exists, does not load this way.
-
-The path is the full path of the library as the MPC found it, for example:
-
-```
-/media/MY-DRIVE/VST2 Plugins/Acme - VST - Wobble/VST/wobble-arm64.so                       a 64-bit standalone MPC
-/Users/me/Documents/MPC 3/VST2 Plugins/Acme - VST - Wobble/VST/macOS-arm64/Wobble.vst      the desktop software on a Mac
-C:\Users\me\Documents\MPC 3\VST2 Plugins\Acme - VST - Wobble\VST\windows-intel64\wobble.dll  the desktop software on Windows
-```
+When it loads a preset, the MPC finds the installed VST2 plugin with that name, the same manufacturer and the same `uid` (`PluginPresetFile::IsSamePlugin`). So the presets work wherever the plugin folder is: on any drive, on a 32-bit or 64-bit MPC, in the desktop software on any computer, whether it was put there by an installer, by hand, from a USB stick or from a zip. They open both from the plugin's preset browser and as files from the MPC's file browser.
 
 So:
 
-- **The SDK's installers fill in the real path as they install**: `tools/mpc_local.py install` (this computer) and `tools/mpc_remote.py add` / `update` (a standalone MPC over the network; it uses the drive's mount point and the MPC's processor to get the path right). Then the presets open both ways.
-- **`package.py` includes `Presets/` in a shared zip** (leave them out with `--no-presets`). They work from the plugin's preset browser after a hand copy. To make them open from the file browser too, retarget them at the final location (below).
-- **If the path changes later**, for example the drive is renamed or the plugin folder is moved, the plugin's preset browser still works; retarget or reinstall to open them as files again.
+- **`build.py` writes `VST:<plugin name>`**, and the files are final: nothing changes them when the plugin is installed or copied.
+- **`package.py` includes `Presets/` in a shared zip** (leave them out with `--no-presets`).
+- **`presets.py check`** reports a file whose `file` is anything else (a path, or the marker older SDK builds left there): rebuild to remake it.
 
-```
-python tools/presets.py retarget "<plugin folder>" --library "<the library's full path as the MPC will see it>"
-python tools/presets.py retarget "<plugin folder>" --root "/media/MY-DRIVE/VST2 Plugins" --platform file64
-python tools/presets.py retarget "<plugin folder>" --this-computer                        # the MPC software on this computer
-```
-
-> **For the MPC software's developers.** If presets opened as files were matched on plugin identity (`uid`, manufacturer and name) rather than on the library path, the path would not matter anywhere. The comparison is in `PluginPresetFile::LoadToPluginProgram`, `LoadWithoutCommand` and `LoadWithCommand`.
+Presets a player saves on the MPC may still record the library's path; `presets.py import` reads only their values and name, so that does not matter.
 
 ---
 
@@ -155,14 +140,14 @@ Preset files are made from the plugin as it is *now*, and each one is stamped wi
 
 | You change | What happens | What to do |
 |---|---|---|
-| Plugin **name**, **manufacturer** | The folder name, the library's path and the preset file's plugin description all change. Presets *you built* are remade correctly. Presets players saved on the MPC for the old name are for the old plugin and will not load. | Rebuild and reinstall. Avoid renaming a released plugin. |
+| Plugin **name**, **manufacturer** | The folder name and the preset file's plugin description (`VST:<name>`, manufacturer) all change. Presets *you built* are remade correctly. Presets players saved on the MPC for the old name are for the old plugin and will not load. | Rebuild and reinstall. Avoid renaming a released plugin. |
 | **`uid`** | The plugin is a different plugin to the MPC: every project and user preset for it is lost. | Never change it once released. (`build.py` refuses to make presets if `plugin.json` and the code disagree about the id.) |
 | **Version** | Presets built earlier say the old version. | Rebuild (automatic). |
 | A parameter's **id** renamed or removed | `presets.json` refers to an id the plugin no longer has. | `build` fails and names the preset and the id (with a "did you mean"). Fix the key. |
 | A parameter's **range** | A preset's value may now be out of range; the fingerprint changes. | `build` fails for any value now out of range; otherwise it just remakes the files. |
 | A **choice** list (reordered, renamed, removed) | Values written as labels are looked up again; a label that no longer exists is an error. Values written as numbers now mean a different choice. | Use labels in `presets.json`; fix the ones `build` reports. |
 | A parameter is **added** | Existing presets leave it at its default. | Rebuild (automatic); set it in the presets that should differ. |
-| The plugin's **file names** (`file32`, `file64`, the desktop libraries) | The library's path changes, so installed presets point at a library that is gone. | Reinstall (the installers retarget). By hand, run `retarget`. |
+| The plugin's **file names** (`file32`, `file64`, the desktop libraries) | Nothing, for presets: they name the plugin, not its library. | Rebuild and reinstall as usual. |
 
 The built-in programs (`addProgram`) are *not* checked like this: after any parameter change, update them by hand.
 
@@ -180,7 +165,7 @@ You do not need this to use the tools; it is here so you can read a preset the M
 <pluginstate>
   <version file="1" date="2026-11-15-17-46"/>
   <PLUGIN name="Wobble" format="VST" category="Synth" manufacturer="Acme" version="1.0.0"
-          file="/media/MY-DRIVE/VST2 Plugins/Acme - VST - Wobble/VST/wobble-arm64.so"
+          file="VST:Wobble"
           uid="41635762" isInstrument="1" fileTime="0" infoUpdateTime="0" numInputs="0" numOutputs="2" isShell="0"
           sdkPresets="1" sdkFingerprint="53fe814e57a9bd2b"/>
   <preset>Deep Bass</preset>
@@ -188,7 +173,7 @@ You do not need this to use the tools; it is here so you can read a preset the M
 </pluginstate>
 ```
 
-- **`<PLUGIN>`** is the plugin's description exactly as the MPC (JUCE) writes it. `format` is `VST`. **`uid` is the plugin id in lower-case hexadecimal**, not decimal: `AcWb` is `0x41635762`, written `41635762`. **`file` is the library's full path** (see above). The MPC compares only `file` and `uid` when loading, and uses the other attributes to list the plugin. `sdkPresets` and `sdkFingerprint` are the SDK's own stamp (the MPC ignores extra attributes).
+- **`<PLUGIN>`** is the plugin's description exactly as the MPC (JUCE) writes it. `format` is `VST`. **`uid` is the plugin id in lower-case hexadecimal**, not decimal: `AcWb` is `0x41635762`, written `41635762`. **`file` is `VST:` followed by the plugin's name** (see [How a preset names its plugin](#how-a-preset-names-its-plugin)). The MPC matches a preset to its plugin by `file`, `uid` and `manufacturer`, and uses the other attributes to list it. `sdkPresets` and `sdkFingerprint` are the SDK's own stamp (the MPC ignores extra attributes).
 - **`<preset>`** is the name. (The MPC shows the name from the *file name*; this element is informational.)
 - **`<state64>`** is the plugin's saved state, base 64. A preset the MPC itself saves may use `<state>` instead, in JUCE's own base 64 (`<size>.<six bits at a time, low bits first>`); the MPC reads both, and `presets.py import` reads both. The SDK writes `<state64>`.
 
@@ -215,8 +200,8 @@ and **the chunk** is the SDK framework's own state (`MPCP`, little-endian): vers
 
 ```
 python tools/presets.py list  plugins/<Name>     # what you will get, with the file names
-python tools/presets.py check plugins/<Name>     # values valid? files consistent with the plugin? stale? library path ok?
+python tools/presets.py check plugins/<Name>     # values valid? files consistent with the plugin? stale?
 python tools/validate.py     plugins/<Name>      # includes a check of Presets/ in the output folder
 ```
 
-On the MPC software: install with `python tools/mpc_local.py install plugins/<Name>`, use **Tools > Rescan 'External' Plugins** if it is running, and look for the plugin's presets in the sounds browser. If a preset reports that it is not for the plugin, its library path is wrong: `check` on the installed folder (`python tools/presets.py check "<installed folder>"`) says what path it has and what it should be.
+On the MPC software: install with `python tools/mpc_local.py install plugins/<Name>`, use **Tools > Rescan 'External' Plugins** if it is running, and look for the plugin's presets in the sounds browser. If a preset reports that it is not for the plugin, run `check` on the installed folder (`python tools/presets.py check "<installed folder>" --project plugins/<Name>`): it says what the file names and what it should name.

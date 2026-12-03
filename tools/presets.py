@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""presets.py - make MPC preset files (.xpl) for an SDK plugin, check them, and point them at an installed plugin.
+"""presets.py - make MPC preset files (.xpl) for an SDK plugin and check them.
 
 A plugin can have two kinds of presets (docs/presets.md explains both):
   * built-in programs, declared in C++ with addProgram() and sent through the VST2 interface; and
@@ -13,13 +13,9 @@ Usage:
     presets.py list    <project>                               show the numbers, groups, folders and file names
     presets.py check   <project | plugin folder> [--project P] check the files against the plugin
     presets.py import  <project> <file.xpl> ...                add presets saved on the MPC to presets.json
-    presets.py retarget <plugin folder> (--library PATH | --root DIR --platform KEY | --this-computer)
-                                                               point the files at an installed copy of the plugin
 
-Why "retarget"? The plugin's preset browser loads presets wherever the folder is, but opening an .xpl directly from the
-MPC's file browser needs the file to name the plugin's library by its exact path on the machine, and that path is only
-known once the plugin is installed. `build` leaves a marker; mpc_local.py and mpc_remote.py fill in the real path when
-they install. See docs/presets.md ("Where the library path matters").
+The files name the plugin as "VST:<plugin name>" (file="VST:Wobble"), never by the path of its library, so they work
+wherever the plugin folder is copied. See docs/presets.md ("How a preset names its plugin").
 
 Standard library only. Python 3.9+. Needs a native build of the plugin (python tools/build.py <project> --target native).
 """
@@ -43,9 +39,8 @@ SDK_TOOLS_DIR = os.path.join(SDK_ROOT, ".sdk-tools")
 
 PRESETS_FOLDER = "Presets"                   # inside the plugin folder (what the MPC searches)
 SOURCE_REL = os.path.join("presets", "presets.json")   # inside the plugin PROJECT
-LIBRARY_MARKER = "@LIBRARY@"                 # `file` in a built preset until it is installed
+IDENTIFIER_PREFIX = "VST:"                   # `file` in a preset is "VST:<plugin name>", as internal plugins use "MPC:<name>"
 SDK_STAMP_VERSION = "1"
-DESKTOP_KEYS = ("macOS-arm64", "macOS-intel64", "windows-intel64", "windows-arm64")
 # What the MPC does with the characters of a file name (see docs/presets.md, "Numbers, groups and folders"):
 ILLEGAL_NAME_CHARS = '/\\:*?"<>|'
 MAX_NAME_LEN = 60
@@ -439,11 +434,16 @@ def attr(value):
     return '"%s"' % escape(str(value), {'"': "&quot;"})
 
 
-def plugin_element(manifest, uid, library, fp):
+def plugin_identifier(manifest):
+    """What a preset's `file` attribute names the plugin by: "VST:<plugin name>", never a path on disk."""
+    return IDENTIFIER_PREFIX + manifest["name"]
+
+
+def plugin_element(manifest, uid, fp):
     """The <PLUGIN> element exactly as the MPC writes a plugin's description (JUCE PluginDescription::createXml),
-    plus the SDK's own stamp. The MPC only compares `file` and `uid` when loading, but it uses the rest to list it."""
+    plus the SDK's own stamp. The MPC matches a preset to its plugin by `file` ("VST:<name>"), `uid` and manufacturer."""
     attrs = [("name", manifest["name"]), ("format", "VST"), ("category", manifest.get("category", "")),
-             ("manufacturer", manifest["manufacturer"]), ("version", manifest.get("version", "")), ("file", library),
+             ("manufacturer", manifest["manufacturer"]), ("version", manifest.get("version", "")), ("file", plugin_identifier(manifest)),
              ("uid", "%x" % uid), ("isInstrument", 1 if is_instrument(manifest) else 0), ("fileTime", "0"),
              ("infoUpdateTime", "0"), ("numInputs", manifest.get("numInputs", 0 if is_instrument(manifest) else 2)),
              ("numOutputs", manifest.get("numOutputs", 2)), ("isShell", 0),
@@ -451,10 +451,10 @@ def plugin_element(manifest, uid, library, fp):
     return "<PLUGIN " + " ".join("%s=%s" % (k, attr(v)) for k, v in attrs) + "/>"
 
 
-def xpl_text(manifest, uid, library, fp, preset_name, state_bytes):
+def xpl_text(manifest, uid, fp, preset_name, state_bytes):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n\n<pluginstate>\n  <version file="1" date="%s"/>\n  %s\n'
             '  <preset>%s</preset>\n  <state64>%s</state64>\n</pluginstate>\n'
-            % (time.strftime("%Y-%m-%d-%H-%M"), plugin_element(manifest, uid, library, fp), escape(preset_name),
+            % (time.strftime("%Y-%m-%d-%H-%M"), plugin_element(manifest, uid, fp), escape(preset_name),
                base64.b64encode(state_bytes).decode("ascii")))
 
 
@@ -485,11 +485,10 @@ def build_chunks(project, manifest, desc, resolved):
     return chunks
 
 
-def build(project, out_folder=None, library=None, rep=None, write=True):
+def build(project, out_folder=None, rep=None, write=True):
     """Makes the preset files for a project. Returns the list of resolved presets (with "path" when written), or None
     if the project has no presets/presets.json. out_folder: the plugin folder to put Presets/ in (default: the
-    project's build output folder). library: the path of the plugin's library on the machine the presets are for;
-    left as a marker until installation when not given."""
+    project's build output folder)."""
     rep = rep or Report()
     project = os.path.abspath(project)
     source = load_source(project)
@@ -516,56 +515,12 @@ def build(project, out_folder=None, library=None, rep=None, write=True):
         os.makedirs(target, exist_ok=True)
     for r, chunk in zip(resolved, chunks):
         state = fxb_wrap(chunk, uid, desc["vst"]["version"], desc["vst"]["numPrograms"])
-        r["text"] = xpl_text(manifest, uid, library or LIBRARY_MARKER, fp, r["name"], state)
+        r["text"] = xpl_text(manifest, uid, fp, r["name"], state)
         if write:
             r["path"] = os.path.join(target, r["stem"] + ".xpl")
             with open(r["path"], "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(r["text"])
     return resolved
-
-
-# ---------------------------------------------------------------------------
-# Pointing built files at an installed plugin
-# ---------------------------------------------------------------------------
-
-FILE_ATTR_RE = re.compile(r'(<PLUGIN\b[^>]*?\sfile=")([^"]*)(")', re.S)
-
-
-def retarget_text(text, library):
-    """Returns the preset file's text with the plugin's library path (the PLUGIN element's file attribute) replaced."""
-    safe = escape(library, {'"': "&quot;"})
-    new, n = FILE_ATTR_RE.subn(lambda m: m.group(1) + safe + m.group(3), text, count=1)
-    if n != 1:
-        raise PresetError("no <PLUGIN file=...> in the preset file")
-    return new
-
-
-def library_path(plugin_folder_on_target, manifest, key):
-    """The library's path as the MPC will see it: the plugin's folder plus the path plugin.json gives for the build."""
-    rel = manifest.get(key)
-    if not isinstance(rel, str) or not rel:
-        raise PresetError('plugin.json has no "%s" library' % key)
-    return os.path.join(plugin_folder_on_target, *rel.split("/")) if os.name == "nt" else plugin_folder_on_target.rstrip("/") + "/" + rel
-
-
-def retarget_folder(folder, library, rep=None):
-    """Rewrites every Presets/*.xpl in a plugin folder to name `library`. Returns how many files were changed."""
-    target = os.path.join(folder, PRESETS_FOLDER)
-    if not os.path.isdir(target):
-        return 0
-    n = 0
-    for f in sorted(os.listdir(target)):
-        if not f.lower().endswith(".xpl"):
-            continue
-        path = os.path.join(target, f)
-        with open(path, "r", encoding="utf-8") as fh:
-            text = fh.read()
-        new = retarget_text(text, library)
-        if new != text:
-            with open(path, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(new)
-        n += 1
-    return n
 
 
 def has_presets(folder):
@@ -643,11 +598,8 @@ def check_folder(folder, manifest, rep, desc=None, resolved=None):
         return
     uid = plugin_uid(manifest)
     fp = fingerprint(manifest, desc) if desc else None
-    libs = [manifest[k] for k in ("file32", "file64") + DESKTOP_KEYS if isinstance(manifest.get(k), str)]
-    fname = folder_name(manifest)
+    identifier = plugin_identifier(manifest)
     stems, numbers, bad = [], [], 0
-    unmarked = placeholder = exact = 0
-    here = {os.path.normpath(os.path.join(folder, *l.split("/"))) for l in libs}
     for f in files:
         path = os.path.join(target, f)
         stem = f[:-4]
@@ -672,21 +624,12 @@ def check_folder(folder, manifest, rep, desc=None, resolved=None):
         if p.get("format") != "VST":
             rep.error("%s: format is \"%s\", must be \"VST\"" % (f, p.get("format")))
             bad += 1
-        # the path of the library
-        lib = p.get("file", "")
-        if lib == LIBRARY_MARKER:
-            placeholder += 1
-        else:
-            norm = lib.replace("\\", "/")
-            if not any(norm.endswith("/" + fname + "/" + l) for l in libs):
-                rep.error("%s: file=\"%s\" is not the path of one of the libraries plugin.json lists (%s) inside a folder called \"%s\", "
-                          "so the MPC will say the preset is not for this plugin. Retarget it (presets.py retarget)."
-                          % (f, lib, ", ".join(libs) or "none", fname))
-                bad += 1
-            elif os.path.normpath(lib) in here:
-                exact += 1     # the very library in this folder: the MPC's comparison of the path will succeed
-            else:
-                unmarked += 1
+        # how the file names the plugin: "VST:<name>", never a path
+        named = p.get("file", "")
+        if named != identifier:
+            rep.error("%s: file=\"%s\", must be \"%s\" (presets name the plugin, not the path of its library): rebuild the presets"
+                      % (f, named, identifier))
+            bad += 1
         if "sdkFingerprint" in p and fp and p["sdkFingerprint"] != fp:
             rep.error("%s: STALE. It was made for a different version of the plugin (its parameters or details changed): run "
                       "the build again to remake the presets" % f)
@@ -727,15 +670,8 @@ def check_folder(folder, manifest, rep, desc=None, resolved=None):
             rep.error("the files in Presets/ are not the ones presets.json makes (%d vs %d, or different names): rebuild" % (len(stems), len(want)))
             bad += 1
     if not bad:
-        rep.ok("%d preset file%s for \"%s\" %s consistent%s" % (len(stems), "" if len(stems) == 1 else "s", manifest["name"], "is" if len(stems) == 1 else "are",
-                                                             " (the library path is still a marker: it is filled in when you install)" if placeholder == len(stems) else ""))
-    if placeholder and placeholder != len(stems):
-        rep.warn("some preset files still have the library marker and some have a path: retarget them all")
-    if exact == len(stems) and not bad:
-        rep.ok("every preset file names the library in this folder, so the MPC's path check will accept them")
-    elif unmarked and not placeholder:
-        rep.note("%d preset file%s name%s a library somewhere other than this folder (fine if this folder is a copy for another machine or "
-                 "drive; otherwise retarget)" % (unmarked, "" if unmarked == 1 else "s", "s" if unmarked == 1 else ""))
+        rep.ok("%d preset file%s for \"%s\" %s consistent" % (len(stems), "" if len(stems) == 1 else "s", manifest["name"],
+                                                           "is" if len(stems) == 1 else "are"))
 
 
 def cmd_check(args):
@@ -780,7 +716,6 @@ def cmd_build(args):
     for r in resolved:
         print("  %s" % os.path.relpath(r["path"]))
     print("Made %d preset file%s in %s" % (len(resolved), "" if len(resolved) == 1 else "s", os.path.dirname(resolved[0]["path"])))
-    print("Their library path is a marker until the plugin is installed (mpc_local.py / mpc_remote.py fill it in).")
     return 0
 
 
@@ -908,35 +843,6 @@ def cmd_import(args):
     return 1 if rep.errors and not added else 0
 
 
-def cmd_retarget(args):
-    folder = os.path.abspath(args.folder)
-    manifest = load_manifest(folder)
-    if args.library:
-        library = args.library
-    else:
-        sys.path.insert(0, TOOLS_DIR)
-        if args.this_computer:
-            import mpc_local
-            key = mpc_local.platform_key()
-            if not key:
-                print("ERROR  the MPC desktop software does not run on this computer")
-                return 1
-            root = mpc_local.standard_folders()[0]
-        else:
-            key, root = args.platform, args.root
-            if not key or not root:
-                print("ERROR  give --library PATH, or --root DIR (the VST2 Plugins folder as the MPC sees it) and --platform KEY, or --this-computer")
-                return 1
-        try:
-            library = library_path(os.path.join(root, folder_name(manifest)), manifest, key)
-        except PresetError as e:
-            print("ERROR  %s" % e)
-            return 1
-    n = retarget_folder(folder, library)
-    print("Pointed %d preset file%s at %s" % (n, "" if n == 1 else "s", library))
-    return 0 if n else 1
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Make and check MPC preset files (.xpl) for an SDK plugin.")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -957,16 +863,9 @@ def main(argv=None):
     p.add_argument("files", nargs="+")
     p.add_argument("--replace", action="store_true", help="replace presets of the same name")
     p.add_argument("--force", action="store_true", help="import files made for a different plugin id")
-    p = sub.add_parser("retarget", help="point a plugin folder's presets at an installed copy of its library")
-    p.add_argument("folder")
-    p.add_argument("--library", help="the library's full path as the MPC sees it")
-    p.add_argument("--root", help="the VST2 Plugins folder as the MPC sees it")
-    p.add_argument("--platform", help="library key from plugin.json: file32, file64, macOS-arm64, ...")
-    p.add_argument("--this-computer", action="store_true", help="the MPC desktop software on this computer")
     args = ap.parse_args(argv)
     try:
-        return {"init": cmd_init, "build": cmd_build, "list": cmd_list, "check": cmd_check, "import": cmd_import,
-                "retarget": cmd_retarget}[args.command](args)
+        return {"init": cmd_init, "build": cmd_build, "list": cmd_list, "check": cmd_check, "import": cmd_import}[args.command](args)
     except PresetError as e:
         print("ERROR  %s" % e)
         return 1

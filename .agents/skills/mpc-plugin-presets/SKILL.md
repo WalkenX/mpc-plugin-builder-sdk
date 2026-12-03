@@ -5,7 +5,7 @@ description: Add factory presets to an MPC plugin: built-in programs (addProgram
 
 # Presets
 
-Two mechanisms; **use one or the other, never both**: a plugin that ships MPC preset files (`.xpl`) must not also contain built-in programs (`addProgram`), or the player gets two overlapping sets of presets. Read `docs/presets.md` for the full explanation (numbering rules, groups and folders, where the library path matters, the file format).
+Two mechanisms; **use one or the other, never both**: a plugin that ships MPC preset files (`.xpl`) must not also contain built-in programs (`addProgram`), or the player gets two overlapping sets of presets. Read `docs/presets.md` for the full explanation (numbering rules, groups and folders, how a preset names its plugin, the file format).
 
 | | Built-in programs | MPC preset files (`.xpl`) |
 |---|---|---|
@@ -42,13 +42,14 @@ python tools/presets.py check plugins/<Name>                    # values valid? 
 - **Folders** by kind of sound (`Bass`, `Pads`, `Leads`, `Keys`, `FX`); a `group` above them only for large libraries (`Factory`, ...). Keep each folder's presets together in the file, strongest sounds first, 8-16 distinct sounds is a good first set.
 - Presets from the MPC: `python tools/presets.py import plugins/<Name> "<saved>.xpl"` adds them to `presets.json` (by id, with labels); then set their `number`/position.
 
-## Where the library path matters (tell the user)
+## How a preset names its plugin
 
-Each preset's `file` names the plugin's library; the build leaves a marker there. **The plugin's own preset browser ignores it**: it loads presets from the plugin's `Presets/` folder by position, so presets work after any copy (installer, by hand, USB drive, zip). **Opening an `.xpl` directly from the MPC's file browser needs the exact library path.** `tools/mpc_local.py install` and `tools/mpc_remote.py add`/`update` fill in the real path as they install (only with the user's agreement, as always). Consequences to state plainly:
+Each preset's `file` attribute is `VST:<plugin name>` (`file="VST:Wobble"`), never a path on disk, the way the MPC's own plugins use `MPC:TubeSynth`. The MPC matches it to the installed plugin by that name, the manufacturer and the `uid`. So the built files are final: presets work wherever the plugin folder is copied (an installer, by hand, a USB drive, a zip), from the plugin's preset browser and from the MPC's file browser. Nothing rewrites them on install. Consequences to state plainly:
 
-- `package.py` includes `Presets/` in a zip (`--no-presets` leaves them out). After a hand copy they work from the plugin's preset browser; to open them from the file browser too, `python tools/presets.py retarget "<plugin folder>" --library "<final path of the library>"`.
+- `package.py` includes `Presets/` in a zip (`--no-presets` leaves them out).
+- Renaming the plugin (or changing its manufacturer or `uid`) changes what the presets name: rebuild them, and know that presets players saved for the old name no longer match.
 - Desktop software: the sounds browser lists them; standalone MPCs are not yet confirmed. Say that when handing over.
 
 ## After any change to the plugin
 
-Rebuild: `build.py` remakes every preset from `presets.json`, so presets built by the SDK are never stale. If the build fails with an unknown id, a value out of range or a missing choice label, that is the plugin change showing up: fix `presets.json` (see the table in `docs/presets.md`, "If you change the plugin"). Run `presets.py check plugins/<Name>`; on an installed copy, `presets.py check "<installed folder>" --project plugins/<Name>` (reports STALE files, a wrong library path, a different plugin). Renaming the plugin or changing its `uid` orphans presets users saved on the MPC: never change `uid` after release, and warn before renaming.
+Rebuild: `build.py` remakes every preset from `presets.json`, so presets built by the SDK are never stale. If the build fails with an unknown id, a value out of range or a missing choice label, that is the plugin change showing up: fix `presets.json` (see the table in `docs/presets.md`, "If you change the plugin"). Run `presets.py check plugins/<Name>`; on an installed copy, `presets.py check "<installed folder>" --project plugins/<Name>` (reports STALE files, a file that does not name the plugin as `VST:<name>`, a different plugin). Renaming the plugin or changing its `uid` orphans presets users saved on the MPC: never change `uid` after release, and warn before renaming.
