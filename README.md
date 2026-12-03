@@ -81,7 +81,7 @@ Paste one of these prompts into your agent with the SDK folder open:
 | `docs/` | The [workflow](docs/workflow.md) from idea to installed plugin, the [supported MPCs](docs/supported-devices.md) and how they differ, and the specifications: plugin folder and `plugin.json`, the host contract, MPC Sample Knob FX (`knob-fx.md`), the scripted UI JSON system (`ui-reference.md`) and its desktop layouts (`desktop-gui.md`), the Sounds mode tile and Track Edit icon (`plugin-images.md`), building, testing, presets, troubleshooting, FAQ and legal notes, and the [changelog](docs/changelog.md). |
 | `ui-kit/` | Stylish unipolar/bipolar film-strip knobs and faders plus matching switches, in several colour themes. `ui.json` uses them through the `knob`, `fader` and `switch` widgets. |
 | `schemas/` | JSON Schemas for `plugin.json` and `ui.json`. |
-| `.claude/skills/`, `.agents/skills/` | Agent skills: new, dsp, ui, images, build, test, package, presets, deploy (install on an MPC over the network), local (install into the MPC desktop software), troubleshoot. |
+| `.claude/skills/`, `.agents/skills/` | Agent skills: new, dsp, ui, images, build, test, package, presets, find (find MPCs on the network), deploy (install on an MPC over the network), local (install into the MPC desktop software), troubleshoot. |
 
 ## Requirements
 

@@ -6,6 +6,15 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### Added
 
+- **Find MPCs on the network: `tools/mpc_discover.py`.** MPCs announce themselves over mDNS
+  (`_inmusic-device._tcp`, the Network MIDI service); the script lists each one's model, host name, address and
+  serial number, and whether its SSH server is on (developer mode), in a table or as JSON. Standard library only,
+  no admin rights, macOS / Windows / Linux. `mpc_remote.py` uses it: leave the address out to use the only MPC on
+  the network, or name it by model, host name or serial (`mpc_remote.py "MPC XL" add ...`); `mpc_remote.py find`
+  lists them. Without a terminal and with several drives it now installs to the internal storage (`--drive auto`).
+  New `mpc-plugin-find` skill; the deploy, new, local and test skills and AGENTS.md now find the user's MPC and
+  offer it by name instead of asking for an IP address, so "install it on my MPC" needs no further input.
+
 - **Five showcase examples**, each with original DSP, 8 built-in programs, illustrated touch pages and desktop
   layouts: `examples/Modal` (modal physical-modelling instrument: bars, bells, glass, plates, strings, drums),
   `examples/Orbit` (generative instrument: four Euclidean rhythm rings of tuned modal percussion, locked to the

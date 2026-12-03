@@ -47,7 +47,7 @@ flowchart TD
     subgraph INSTALL["6. Install (choose one)"]
         direction LR
         USB["<b>USB drive or SD card</b><br/>copy the folder into<br/>'VST2 Plugins'"]
-        NET["<b>Over the network</b><br/>tools/mpc_remote.py<br/>to an MPC by IP address"]
+        NET["<b>Over the network</b><br/>tools/mpc_remote.py<br/>finds the MPC on the network"]
         LOCAL["<b>This computer</b><br/>tools/mpc_local.py<br/>into the MPC desktop software"]
         SAMPLE["<b>MPC Sample</b> (effects only)<br/>microSD card in<br/>SD Card Access mode"]
         ZIP["<b>Share it</b><br/>tools/package.py<br/>makes a zip"]
@@ -167,7 +167,7 @@ Run the command yourself, or ask the agent; it always asks before it installs an
 | Where | How | What you need |
 |---|---|---|
 | **MPC hardware, from a drive** | Copy the finished folder into a folder named exactly `VST2 Plugins` at the root of a USB drive or SD card, and insert it in the MPC. | Nothing extra. If the plugin has presets, run `python tools/presets.py retarget` first or they will not load. |
-| **MPC hardware, over the network** | `python tools/mpc_remote.py <MPC IP address> add plugins/TapeDelay`, or tell the agent "install this on my MPC at 192.168.1.50". | The MPC on the same network as your computer, with developer mode on (see [install-and-test.md](install-and-test.md)). |
+| **MPC hardware, over the network** | `python tools/mpc_remote.py add plugins/TapeDelay` (it finds the MPC on the network; `tools/mpc_discover.py` lists them), or tell the agent "install this on my MPC". | The MPC on the same network as your computer, with developer mode on (see [install-and-test.md](install-and-test.md)). |
 | **MPC desktop software, this computer** | `python tools/mpc_local.py install plugins/TapeDelay` | A build made with `--desktop`, and MPC desktop software 3.10.2 or later. |
 | **MPC Sample (effects only)** | Put the MPC Sample in **SD Card Access** mode (from the Project screen) so its microSD card appears on the computer, copy the finished folder into `VST2 Plugins` on the card, eject the card on the computer, then leave SD Card Access mode. Or ask the agent to do the copy. Steps in [knob-fx.md](knob-fx.md). | A microSD card in the MPC Sample and a USB cable. Not installed over the network. |
 | **Share with other people** | `python tools/package.py plugins/TapeDelay` makes a zip in `plugins/TapeDelay/dist/`. | Desktop libraries are only included if they are properly signed ([building.md](building.md)). |

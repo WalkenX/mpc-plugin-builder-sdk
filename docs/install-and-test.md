@@ -52,7 +52,7 @@ python3 tools/mpc_remote.py 192.168.1.50 add some-plugin.zip
 python3 tools/mpc_remote.py 192.168.1.50 export --all --out ~/mpc-backup
 ```
 
-It needs the setup from step 4 above (MPC OS 3.10.1+, Enable Enhancements, External Plugin Support) plus **developer mode**, which starts the MPC's SSH server: Preferences → Info, tap the version value 3 times, the serial number value 2 times, the firmware version once. Run `python3 tools/mpc_remote.py <ip> doctor` if it will not connect; it explains what is missing. It only writes inside the `VST2 Plugins` folder of the drive you choose. Switch developer mode off again when you are done on a network you do not control. With Claude Code or Codex, just ask: "install this on my MPC at 192.168.1.50".
+It needs the setup from step 4 above (MPC OS 3.10.1+, Enable Enhancements, External Plugin Support) plus **developer mode**, which starts the MPC's SSH server: Preferences → Info, tap the version value 3 times, the serial number value 2 times, the firmware version once. You do not need its IP address: `python3 tools/mpc_discover.py` lists the MPCs on the network (they announce themselves over mDNS) and says which are ready, and `mpc_remote.py` finds the MPC by itself when you leave the address out (the only MPC on the network) or give its model or host name instead (`mpc_remote.py "MPC XL" add plugins/MySynth`). Run `python3 tools/mpc_remote.py doctor` if it will not connect; it explains what is missing. It only writes inside the `VST2 Plugins` folder of the drive you choose. Switch developer mode off again when you are done on a network you do not control. With Claude Code or Codex, just ask: "install this on my MPC".
 
 ## 2b. Try it in the MPC software on your computer
 
