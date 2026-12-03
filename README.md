@@ -52,7 +52,7 @@ Each step is explained, with a larger diagram, in **[docs/workflow.md](docs/work
 ## Start here
 
 - See **[GETTING_STARTED.md](GETTING_STARTED.md)**: clone this repo, build an example, put it on your MPC, then describe your own plugin.
-- Point Claude Code or Codex at this folder. `AGENTS.md` and the skills in `.claude/skills/` / `.agents/skills/` teach the agent the whole workflow.
+- Point Claude Code, Codex or another coding agent (GitHub Copilot, Cursor, Gemini CLI, OpenCode) at this folder. `AGENTS.md` and the skills in `.agents/skills/` (copied to `.claude/skills/` for Claude Code) teach the agent the whole workflow.
 
 ## Example prompts
 
@@ -81,7 +81,7 @@ Paste one of these prompts into your agent with the SDK folder open:
 | `docs/` | The [workflow](docs/workflow.md) from idea to installed plugin, the [supported MPCs](docs/supported-devices.md) and how they differ, and the specifications: plugin folder and `plugin.json`, the host contract, MPC Sample Knob FX (`knob-fx.md`), the scripted UI JSON system (`ui-reference.md`) and its desktop layouts (`desktop-gui.md`), the Sounds mode tile and Track Edit icon (`plugin-images.md`), building, testing, presets, troubleshooting, FAQ and legal notes, and the [changelog](docs/changelog.md). |
 | `ui-kit/` | Stylish unipolar/bipolar film-strip knobs and faders plus matching switches, in several colour themes. `ui.json` uses them through the `knob`, `fader` and `switch` widgets. |
 | `schemas/` | JSON Schemas for `plugin.json` and `ui.json`. |
-| `.claude/skills/`, `.agents/skills/` | Agent skills: new, dsp, ui, images, build, test, package, presets, find (find MPCs on the network), deploy (install on an MPC over the network), local (install into the MPC desktop software), troubleshoot. |
+| `.agents/skills/` (and its generated copy `.claude/skills/`) | Agent skills: new, dsp, ui, images, build, test, package, presets, find (find MPCs on the network), deploy (install on an MPC over the network), local (install into the MPC desktop software), troubleshoot. |
 
 ## Requirements
 

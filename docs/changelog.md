@@ -6,6 +6,12 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### Added
 
+- **One skills tree for every agent.** The skills are written in `.agents/skills/` (read by Codex, GitHub
+  Copilot, Cursor, Gemini CLI and OpenCode); `.claude/skills/` is now a generated copy for Claude Code, made by
+  `python3 tools/sync_skills.py`, and CI fails if the two differ (`--check`). It stays a real copy, not a symbolic
+  link, so it works on Windows checkouts. New `GEMINI.md` points Gemini CLI at `AGENTS.md`, as `CLAUDE.md` does
+  for Claude Code.
+
 - **Find MPCs on the network: `tools/mpc_discover.py`.** MPCs announce themselves over mDNS
   (`_inmusic-device._tcp`, the Network MIDI service); the script lists each one's model, host name, address and
   serial number, and whether its SSH server is on (developer mode), in a table or as JSON. Standard library only,

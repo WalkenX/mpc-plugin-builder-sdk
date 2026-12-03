@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Agent skills in sync (.claude/skills is a copy of .agents/skills)
+        shell: bash
+        run: python tools/sync_skills.py --check
       - name: Build and validate every example
         shell: bash
         run: |

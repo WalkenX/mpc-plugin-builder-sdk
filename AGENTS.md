@@ -8,7 +8,7 @@ A folder `"<Manufacturer> - VST - <Name>/"` containing `plugin.json`, `version.x
 
 ## Skills
 
-Use the skills in `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex); they are the same files:
+The skills live in `.agents/skills/`, the shared Agent Skills folder that OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI and OpenCode read. Claude Code reads only `.claude/skills/`, which is a generated copy of it. **To change a skill, edit `.agents/skills/` and then run `python3 tools/sync_skills.py`**; never edit `.claude/skills/` by hand (CI fails when the two differ).
 
 | Skill | When |
 |---|---|
