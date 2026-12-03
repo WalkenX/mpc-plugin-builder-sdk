@@ -5,7 +5,7 @@ description: Add factory presets to an MPC plugin: built-in programs (addProgram
 
 # Presets
 
-Two mechanisms; **use one or the other, never both**: a plugin that ships MPC preset files (`.xpl`) must not also contain built-in programs (`addProgram`), or the player gets two overlapping sets of presets. Read `docs/presets.md` for the full explanation (numbering rules, groups and folders, why presets belong to one install, the file format).
+Two mechanisms; **use one or the other, never both**: a plugin that ships MPC preset files (`.xpl`) must not also contain built-in programs (`addProgram`), or the player gets two overlapping sets of presets. Read `docs/presets.md` for the full explanation (numbering rules, groups and folders, where the library path matters, the file format).
 
 | | Built-in programs | MPC preset files (`.xpl`) |
 |---|---|---|
@@ -42,11 +42,11 @@ python tools/presets.py check plugins/<Name>                    # values valid? 
 - **Folders** by kind of sound (`Bass`, `Pads`, `Leads`, `Keys`, `FX`); a `group` above them only for large libraries (`Factory`, ...). Keep each folder's presets together in the file, strongest sounds first, 8-16 distinct sounds is a good first set.
 - Presets from the MPC: `python tools/presets.py import plugins/<Name> "<saved>.xpl"` adds them to `presets.json` (by id, with labels); then set their `number`/position.
 
-## Presets belong to one install (tell the user)
+## Where the library path matters (tell the user)
 
-A preset only loads if its `file` is the exact path of the plugin's library on that machine. The build leaves a marker; **`tools/mpc_local.py install` and `tools/mpc_remote.py add`/`update` fill in the real path** as they install (only with the user's agreement, as always). Consequences to state plainly:
+Each preset's `file` names the plugin's library; the build leaves a marker there. **The plugin's own preset browser ignores it**: it loads presets from the plugin's `Presets/` folder by position, so presets work after any copy (installer, by hand, USB drive, zip). **Opening an `.xpl` directly from the MPC's file browser needs the exact library path.** `tools/mpc_local.py install` and `tools/mpc_remote.py add`/`update` fill in the real path as they install (only with the user's agreement, as always). Consequences to state plainly:
 
-- A folder copied by hand, a USB drive that was renamed, or a zip leaves presets that will not load (the plugin and its built-in programs still work). `package.py` leaves `Presets/` out of a zip for this reason; do not use `--include-presets` unless the user asks. For a hand copy: `python tools/presets.py retarget "<plugin folder>" --library "<final path of the library>"`.
+- `package.py` includes `Presets/` in a zip (`--no-presets` leaves them out). After a hand copy they work from the plugin's preset browser; to open them from the file browser too, `python tools/presets.py retarget "<plugin folder>" --library "<final path of the library>"`.
 - Desktop software: the sounds browser lists them; standalone MPCs are not yet confirmed. Say that when handing over.
 
 ## After any change to the plugin

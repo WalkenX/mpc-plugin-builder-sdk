@@ -41,8 +41,9 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 - Your AI agent still asks before installing, updating or removing anything, on your computer, an MPC or an MPC
   Sample.
-- Shared zip files leave out preset files unless you ask for them, and leave out desktop builds that are not
-  properly signed, because those would not load on other people's computers.
+- Shared zip files leave out desktop builds that are not properly signed, because those would not load on other
+  people's computers. They include the preset files, which load from the plugin's preset browser wherever the
+  folder is copied.
 - A plugin now uses either built-in presets or preset files, never both.
 
 ### Fixed

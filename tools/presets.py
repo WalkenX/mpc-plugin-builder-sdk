@@ -16,9 +16,10 @@ Usage:
     presets.py retarget <plugin folder> (--library PATH | --root DIR --platform KEY | --this-computer)
                                                                point the files at an installed copy of the plugin
 
-Why "retarget"? The MPC only loads a preset file if the file names the plugin's library by its exact path on the
-machine, and that path is only known once the plugin is installed. `build` leaves a marker; mpc_local.py and
-mpc_remote.py fill in the real path when they install. See docs/presets.md ("Presets belong to one install").
+Why "retarget"? The plugin's preset browser loads presets wherever the folder is, but opening an .xpl directly from the
+MPC's file browser needs the file to name the plugin's library by its exact path on the machine, and that path is only
+known once the plugin is installed. `build` leaves a marker; mpc_local.py and mpc_remote.py fill in the real path when
+they install. See docs/presets.md ("Where the library path matters").
 
 Standard library only. Python 3.9+. Needs a native build of the plugin (python tools/build.py <project> --target native).
 """

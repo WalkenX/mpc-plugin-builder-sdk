@@ -7,7 +7,7 @@ A plugin can offer sounds to its player in two different ways. Use the first for
 | What they are | Lists of values in your C++ (`addProgram`) | One small file per sound in the plugin folder's `Presets/` folder |
 | Reach the player through | The VST2 program list, so every host shows them | The MPC's own preset browsing: bank, group, folder, name |
 | Can be grouped in folders | No (a flat list) | Yes |
-| Where they are tied to | The plugin itself, always correct | One installed copy of the plugin (see [Presets belong to one install](#presets-belong-to-one-install)) |
+| Where they are tied to | The plugin itself, always correct | The plugin folder: they travel with it. Opening one as a file from the MPC's file browser also needs the library's path (see [Where the library path matters](#where-the-library-path-matters)) |
 | Made with | `addProgram(...)` in the code | `tools/presets.py` from `presets/presets.json` |
 
 **Choose one; do not ship both.** A plugin that provides MPC preset files must not also contain built-in programs, or the player sees two overlapping sets of presets. Plugins with preset files should call `addProgram` zero times (the first preset in `presets.json` is the plugin's default sound, see below). If a plugin already has programs and you want a library, move them into `presets.json` (`presets.py init --from-programs`) and delete the `addProgram` calls.
@@ -118,9 +118,14 @@ A player can tweak a sound on the MPC and save it as a preset. `presets.py impor
 
 ---
 
-## Presets belong to one install
+## Where the library path matters
 
-**A preset file only loads if it names the plugin's library by its exact path on the machine.** The MPC compares two things when it loads a preset: the plugin's unique id and the `file` path written in the preset's `<PLUGIN>` element, against the plugin it is loading into (this is JUCE's `PluginDescription::isDuplicateOf`). The path is the full path of the library as the MPC found it, for example:
+Each preset's `<PLUGIN>` element records the plugin's library path in `file`. The build leaves the marker `@LIBRARY@` there, because the real path differs on a 32-bit and a 64-bit MPC, on every drive and on every computer, and is not known when you build. Whether the path matters depends on how the preset is opened:
+
+- **From the plugin's preset browser (the normal way): the path does not matter.** The MPC lists the files in the plugin's `Presets/` folder and loads the one you pick by its position in the list (`VST2PluginWithExtendedPresets::setCurrentProgram`), without looking at `file`. Presets work wherever the folder is copied: by an installer, by hand, from a USB stick or from a zip.
+- **As a file, from the MPC's file browser: the path matters.** Opening an `.xpl` directly makes a plugin track from the library named in `file`. It then checks that the preset is for that plugin by comparing the unique id and the `file` path (JUCE's `PluginDescription::isDuplicateOf`, in `PluginPresetFile::LoadToPluginProgram` and `LoadWithCommand`). A preset still holding the marker, or naming a path that no longer exists, does not load this way.
+
+The path is the full path of the library as the MPC found it, for example:
 
 ```
 /media/MY-DRIVE/VST2 Plugins/Acme - VST - Wobble/VST/wobble-arm64.so                       a 64-bit standalone MPC
@@ -128,12 +133,11 @@ A player can tweak a sound on the MPC and save it as a preset. `presets.py impor
 C:\Users\me\Documents\MPC 3\VST2 Plugins\Acme - VST - Wobble\VST\windows-intel64\wobble.dll  the desktop software on Windows
 ```
 
-That path is different on a 32-bit and a 64-bit MPC, on every drive, and on every computer, and it is not known when you build. So:
+So:
 
-- **`build.py` leaves the marker `@LIBRARY@`** in each preset's `file`. A preset with the marker will not load.
-- **The SDK's installers fill in the real path as they install**: `tools/mpc_local.py install` (this computer) and `tools/mpc_remote.py add` / `update` (a standalone MPC over the network; it uses the drive's mount point and the MPC's processor to get the path right). You do nothing.
-- **Copying the folder by hand** (a USB stick, a zip) leaves the marker, so the presets will not load, although the plugin and its built-in programs work. If you do copy by hand, point the files at the final location with the command below, then copy. `package.py` therefore leaves `Presets/` out of a shared zip unless you pass `--include-presets`.
-- **If the path changes later**, for example the drive is renamed, or you move the plugin folder, the presets stop loading until you retarget or reinstall.
+- **The SDK's installers fill in the real path as they install**: `tools/mpc_local.py install` (this computer) and `tools/mpc_remote.py add` / `update` (a standalone MPC over the network; it uses the drive's mount point and the MPC's processor to get the path right). Then the presets open both ways.
+- **`package.py` includes `Presets/` in a shared zip** (leave them out with `--no-presets`). They work from the plugin's preset browser after a hand copy. To make them open from the file browser too, retarget them at the final location (below).
+- **If the path changes later**, for example the drive is renamed or the plugin folder is moved, the plugin's preset browser still works; retarget or reinstall to open them as files again.
 
 ```
 python tools/presets.py retarget "<plugin folder>" --library "<the library's full path as the MPC will see it>"
@@ -141,7 +145,7 @@ python tools/presets.py retarget "<plugin folder>" --root "/media/MY-DRIVE/VST2 
 python tools/presets.py retarget "<plugin folder>" --this-computer                        # the MPC software on this computer
 ```
 
-> **For the MPC software's developers.** If external VST2 presets were matched on plugin identity (`uid`, manufacturer and name) rather than on the library path, none of this would be needed and presets could be shipped in a zip. The preset loader's path comparison is in `PluginPresetFile::LoadWithoutCommand` and `LoadWithCommand`.
+> **For the MPC software's developers.** If presets opened as files were matched on plugin identity (`uid`, manufacturer and name) rather than on the library path, the path would not matter anywhere. The comparison is in `PluginPresetFile::LoadToPluginProgram`, `LoadWithoutCommand` and `LoadWithCommand`.
 
 ---
 

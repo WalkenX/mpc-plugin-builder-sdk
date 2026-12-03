@@ -1154,8 +1154,8 @@ def load_sources(source, workdir):
 
 def build_tar(lp, library=None):
     """Tar the plugin folder with normalised owners and modes. Returns (bytes, {relpath: size}).
-    library: the plugin's library path as the MPC will see it; the preset files (Presets/*.xpl) are pointed at it, as the MPC
-    only loads a preset that names the plugin's library by its exact path."""
+    library: the plugin's library path as the MPC will see it; the preset files (Presets/*.xpl) are pointed at it, so that
+    they also open from the MPC's file browser, which needs the library's exact path."""
     buf = io.BytesIO()
     sizes = {}
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.GNU_FORMAT) as tf:

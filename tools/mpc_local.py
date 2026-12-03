@@ -340,7 +340,8 @@ def cmd_install(args):
         signing.make_runnable_win(dst)
     preset_notes = []
     if key and presets.has_presets(dst):
-        # A preset file only loads if it names the plugin's library by its exact path on this computer, so say where it is.
+        # Opening a preset file from the MPC's file browser needs it to name the plugin's library by its exact path on this
+        # computer (the plugin's preset browser does not), so say where it is.
         library = os.path.join(dst, *manifest[key].split("/"))
         try:
             n = presets.retarget_folder(dst, library)

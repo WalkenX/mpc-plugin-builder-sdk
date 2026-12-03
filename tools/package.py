@@ -155,9 +155,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Zip a built MPC plugin folder for sharing.")
     ap.add_argument("project", help="plugin project folder (must have been built with tools/build.py)")
     ap.add_argument("--out", default=None, help="output folder for the zip (default: <project>/dist)")
-    ap.add_argument("--include-presets", action="store_true",
-                    help="include the MPC preset files (Presets/*.xpl). Normally left out: a preset only loads once it names the "
-                         "plugin's library by its exact path on the machine, which is only known at install time (docs/presets.md)")
+    ap.add_argument("--no-presets", action="store_true",
+                    help="leave out the MPC preset files (Presets/*.xpl). They are included by default: the plugin's preset browser "
+                         "loads them wherever the folder is copied (docs/presets.md, \"Where the library path matters\")")
+    ap.add_argument("--include-presets", action="store_true", help=argparse.SUPPRESS)  # the default now; kept for old scripts
     ap.add_argument("--allow-unsigned-desktop", action="store_true",
                     help="include desktop libraries that are not properly signed (macOS: Developer ID + notarized; Windows: "
                          "Authenticode). Normally they are left out and the zip is for standalone MPCs only")
@@ -236,6 +237,7 @@ def main(argv=None):
 
     count = 0
     skipped_presets = 0
+    presets_seen = 0
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for root, dirs, files in os.walk(built):
             dirs.sort()
@@ -244,7 +246,9 @@ def main(argv=None):
                     continue
                 full = os.path.join(root, f)
                 rel_dir = os.path.normpath(os.path.relpath(root, built))
-                if rel_dir == "Presets" and not args.include_presets:
+                if rel_dir == "Presets":
+                    presets_seen += 1
+                if rel_dir == "Presets" and args.no_presets:
                     skipped_presets += 1
                     continue
                 if any(rel_dir == d or rel_dir.startswith(d + os.sep) for d in skip_dirs):
@@ -264,11 +268,12 @@ def main(argv=None):
             count += 1
 
     if skipped_presets:
-        print("NOT INCLUDED: %d MPC preset file%s (Presets/). A preset only loads when it names the plugin's library by its exact path "
-              "on the machine," % (skipped_presets, "" if skipped_presets == 1 else "s"))
-        print("  which a zip cannot know. Players still get the built-in programs. Install with tools/mpc_local.py or "
-              "tools/mpc_remote.py to get the presets, or see docs/presets.md.")
-        print("  (--include-presets puts them in anyway.)")
+        print("NOT INCLUDED: %d MPC preset file%s (Presets/), as --no-presets asked."
+              % (skipped_presets, "" if skipped_presets == 1 else "s"))
+    elif presets_seen:
+        print("Included %d MPC preset file%s (Presets/). They load from the plugin's preset browser wherever the folder is copied;"
+              % (presets_seen, "" if presets_seen == 1 else "s"))
+        print("  opening one directly from the MPC's file browser needs `tools/presets.py retarget` (or an SDK install) first.")
     print("Packaged %d files into:" % count)
     print("  " + zip_path)
     print("Share that zip. Users unzip it and copy the \"%s\" folder into \"VST2 Plugins\" on their MPC drive" % folder)
