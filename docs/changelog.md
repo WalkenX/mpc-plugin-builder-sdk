@@ -45,6 +45,12 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 ### Fixed
 
 - Some text on generated plugin screens was blank.
+- Tabs and "…" buttons in a desktop plugin window could ignore clicks when the panel they switch was laid
+  over them. The guide now explains how to avoid it, and the build checks and the screen preview point it out.
+- The screen preview now draws tabs that sit on a second or later page, and its pictures of a desktop window
+  with a tab picked (`--local`) no longer overwrite the normal picture.
+- The screen preview shows whole-number settings changed with `--set` as numbers (Algorithm 18), not 0.55.
+- The guides no longer disagree about putting a label over a button.
 - The Stereo Delay example had no presets; it now has six.
 - Smaller fixes to building, presets, packaging and the documentation.
 

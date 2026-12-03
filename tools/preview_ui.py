@@ -17,7 +17,9 @@ What it draws (into <project>/build/preview/ unless --out is given):
 
 UI-only selectors (Local/<n>/<id> handles, used for tab buttons and panels that switch in place) start at 0.
 Each other state of each selector is also drawn, one selector at a time, as <file>@<id>=<n>.png, so every
-panel gets looked at (--no-states skips them); --local <id>=<n> sets a selector for every picture.
+panel gets looked at (--no-states skips them). A selector whose buttons only show in another selector's state (a
+section's tabs on the second page) is drawn with that state too, as <file>@page=1@<id>=<n>.png. --local <id>=<n>
+sets a selector for every picture; those pictures have "@<id>=<n>" in their names, so the default ones stay.
 
 Values: every parameter starts at its default (from build/params.json, written by the build). --set changes one:
 a choice or bool by its choice name ("Sync=Off", "Wave=Saw"), any parameter by a normalised 0..1 number
@@ -31,8 +33,8 @@ strips are the real files, but the MPC's generic widgets (generic knob and slide
 simple stand-ins, and touch-only overlays and focus rings are not drawn.
 
 Problems found while drawing are printed as WARN lines: labels that come out blank, drop-downs with no choices,
-missing images, unknown component types, text wider than its box, controls overlapping each other, and controls
-outside the page. --outline also draws every control's bounds, and problems in red.
+missing images, unknown component types, text wider than its box, controls overlapping each other, controls
+that cannot be clicked because a group placed after them covers them, and controls outside the page. --outline also draws every control's bounds, and problems in red.
 
 Needs Pillow (pip install Pillow). Python 3.9+.
 """
@@ -211,6 +213,12 @@ class Model:
         elif choices and index in self.changed:
             steps = None
             disp = choices[int(round(v * (len(choices) - 1)))] if len(choices) > 1 else choices[0]
+        elif index in self.changed and p.get("kind") == "int" and isinstance(p.get("min"), int) \
+                and isinstance(p.get("max"), int):
+            # A whole-number parameter (params.json from a current host_sim has its range): show the number the
+            # plugin would, assuming the usual linear mapping of 0..1 onto min..max.
+            steps = None
+            disp = str(int(round(p["min"] + v * (p["max"] - p["min"])))) + ((" " + p["label"]) if p.get("label") else "")
         elif index in self.changed:
             steps = None
             disp = "%.2f" % v
@@ -385,9 +393,27 @@ class Renderer:
         self.fill(canvas, rect, colour(side.get("colour")))
         if side.get("image"):
             self.draw_image(canvas, side["image"], folder, rect)
+        start = len(self.leaves)
         for entry in definition.get("componentsData") or []:
             if isinstance(entry, dict):
-                self.draw_entry(canvas, entry, folder, rect, maps, depth)
+                before = len(self.leaves)
+                group = self.draw_entry(canvas, entry, folder, rect, maps, depth)
+                if group:
+                    self.check_covered(group, self.leaves[start:before])
+
+    def check_covered(self, group, earlier):
+        """A drawn group takes every mouse press inside its rectangle (unless its definition has
+        "ignoreMousePresses": true), so a control drawn before it in the same component, under its rectangle, is
+        dead on the desktop: the classic case is a tab button under its own content group."""
+        gname, (gx, gy, gw, gh) = group
+        for label, _bound, (x, y, w, h) in earlier:
+            ox = min(x + w, gx + gw) - max(x, gx)
+            oy = min(y + h, gy + gh) - max(y, gy)
+            if ox > 4 and oy > 4:
+                self.problem('control "%s" cannot be clicked: the group "%s", placed after it, covers it and takes its '
+                             'mouse presses. Start the group below it, place the control after the group, or set '
+                             '"ignoreMousePresses": true in the group\'s definition (docs/desktop-gui.md 2.3)'
+                             % (label, gname), (x, y, w, h))
 
     def entry_rect(self, bounds, parent):
         px, py, pw, ph = parent
@@ -429,8 +455,9 @@ class Renderer:
         if ctype in self.defs:
             definition, dfolder = self.defs[ctype]
             self.draw_definition(canvas, definition, dfolder, rect, inner, depth + 1)
-            return
+            return None if definition.get("ignoreMousePresses") else (label, rect)
         self.draw_widget(canvas, ctype, data, label, rect, element, folder, inner)
+        return None
 
     # ---- widgets -----------------------------------------------------------------------
     def draw_widget(self, canvas, ctype, data, label, rect, el, folder, maps):
@@ -675,6 +702,47 @@ def component_defs(path, seen=None):
     return out
 
 
+def selector_contexts(path):
+    """{selector: {other selector: state}}: what must be selected for a selector's own buttons to be visible.
+    A section's tabs on the second page only show while that page is selected, so drawing them needs the page too."""
+    data = validate.load_json_last_wins(path)
+    page = data["pageData"]
+    defs = component_defs(path)
+    out = {}
+
+    def walk(definition, conds, depth):
+        if depth > 24:
+            return
+        for e in definition.get("componentsData") or []:
+            if not isinstance(e, dict):
+                continue
+            c = dict(conds)
+            for h in (e.get("bounds") or {}).get("additionalInvalidatingHandles") or []:
+                m = re.fullmatch(r"IndexedEnabling/(\d+)/\d+/Local/\d+/(.+)", h) if isinstance(h, str) else None
+                if m:
+                    c[m.group(2)] = int(m.group(1))
+            comp = e.get("componentData") or {}
+            data_ = comp.get("data") if isinstance(comp.get("data"), dict) else {}
+            bound = [data_.get("handleName") or ""] + [m.get("value") or "" for m in
+                                                        (e.get("handle remapping") or {}).get("map") or []
+                                                        if isinstance(m, dict)]
+            for b in bound:
+                m = re.fullmatch(r"Local/\d+/(.+)", b) if isinstance(b, str) else None
+                if m and m.group(1) not in out:
+                    out[m.group(1)] = {k: v for k, v in c.items() if k != m.group(1)}
+            if comp.get("type") in defs:
+                walk(defs[comp["type"]][0], c, depth + 1)
+
+    for tab in page.get("tabs") or []:
+        if not isinstance(tab, dict):
+            continue
+        if isinstance(tab.get("componentDefinition"), dict):
+            walk(tab["componentDefinition"], {}, 0)
+        elif tab.get("componentName") in defs:
+            walk(defs[tab["componentName"]][0], {}, 0)
+    return out
+
+
 def render_file(path, params, overrides, qlinks, fonts, outline, locals_=None):
     """Returns (list of (tab name, image, scale), problems)."""
     data = validate.load_json_last_wins(path)
@@ -809,25 +877,32 @@ def main(argv=None):
             print("ERROR  %s could not be read: %s" % (name, e))
             total_problems += 1
             continue
-        stem = name[:-5]
-        # Every other state of each UI-only selector (tab buttons, "more" toggles), one selector at a time.
+        # Pictures drawn with --local carry those states in their names, so they never replace the default picture.
+        stem = name[:-5] + "".join("@%s=%d" % kv for kv in sorted(locals_.items()))
+        # Every other state of each UI-only selector (tab buttons, "more" toggles), one selector at a time, with
+        # whatever must be selected for its buttons to show (the page a section's tabs are on).
         state_images = []
         if not args.no_states:
             text = open(path, encoding="utf-8").read()
             selectors = {}
             for n, ident in re.findall(r"Local/(\d+)/([^\"/\],]+)", text):
                 selectors[ident] = max(selectors.get(ident, 0), int(n))
+            contexts = selector_contexts(path)
             for ident in sorted(selectors):
                 if ident in locals_:
                     continue
+                context = {k: v for k, v in contexts.get(ident, {}).items() if k not in locals_}
                 for v in range(1, selectors[ident]):
+                    state = dict(context, **{ident: v})
                     st_tabs, st_problems, st_counts = render_file(path, params, overrides, qlinks, fonts,
-                                                                  args.outline, dict(locals_, **{ident: v}))
+                                                                  args.outline, dict(locals_, **state))
                     counts += st_counts
-                    state_images.append(("%s=%d" % (ident, v), st_tabs))
+                    label = "@".join("%s=%d" % (k, state[k]) for k in sorted(context) + [ident]
+                                     if k == ident or state[k])         # a context at its first state is the default
+                    state_images.append((label, st_tabs))
                     for msg, rect in st_problems:
                         if msg not in [m for m, _r in problems]:
-                            problems.append(("[%s=%d] %s" % (ident, v, msg), rect))
+                            problems.append(("[%s] %s" % (label.replace("@", ", "), msg), rect))
         if name.startswith("TUI"):
             if name == "TUI.json":
                 tui_tabs = tabs

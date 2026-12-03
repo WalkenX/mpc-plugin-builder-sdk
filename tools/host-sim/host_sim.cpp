@@ -645,6 +645,8 @@ struct ParamKind
 {
     std::string kind = "float";
     std::vector<std::string> choices;
+    bool hasRange = false;      // "int" only: the whole numbers shown at 0.0 and 1.0
+    long rangeMin = 0, rangeMax = 0;
 };
 
 static std::string trimmed(const std::string& s)
@@ -746,7 +748,11 @@ static ParamKind inferParamKind(AEffect* e, int i)
         for (const std::string& s : choices) if (!isNumberString(s)) { allNumbers = false; break; }
 
         if (choices.size() == 2 && isBoolPair(choices[0], choices[1])) { pk.kind = "bool"; pk.choices = choices; }
-        else if (allInts && consecutive) { pk.kind = "int"; }
+        else if (allInts && consecutive)
+        {
+            pk.kind = "int";
+            pk.hasRange = isIntegerString(choices.front(), &pk.rangeMin) && isIntegerString(choices.back(), &pk.rangeMax);
+        }
         else if (allNumbers && !allInts) { pk.kind = "float"; }   // e.g. a 1-decimal float with a tiny range
         else { pk.kind = "choice"; pk.choices = choices; }
         return pk;
@@ -755,6 +761,8 @@ static ParamKind inferParamKind(AEffect* e, int i)
     bool allInts = true;
     for (const std::string& s : fine64) if (!isIntegerString(s)) { allInts = false; break; }
     pk.kind = (allInts && set64.size() > 1) ? "int" : "float";
+    if (pk.kind == "int")
+        pk.hasRange = isIntegerString(fine64.front(), &pk.rangeMin) && isIntegerString(fine64.back(), &pk.rangeMax);
     return pk;
 }
 
@@ -850,7 +858,9 @@ static int runDump(const std::string& path)
         out += "{\"index\": " + std::to_string(i) + ", \"id\": null, \"name\": " + jsonStr(en.name) +
                ", \"label\": " + jsonStr(en.label) + ", \"display\": " + jsonStr(en.display) +
                ", \"default\": " + jsonFloat(en.def) + ", \"automatable\": " + (en.automatable ? "true" : "false") +
-               ", \"kind\": " + jsonStr(en.kind.kind) + ", \"choices\": " + jsonStringArray(en.kind.choices) + "}";
+               ", \"kind\": " + jsonStr(en.kind.kind) + ", \"choices\": " + jsonStringArray(en.kind.choices) +
+               (en.kind.hasRange ? ", \"min\": " + std::to_string(en.kind.rangeMin) +
+                                   ", \"max\": " + std::to_string(en.kind.rangeMax) : std::string()) + "}";
     }
     out += entries.empty() ? "]\n" : "\n  ]\n";
     out += "}\n";

@@ -59,7 +59,7 @@ Create `plugins/<Name>/skins/` containing `TUI.json`, `Q-Links.json` and any ima
 - Every object has an integer `version` the MPC checks; wrong versions or a missing key make the **whole file fail**, and the plugin then shows no tabs at all.
 - `"Parameter N"` handles are 0-based parameter indices; `Q-Links.json` `Tab`/`SubTab` are 1-based; knob values are 0-based indices or -1.
 - Overlay widgets need the documented duplicate `version` keys; do not "fix" them.
-- Film-strip frames and button images are drawn at their native pixel size, never scaled: size the entry bounds to the asset. Labels do not intercept touches, so captions can sit over buttons.
+- Film-strip frames and button images are drawn at their native pixel size, never scaled: size the entry bounds to the asset. Put a caption before its button in the entry list (the button drawn over it, with a transparent off image); that order works on the touch screen and in the desktop software alike.
 - Tab area is 1280 × 628; overlays 1280 × 800; fonts Titillium Web / Roboto only; images PNG/JPEG relative to the file; colours `AARRGGBB`.
 - Run `python tools/validate.py plugins/<Name>` after editing; it checks versions, indices, image presence and JSON validity.
 
@@ -72,6 +72,7 @@ Only for plugins built with `--desktop`. Read `docs/desktop-gui.md` (section 2 b
 - **Plan first** (`docs/desktop-gui.md` 2.2): rank each parameter primary / secondary / rare, group by task and signal flow, find repeats (two oscillators, envelopes, LFOs = one tabbed section of a reusable component), then choose the content model by size: ≤ 12 parameters one canvas; 13–30 sections with tabbed sections and "…" detail panels; 30–80 tabs and detail panels everywhere or 2–3 pages; 80+ pages (MAIN front panel of 8–12 macros / EDIT / FX …) in an always-visible header.
 - **Patterns** (2.3; builder function in brackets): pages and tabbed sections (`tabs` + `group(..., when=L.on_tab(id, i))`), "…" detail panel swapping primary for secondary controls in place (`more_button`), content that follows a mode, e.g. Division instead of Rate when Sync is on (`when=L.when(param, choice)`), reusable sections with named handles (`define` / `use`), a dimming overlay for switched-off sections, a front panel. They all work by a UI-only selector `Local/<n>/<id>` (not saved, not automatable, starts at 0) set by `GuiButton`s and `IndexedEnabling/<i>/<n>/Local/<n>/<id>` on the content.
 - Never leave parameters out to make a page fit: give each a place on a detail panel, tab or page.
+- **A group takes every click inside its rectangle** (2.3), and later entries sit on top: a tab's content group placed after its tab or "…" buttons must not overlap them, or they go dead. Start the group below the buttons, place the buttons after it, or set `"ignoreMousePresses": true` in its definition. The validator and `preview_ui.py` flag covered controls; treat that as a bug.
 
 Facts that decide the rest:
 - Files: `GUI-Popout.json` (plugin window), `GUI-ProgramEdit.json` (Program Edit panel, **instruments only**), `GUI.json` (fallback for both). Without them the desktop shows `TUI.json` at **0.57** with **all touch pages side by side** in a strip. Standalone MPCs never read GUI files.

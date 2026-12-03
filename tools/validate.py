@@ -857,6 +857,94 @@ def check_selectors(rep, fname, data):
                      'and the state must be below it' % (fname, i, k, n, ident, n))
 
 
+CONTROL_TYPES = {"GuiKnob", "Knob", "Slider", "GuiButton", "Button", "GuiComboBox", "ComboBox", "EditNumberSlider",
+                 "XYPad", "Envelope"}
+
+
+def check_covered_controls(rep, fname, page):
+    """A component (a group: anything defined in componentDefinitions) takes every mouse press inside its
+    rectangle, even where it draws nothing, unless its definition has "ignoreMousePresses": true. So a group placed
+    after a control in the same componentsData, whose rectangle overlaps that control, makes it dead: a tab button
+    or "..." button under its own content group never switches. Groups that are never visible at the same time as the
+    control (other states of the same selector) are skipped. Absolute bounds only."""
+    defs = {}
+    for e in (page.get("componentDefinitions") or {}).get("localComponentDefinitions") or []:
+        if isinstance(e, dict) and isinstance(e.get("value"), dict):
+            defs[e.get("key")] = e["value"]
+
+    def rect(entry):
+        b = entry.get("bounds") or {}
+        if b.get("boundsType", "Absolute") != "Absolute":
+            return None
+        box = parse_box(b.get("bounds"))        # (x0, y0, x1, y1)
+        return None if box is None else (box[0], box[1], box[2] - box[0], box[3] - box[1])
+
+    def states(entry):
+        """{selector: state} this entry is shown for (IndexedEnabling/<state>/<n>/Local/<n>/<id>)."""
+        out = {}
+        for h in (entry.get("bounds") or {}).get("additionalInvalidatingHandles") or []:
+            m = re.fullmatch(r"IndexedEnabling/(\d+)/\d+/Local/\d+/(.+)", h) if isinstance(h, str) else None
+            if m:
+                out[m.group(2)] = int(m.group(1))
+        return out
+
+    def controls(type_, x, y, seen=()):
+        """(name, x, y, w, h) of every control inside a component, in its parent's coordinates."""
+        out = []
+        for c in (defs.get(type_) or {}).get("componentsData") or []:
+            if not isinstance(c, dict):
+                continue
+            r = rect(c)
+            t = (c.get("componentData") or {}).get("type")
+            if r is None:
+                continue
+            if t in CONTROL_TYPES:
+                out.append(((c.get("componentData") or {}).get("name") or t, x + r[0], y + r[1], r[2], r[3]))
+            elif t in defs and t not in seen:
+                out += controls(t, x + r[0], y + r[1], seen + (t,))
+        return out
+
+    found = []
+    for comp_name, comp in defs.items():
+        entries = [c for c in comp.get("componentsData") or [] if isinstance(c, dict)]
+        for i, e in enumerate(entries):
+            r = rect(e)
+            t = (e.get("componentData") or {}).get("type")
+            if r is None:
+                continue
+            mine = ([((e.get("componentData") or {}).get("name") or t, r[0], r[1], r[2], r[3])] if t in CONTROL_TYPES
+                    else controls(t, r[0], r[1], (t,)) if t in defs else [])
+            if not mine:
+                continue
+            s1 = states(e)
+            for later in entries[i + 1:]:
+                lt = (later.get("componentData") or {}).get("type")
+                lr = rect(later)
+                if lt not in defs or lr is None or (defs[lt] or {}).get("ignoreMousePresses"):
+                    continue
+                s2 = states(later)
+                if any(k in s2 and s2[k] != v for k, v in s1.items()):
+                    continue                # never shown together
+                for name, cx, cy, cw, ch in mine:
+                    if min(cx + cw, lr[0] + lr[2]) - max(cx, lr[0]) > 4 and \
+                            min(cy + ch, lr[1] + lr[3]) - max(cy, lr[1]) > 4:
+                        found.append((comp_name, name, (later.get("componentData") or {}).get("name") or lt))
+    if not found:
+        return
+    by_control = {}
+    for comp_name, name, group in found:
+        by_control.setdefault((comp_name, name), set()).add(group)
+    items = sorted(by_control.items())
+    lines = ['"%s" (under %s)' % (name, ", ".join('"%s"' % g for g in sorted(groups)))
+             for (_c, name), groups in items[:8]]
+    rep.warn('%s: %d control%s cannot be clicked on the desktop: a group placed after each one covers it and takes its '
+             'mouse presses: %s%s. Start each group clear of the controls before it (content below its tab strip), '
+             'place the controls after the group, or give the group\'s definition "ignoreMousePresses": true '
+             '(docs/desktop-gui.md 2.3)'
+             % (fname, len(items), "" if len(items) == 1 else "s", "; ".join(lines),
+                "; and %d more" % (len(items) - 8) if len(items) > 8 else ""))
+
+
 def gui_roles(name, files, kind):
     """What the desktop uses a GUI layout file for: the plugin window and/or the Program Edit panel
     (instruments only). GUI.json is the fallback for whichever specific file is absent."""
@@ -903,6 +991,7 @@ def check_gui_skins(rep, skins_dir, nparams, kind):
             rep.error("%s: componentDefinitions.version must be 2 for importFiles to be relative to this file" % name)
         check_bindings(rep, name, page)
         check_selectors(rep, name, data)
+        check_covered_controls(rep, name, page)
         known, missing, images = load_component_defs(path)
         for m in missing:
             rep.warn("%s: importFiles entry %s does not exist (the desktop silently ignores it, so components "

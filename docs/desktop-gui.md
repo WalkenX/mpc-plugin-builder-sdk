@@ -111,12 +111,21 @@ window opens. A button sets it; content is shown for one state by giving its ent
 `"additionalInvalidatingHandles": ["IndexedEnabling/<state>/<n>/Local/<n>/<id>"]`. `tools/gui_builder.py` writes
 all of this for you (section 7); the raw mechanics are given so you can read and hand-edit a layout.
 
+**A group takes every click inside its rectangle.** An entry that places a component definition (a section, a
+tab's content, a page) takes the mouse presses anywhere inside its bounds, even where it draws nothing, and an
+entry later in the list is on top of an earlier one. So a content group whose rectangle reaches over its own tab
+or "…" buttons, placed after them, makes those buttons dead: they draw, but clicks never reach them. Give each
+content group bounds that start below (or beside) the buttons that switch it, or place the buttons after the
+group, or set `"ignoreMousePresses": true` in the group's definition (its own controls still work).
+`tools/validate.py` and `tools/preview_ui.py` report controls covered this way.
+
 **Pages.** For big plugins. A header row that is always visible holds the title, the page buttons and global
 controls (output level, meters); below it, one full-size panel per page, each shown for one state. Page
 buttons: a `Text` label per caption, and over each a `GuiButton` with `"handleName": "Local/3/page"`,
 `"numButtonsInGroup": 3`, `"buttonId"` 0, 1, 2 and the kit's `tab_on.png` / `tab_off.png` (transparent when
-off, so the caption shows; a Label on top of a button would catch its clicks). Builder: `tabs("page", [...])`
-plus `group(page_content, ..., when=L.on_tab("page", i))`.
+off, so the caption shows). Put each caption *before* its button in the entry list, so the button is drawn on
+top of it: the caption then shows through the transparent image and cannot get in the way of a click. Builder:
+`tabs("page", [...])` plus `group(page_content, ..., when=L.on_tab("page", i))`.
 
 **Tabbed section.** Several things of the same kind share one area of the window: OSC 1 / OSC 2, AMP / FILTER
 envelope, LFO 1 / LFO 2, DELAY / REVERB. Tab buttons in the section's header, one content group per tab. The
