@@ -1,0 +1,2092 @@
+{
+ "pageData": {
+  "version": 1,
+  "componentDefinitions": {
+   "version": 2,
+   "importFiles": [],
+   "localComponentDefinitions": [
+    {
+     "key": "Orbit",
+     "value": {
+      "version": 2,
+      "actions": [],
+      "backgroundData": {
+       "version": 1,
+       "focussed": {
+        "version": 1,
+        "colour": "ff07061a",
+        "image": ""
+       },
+       "unfocussed": {
+        "version": 1,
+        "colour": "ff07061a",
+        "image": ""
+       }
+      },
+      "ignoreMousePresses": false,
+      "disableCoarseDataWheel": false,
+      "componentsData": [
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "gui_pe_bg.png",
+         "type": "Image",
+         "data": {
+          "version": 2,
+          "imageType": "Regular",
+          "colour": "0",
+          "image": "gui_pe_bg.png"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": []
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "0 0 1400 718"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text ORBIT",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Bold",
+            "height": 34.0
+           },
+           "colour": "ffff6a4d",
+           "justification": "left verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "ORBIT"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "38 24 300 46"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "orbit_anim.png",
+         "type": "Image",
+         "data": {
+          "version": 2,
+          "imageType": "FilmStrip",
+          "colour": "0",
+          "image": "orbit_anim.png",
+          "numFrames": 12,
+          "handleName": "Data",
+          "animated": true
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "43 76 466 318"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text ROOT",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "ROOT"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "56 446 160 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "menu",
+         "type": "GuiComboBox",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "style": "outlined",
+          "backgroundColour": "0",
+          "gap": 0,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 3"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "56 510 160 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text SCALE",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "SCALE"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "246 446 250 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "menu",
+         "type": "GuiComboBox",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "style": "outlined",
+          "backgroundColour": "0",
+          "gap": 0,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 4"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "246 510 250 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text the rest (rhythm, Play, echo, space) is in the plugin window",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 20.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "the rest (rhythm, Play, echo, space) is in the plugin window"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "36 616 480 60"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text RINGS",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ffff6a4d",
+           "justification": "left verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "RINGS"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "574 28 300 40"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text A",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Bold",
+            "height": 40.0
+           },
+           "colour": "ffff6a4d",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "A"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "566 80 140 50"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "menu",
+         "type": "GuiComboBox",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "style": "outlined",
+          "backgroundColour": "0",
+          "gap": 0,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 17"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "570 140 132 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text HITS",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "HITS"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "566 246 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 14"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "608 286 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 14"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "566 348 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text LEVEL",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "LEVEL"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "566 466 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 18"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "608 506 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 18"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "566 568 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text B",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Bold",
+            "height": 40.0
+           },
+           "colour": "ffffc24d",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "B"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "712 80 140 50"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "menu",
+         "type": "GuiComboBox",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "style": "outlined",
+          "backgroundColour": "0",
+          "gap": 0,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 25"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "716 140 132 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text HITS",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "HITS"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "712 246 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 22"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "754 286 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 22"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "712 348 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text LEVEL",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "LEVEL"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "712 466 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 26"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "754 506 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 26"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "712 568 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text C",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Bold",
+            "height": 40.0
+           },
+           "colour": "ff4de0d0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "C"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "858 80 140 50"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "menu",
+         "type": "GuiComboBox",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "style": "outlined",
+          "backgroundColour": "0",
+          "gap": 0,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 33"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "862 140 132 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text HITS",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "HITS"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "858 246 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 30"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "900 286 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 30"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "858 348 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text LEVEL",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "LEVEL"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "858 466 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 34"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "900 506 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 34"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "858 568 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text D",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Bold",
+            "height": 40.0
+           },
+           "colour": "ffb08aff",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "D"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1004 80 140 50"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "menu",
+         "type": "GuiComboBox",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "style": "outlined",
+          "backgroundColour": "0",
+          "gap": 0,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 41"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1008 140 132 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text HITS",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "HITS"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1004 246 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 38"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1046 286 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 38"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1004 348 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text LEVEL",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "LEVEL"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1004 466 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 42"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1046 506 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 42"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1004 568 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text SOUND",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ffff6a4d",
+           "justification": "left verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "SOUND"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1190 28 200 40"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "name",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Name",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 9"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1206 246 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 9"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1248 286 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 9"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1206 348 140 32"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "name",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ff8f8ab0",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Upper Case"
+          },
+          "type": "Name",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1206 466 140 34"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_small_uni.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1248 506 56 56"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "value",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "Regular",
+            "height": 24.0
+           },
+           "colour": "ffe8e6f4",
+           "justification": "horizontallyCentred verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Value",
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1206 568 140 32"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "replacementStrings": [
+   {
+    "key": "Parameter 3",
+    "value": [
+     "C",
+     "C#",
+     "D",
+     "D#",
+     "E",
+     "F",
+     "F#",
+     "G",
+     "G#",
+     "A",
+     "A#",
+     "B"
+    ]
+   },
+   {
+    "key": "Parameter 4",
+    "value": [
+     "Major",
+     "Minor",
+     "Dorian",
+     "Lydian",
+     "Penta",
+     "Min Penta",
+     "Hirajoshi",
+     "Pelog",
+     "Whole Tone"
+    ]
+   },
+   {
+    "key": "Parameter 14",
+    "value": [
+     "0 of 16",
+     "1 of 16",
+     "2 of 16",
+     "3 of 16",
+     "4 of 16",
+     "5 of 16",
+     "6 of 16",
+     "7 of 16",
+     "8 of 16",
+     "9 of 16",
+     "10 of 16",
+     "11 of 16",
+     "12 of 16",
+     "13 of 16",
+     "14 of 16",
+     "15 of 16",
+     "16 of 16"
+    ]
+   },
+   {
+    "key": "Parameter 17",
+    "value": [
+     "Bell",
+     "Wood",
+     "Glass",
+     "Kalimba",
+     "Drum",
+     "Gong"
+    ]
+   },
+   {
+    "key": "Parameter 25",
+    "value": [
+     "Bell",
+     "Wood",
+     "Glass",
+     "Kalimba",
+     "Drum",
+     "Gong"
+    ]
+   },
+   {
+    "key": "Parameter 33",
+    "value": [
+     "Bell",
+     "Wood",
+     "Glass",
+     "Kalimba",
+     "Drum",
+     "Gong"
+    ]
+   },
+   {
+    "key": "Parameter 41",
+    "value": [
+     "Bell",
+     "Wood",
+     "Glass",
+     "Kalimba",
+     "Drum",
+     "Gong"
+    ]
+   }
+  ],
+  "info": {
+   "version": 1,
+   "type": "CompleteDescription"
+  },
+  "tabs": [
+   {
+    "version": 3,
+    "tabName": "Orbit",
+    "fnKeyIndex": 0,
+    "fnKeySubIndex": 0,
+    "qlinkBoundsData": [],
+    "componentName": "Orbit",
+    "initialSize": "0 0 1400 718",
+    "scale": 0.5
+   }
+  ]
+ }
+}

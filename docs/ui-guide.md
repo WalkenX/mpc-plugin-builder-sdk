@@ -63,6 +63,7 @@ For full control over the look (images, custom widgets, envelopes), read `ui-ref
 |---|---|
 | `pages[].name` | Function-key label. Up to 32 pages. |
 | `pages[].background` | Optional: a PNG from the project's `assets/` folder (copied into `Plugin Skins/` by the build) drawn behind that page's controls, over the background colour. Size it to the 1280-wide touch screen area of the tab. |
+| `pages[].art[]` | Optional pictures placed anywhere on the page, over the background and under the controls (see "Pictures on a page" below). |
 | `pages[].controls[]` | Up to 16 entries. A plain string is a parameter **name** exactly as declared in code (`floatParam("cutoff", "Cutoff", ...)` → `"Cutoff"`), shown as a generic slider (so use the object form with a `widget` instead); the string `"empty"` leaves the slot blank. |
 | `widget` | `"knob"` (film-strip knob with name and value), `"fader"` (horizontal film-strip fader under a name / value header), `"switch"` (toggle for bool parameters, 2–4 captioned segment buttons for choice parameters), `"slider"` (the default when no widget is given: the MPC's generic name + value bar, which looks plain beside kit widgets, so avoid it in a themed UI), `"text"` (a static heading; needs `text`), `"empty"`. |
 | `polarity` | For `knob` and `fader`: `"auto"` (default), `"unipolar"` or `"bipolar"`. Bipolar strips fill from the centre. Auto picks bipolar when the parameter's default is the centre of its range and its value text reads as zero. |
@@ -76,6 +77,33 @@ For full control over the look (images, custom widgets, envelopes), read `ui-ref
 Every bool and choice parameter you reference is given discrete steps on the data wheel and the overlay, using the choice labels from your code.
 
 Parameters you leave out of `ui.json` are still reachable through automation and still saved; they are simply not on screen. A common pattern is to put rarely used settings on a last page called `MORE`.
+
+## Pictures on a page
+
+A page's free slots (columns or rows you do not fill with controls) can hold pictures: an illustration of the
+current mode, a display that follows a value, or a looping animation. Each entry of a page's `"art"` array is:
+
+```json
+"art": [
+  { "image": "model_strip.png", "x": 663, "y": 45, "w": 598, "h": 559, "param": "Model", "frames": 7 },
+  { "image": "cloud_anim.png",  "x": 663, "y": 45, "w": 598, "h": 408, "frames": 12, "animated": true },
+  { "image": "logo.png",        "x": 23,  "y": 497, "w": 278, "h": 107 }
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `image` | A PNG in the project's `assets/` folder. With `frames`, a vertical film strip: frame 0 at the top, every frame `w` x `h` (or the same shape at 2x for sharpness). |
+| `x`, `y`, `w`, `h` | Where it goes on the 1280 x 628 page. The slot grid starts at x 23, 343, 663, 983 and y 45, 196, 346, 497 (slots are 278 x 107): columns 2 and 3 over all four rows are `663, 45, 598, 559`; two rows are `h` 258. |
+| `param` + `frames` | The frame follows this parameter: frame i for choice i of a choice or bool parameter (give one frame per choice; the build warns otherwise), or the value spread over the frames for a float or int. |
+| `animated` + `frames` | The frames cycle by themselves, continuously. |
+| `visibleWhen` | As for controls: show the picture only while a choice/bool parameter has a given value. |
+
+Pictures take no touches and do not move the Q-Link rectangles. Keep each strip modest: the MPC holds it
+decoded in memory (width x height x 4 bytes x frames), so stay under about 12 MB per strip (for example 12
+frames of 598 x 408). Draw them with your own tools, or in Python with `tools/skin_art.py` (gradients, glows,
+panels, line art and text in the MPC's font, supersampled, plus `film_strip()` and the slot geometry); the five
+showcase examples (`examples/Modal`, `Bloom`, `Cathedral`, `Sympathy`, `Orbit`) each draw theirs in `art.py`.
 
 ## Choosing knob, fader, switch or slider
 
@@ -127,4 +155,4 @@ The desktop software (when the plugin is built with `--desktop`) shows this same
 
 ## What the generator cannot do
 
-Vertical faders, custom graphics beyond the kit, envelope displays, XY pads and sub-tabs. All are possible in the full format; see `ui-reference.md` and the hand-written section of `ui-kit/README.md`.
+Vertical faders, live displays (an envelope drawn from its values, a pattern that changes with two parameters; a picture can follow only one parameter), XY pads and sub-tabs. All are possible in the full format; see `ui-reference.md` and the hand-written section of `ui-kit/README.md`.

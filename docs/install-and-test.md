@@ -12,6 +12,15 @@ The host simulator (`tools/host-sim`) is a small command-line VST2 host that beh
 # Instruments: --notes 48,52,55 picks the notes played. --playing simulates transport running.
 # Effects: a sine tone and a noise burst are fed through the plugin.
 
+# Hear it with chosen settings: render plays a phrase (instruments) or a test signal (effects) and writes a WAV
+.sdk-tools/host_sim build/native/<slug>.dylib render --program 2 --out build/program2.wav
+.sdk-tools/host_sim build/native/<slug>.dylib render --set Cutoff=800 --set Wave=Saw --notes 0:48:100:1,1:55:90:1 --out build/a.wav
+.sdk-tools/host_sim build/native/<slug>.dylib render --input pad --at 3:Freeze=On --seconds 8 --out build/freeze.wav
+# --set Name=V sets a parameter by its screen name (a plain value, a choice label, On/Off for switches);
+# --at t:Name=V changes one t seconds in; --notes t:note:velocity:duration,... (seconds); --cc, --bend;
+# --input drums|pluck|pad|tone|noise|silence|file.wav for effects; --bpm, --stopped (transport off),
+# --seconds, --sr, --block, --24bit. It prints peak and RMS per second and the CPU it took.
+
 # Print the parameter list the MPC will see
 .sdk-tools/host_sim build/native/<slug>.dylib dump
 ```

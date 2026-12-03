@@ -56,7 +56,8 @@ WIDGETS = ("slider", "knob", "fader", "switch", "empty", "text")
 OVERLAYS = ("knob", "menu")
 POLARITIES = ("auto", "unipolar", "bipolar")
 CONTROL_KEYS = ("param", "widget", "visibleWhen", "text", "overlay", "polarity")
-PAGE_KEYS = ("name", "controls", "background")
+PAGE_KEYS = ("name", "controls", "background", "art")
+ART_KEYS = ("image", "x", "y", "w", "h", "param", "frames", "animated", "visibleWhen")
 UI_KEYS = ("pages", "style", "kit", "knobImage", "knobFrames", "qlinkGroups")
 KIT_KEYS = ("theme", "accent")
 KIT_WIDGETS = ("knob", "fader", "switch")
@@ -245,11 +246,19 @@ class Control:
         return base + ("Menu" if self.overlay == "menu" else "")
 
 
+class Art:
+    """A picture placed anywhere on a page, behind the controls: a still image, a film strip whose frame follows a
+    parameter (an illustration of the current mode, a display that follows a value), or an animated film strip."""
+    def __init__(self, image, rect, param=None, frames=1, animated=False, visible=None):
+        self.image, self.rect, self.param, self.frames, self.animated, self.visible = image, rect, param, frames, animated, visible
+
+
 class Page:
-    def __init__(self, name, controls, background=""):
+    def __init__(self, name, controls, background="", art=()):
         self.name = name
         self.background = background  # optional PNG file name (project assets/ folder), drawn behind the controls
         self.controls = controls  # list of Control, at most 16, in reading order
+        self.art = list(art)      # list of Art, drawn in order over the background and under the controls
 
 
 def check_keys(where, d, allowed):
@@ -290,6 +299,40 @@ def parse_visible_when(spec, table, where):
         return (p, lowered.index(label.lower()))
     fail(where, 'parameter "%s" has no choice "%s".' % (p.name, label),
          "Its choices are: " + ", ".join('"%s"' % c for c in p.choices))
+
+
+def parse_art(spec, table, where):
+    if not isinstance(spec, dict):
+        fail(where, 'each "art" entry must be an object like {"image": "bell.png", "x": 343, "y": 45, "w": 278, "h": 258}')
+    check_keys(where, spec, ART_KEYS)
+    image = spec.get("image")
+    if not isinstance(image, str) or not image.strip():
+        fail(where, '"image" must be a PNG file name in the project\'s assets/ folder')
+    rect = []
+    for k in ("x", "y", "w", "h"):
+        v = spec.get(k)
+        if not isinstance(v, (int, float)) or isinstance(v, bool):
+            fail(where, '"%s" must be a number (pixels on the 1280 x 628 page)' % k)
+        rect.append(v)
+    x, y, w, h = rect
+    if w <= 0 or h <= 0 or x < 0 or y < 0 or x + w > SCREEN_W or y + h > SCREEN_H:
+        fail(where, "the picture %g %g %g %g must lie inside the %d x %d page" % (x, y, w, h, SCREEN_W, SCREEN_H))
+    param = table.lookup(spec["param"], where) if "param" in spec else None
+    animated = spec.get("animated", False)
+    if not isinstance(animated, bool):
+        fail(where, '"animated" must be true or false')
+    frames = spec.get("frames", 1)
+    if not isinstance(frames, int) or isinstance(frames, bool) or frames < 1:
+        fail(where, '"frames" must be a whole number >= 1 (frames in the vertical film strip)')
+    if (param is not None or animated) and frames < 2:
+        fail(where, 'a picture that follows a parameter or is animated needs "frames" (2 or more, stacked vertically)')
+    if param is None and not animated and frames != 1:
+        fail(where, '"frames" needs "param" (the parameter that picks the frame) or "animated": true')
+    if param is not None and param.is_discrete and frames != len(param.choices):
+        print('gen_ui: WARNING: %s has %d frames but "%s" has %d choices; give one frame per choice.'
+              % (where, frames, param.name, len(param.choices)))
+    visible = parse_visible_when(spec["visibleWhen"], table, where) if "visibleWhen" in spec else None
+    return Art(os.path.basename(image), (x, y, w, h), param, frames, animated, visible)
 
 
 def parse_control(spec, table, where):
@@ -417,7 +460,11 @@ def load_ui(path, table):
         bg = pspec.get("background", "")
         if not isinstance(bg, str):
             fail(where, '"background" must be a PNG file name in the project\'s assets/ folder')
-        pages.append(Page(name, controls, os.path.basename(bg)))
+        art_spec = pspec.get("art", [])
+        if not isinstance(art_spec, list):
+            fail(where, '"art" must be an array of pictures')
+        art = [parse_art(a, table, "%s.art[%d]" % (where, ai)) for ai, a in enumerate(art_spec)]
+        pages.append(Page(name, controls, os.path.basename(bg), art))
 
     uses_kit = any(c.widget in KIT_WIDGETS for pg in pages for c in pg.controls)
     if kit is None and uses_kit:
@@ -665,8 +712,30 @@ def qlink_rects(page, groups="columns"):
     return out
 
 
+def art_entry(i, art):
+    """An Image entry for a page picture: still, following a parameter (film strip), or animated."""
+    x, y, w, h = art.rect
+    invalidating = None
+    if art.visible:
+        vp, idx = art.visible
+        invalidating = ["IndexedEnabling/%d/%d/%s" % (idx, len(vp.choices), vp.handle)]
+    if art.param is None and not art.animated:
+        data = obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", art.image))
+        remap = [("Data", "Parameter 0")] if invalidating else []
+    else:
+        pairs = [("version", 2), ("imageType", "FilmStrip"), ("colour", "0"), ("image", art.image),
+                 ("numFrames", art.frames), ("handleName", "Data")]
+        if art.animated:
+            pairs.append(("animated", True))
+        data = Obj(pairs)
+        # An animated strip still needs a valid handle to be drawn; Parameter 0 exists in every plugin.
+        remap = [("Data", art.param.handle if art.param is not None else "Parameter 0")]
+    return entry("art %d %s" % (i, art.image), "Image", data, "%g %g %g %g" % (x, y, w, h), "No", "Show", "Always",
+                 remap=remap, invalidating=invalidating)
+
+
 def tab_component(page, style):
-    children = []
+    children = [art_entry(i, a) for i, a in enumerate(page.art)]
     for i, ctl in enumerate(page.controls):
         row, col = divmod(i, 4)
         bounds = "%d %d %d %d" % (SLOT_X[col], SLOT_Y[row], SLOT_W, SLOT_H)
@@ -845,6 +914,10 @@ def generate(params_path, ui_path, out_dir, assets_dir=None, quiet=False, kit_ca
             if pg.background and not os.path.isfile(os.path.join(assets_dir, pg.background)):
                 print('gen_ui: WARNING: page "%s" background "%s" not found in %s; the page will have a plain background on the MPC.'
                       % (pg.name, pg.background, assets_dir))
+            for a in pg.art:
+                if not os.path.isfile(os.path.join(assets_dir, a.image)):
+                    print('gen_ui: WARNING: page "%s" art "%s" not found in %s; it will be missing on the MPC.'
+                          % (pg.name, a.image, assets_dir))
     if len(pages) > 6 and not quiet:
         print("gen_ui: NOTE: %d pages; the MPC screen has six function keys, so tabs beyond the sixth are untested." % len(pages))
 

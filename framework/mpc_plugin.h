@@ -781,6 +781,11 @@ inline VstIntPtr dispatcher(AEffect* e, VstInt32 opcode, VstInt32 index, VstIntP
                     if (pr.choices[i] == str) { p->set(index, (float)i); return 1; }
                 return 0;
             }
+            if (pr.kind == Param::Kind::Bool)   // the words it displays ("On"/"Off") read back too
+            {
+                if (!std::strcmp(str, "On") || !std::strcmp(str, "on"))   { p->set(index, 1.0f); return 1; }
+                if (!std::strcmp(str, "Off") || !std::strcmp(str, "off")) { p->set(index, 0.0f); return 1; }
+            }
             char* end = nullptr; double v = std::strtod(str, &end);
             if (end == str) return 0;
             p->set(index, (float)v); return 1;

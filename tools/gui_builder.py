@@ -5,6 +5,7 @@ Writing a scripted layout by hand is hundreds of lines of nested JSON, which pus
 of knobs. This module gives the building blocks of a navigable layout instead (docs/desktop-gui.md section 2):
 
     panels with headings          panel(), text()
+    artwork                       image(), strip() (a picture that follows a parameter, or animates)
     standard control cells        knob_cell(), fader_cell(), toggle_cell(), combo_cell(), segmented()
     tabs that switch content      tabs() + group(..., when=L.on_tab(id, i))         (pages, tabbed sections)
     "..." detail panels           more_button() + group(..., when=L.on_tab(id, 0/1))
@@ -144,6 +145,17 @@ class Layout:
         self.images.add(path)
         return [self._entry(path, "Image", {"version": 2, "imageType": "Regular", "colour": "0", "image": path},
                            (x, y, w, h), None, when)]
+
+    def strip(self, path, x, y, w, h, frames, param=None, animated=False, when=None):
+        """A picture from a vertical film strip: the frame follows `param` (an illustration per mode, a display
+        that follows a value), or cycles by itself with animated=True. Not a control: it takes no clicks."""
+        self.images.add(path)
+        data = {"version": 2, "imageType": "FilmStrip", "colour": "0", "image": path, "numFrames": int(frames),
+                "handleName": "Data"}
+        if animated:
+            data["animated"] = True
+        remap = self._bound(param) if param is not None else {"Data": "Parameter 0"}
+        return [self._entry(path, "Image", data, (x, y, w, h), remap, when)]
 
     def knob(self, param, x, y, kind="knob_uni", when=None):
         f, (w, h), frames = KIT[kind]

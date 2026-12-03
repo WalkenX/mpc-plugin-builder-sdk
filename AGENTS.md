@@ -68,6 +68,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Samples, wavetables, any file in the plugin folder | `framework/mpc_resources.h`, `framework/dsp/wav.h`, cookbook §11b, `docs/plugin-folder-format.md` |
 | Simple UI | `docs/ui-guide.md`, `schemas/ui.schema.json` |
 | Knob / fader / switch graphics | `ui-kit/README.md`, `ui-kit/preview.png`, `tools/make_ui_kit.py` |
+| Pictures on a page (illustrations that follow a parameter, animations) and drawing them | `docs/ui-guide.md` "Pictures on a page", `tools/skin_art.py`, the showcase examples' `art.py` |
 | Sounds mode tile and Track Edit icon (instruments) | `docs/plugin-images.md`, `tools/make_tile.py` |
 | Full UI format | `docs/ui-reference.md` |
 | Desktop layouts: plugin window and Program Edit panel in the MPC software (`GUI*.json`) | `docs/desktop-gui.md` |
@@ -79,6 +80,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Problems | `docs/troubleshooting.md` |
 | Legal, JUCE question, community | `docs/faq-and-legal.md` |
 | Worked examples | `examples/SimpleSynth`, `examples/StereoDelay`, `examples/DrumSynth` |
+| Showcase examples (sound quality, pictures, desktop windows) | `examples/Modal` (modal synthesis), `examples/Orbit` (generative Euclidean rhythms), `examples/Bloom` (granular), `examples/Cathedral` (FDN shimmer reverb), `examples/Sympathy` (chord resonator) |
 
 ## Style for generated plugins
 

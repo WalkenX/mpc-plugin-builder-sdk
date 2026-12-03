@@ -426,6 +426,7 @@ Hand-written layout JSON runs to thousands of lines, and that effort pushes layo
 | `more_button(id, ...)` + `group(..., when=L.on_tab(id, 0 or 1))` | a "…" detail panel |
 | `when=L.when(param, "Square")` | content that follows a mode |
 | `define("adsr", ... "@A" ...)` + `use("adsr", ..., handles={"A": "Amp Attack"})` | reusable sections |
+| `strip(path, x, y, w, h, frames, param="Model")` or `animated=True` | a picture from a film strip whose frame follows a parameter, or loops by itself (the same strips as a touch page's `art`, see ui-guide.md) |
 | `text`, `name`, `value`, `knob`, `fader`, `toggle`, `combo`, `rect`, `image` | single pieces |
 | `save(path, title, pieces, w, h, scale=0.5)` | the file, with `replacementStrings` for every choice and bool parameter it shows |
 

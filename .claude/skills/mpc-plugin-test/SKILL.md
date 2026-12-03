@@ -13,6 +13,17 @@ The simulator imitates the MPC's host (same load sequence, 44.1 kHz, small block
    # instruments: --notes 48,52,55 ; --playing simulates transport ; effects get a sine + noise burst
    # --block 32 / --block 512 for extreme block sizes ; --verbose logs every opcode
 ```
+To listen to particular settings, `render` writes a WAV (not a test; it prints peak/RMS per second and CPU):
+```
+.sdk-tools/host_sim <lib> render --program 3 --out build/p3.wav                     # a built-in program
+.sdk-tools/host_sim <lib> render --set Decay=4 --set Model=Bell --notes 0:60:110:2 --out build/bell.wav
+.sdk-tools/host_sim <lib> render --input drums --at 4:Freeze=On --seconds 8 --out build/fx.wav   # effects
+   # --set/--at take screen names; choices by label, switches On/Off ; --notes t:note:vel:dur,... in seconds
+   # --input drums|pluck|pad|tone|noise|silence|file.wav ; --bpm ; --stopped ; --sr 96000 ; --block 32 ; --24bit
+```
+Render every built-in program and compare levels (peaks around -6 to -12 dBFS, similar loudness between
+programs), and render at `--sr 96000` and `--block 32` to catch rate- and block-size-dependent bugs.
+
 (On Linux the native library is `.so`, on Windows `.dll` and the simulator is `host_sim.exe`.)
 
 Read the report:

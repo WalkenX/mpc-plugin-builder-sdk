@@ -172,6 +172,7 @@ struct Host
     double samplePos = 0.0;
     bool playing = false;
     bool verbose = false;
+    double tempo = 120.0;
     VstInt32 uid = 0;
     AEffect* effect = nullptr;
     int initialDelay = 0;
@@ -195,7 +196,7 @@ static void vlog(const char* fmt, ...)
 
 static void fillTimeInfo()
 {
-    const double tempo = 120.0;
+    const double tempo = g.tempo;
     VstTimeInfo& t = g.time;
     std::memset(&t, 0, sizeof(t));
     t.samplePos = g.samplePos;
@@ -1541,6 +1542,348 @@ static int runTest(const std::string& path, const TestOptions& opt)
 }
 
 // ===========================================================================
+// render: play a phrase (instruments) or a test signal (effects) through the plugin with chosen settings, and
+// write the result to a WAV file. For listening to presets and checking levels, not a pass/fail test.
+// ===========================================================================
+
+struct RenderOptions
+{
+    std::string out, input = "drums";
+    double seconds = 6.0, sr = 44100.0, bpm = 120.0;
+    int block = 128, program = -1;
+    bool playing = true, bits24 = false;
+    std::vector<std::string> sets;
+    std::vector<std::pair<double, std::string>> at;   // --at t:Name=V (seconds, applied at that block)
+    std::vector<MidiEv> midi;
+    bool midiGiven = false;
+};
+
+// Reads a 16-, 24- or 32-bit (float) PCM WAV into interleaved stereo floats.
+static bool readWavStereo(const std::string& path, std::vector<float>& out, int& rate)
+{
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return false;
+    std::vector<uint8_t> d;
+    uint8_t buf[65536];
+    size_t n;
+    while ((n = std::fread(buf, 1, sizeof(buf), f)) > 0) d.insert(d.end(), buf, buf + n);
+    std::fclose(f);
+    if (d.size() < 12 || std::memcmp(d.data(), "RIFF", 4) || std::memcmp(d.data() + 8, "WAVE", 4)) return false;
+    auto u16 = [&](size_t o) { return (unsigned)d[o] | ((unsigned)d[o + 1] << 8); };
+    auto u32 = [&](size_t o) { return (uint32_t)u16(o) | ((uint32_t)u16(o + 2) << 16); };
+    int fmt = 0, ch = 0, bits = 0;
+    size_t pos = 12;
+    while (pos + 8 <= d.size())
+    {
+        uint32_t len = u32(pos + 4);
+        if (!std::memcmp(d.data() + pos, "fmt ", 4) && len >= 16)
+        {
+            fmt = (int)u16(pos + 8); ch = (int)u16(pos + 10); rate = (int)u32(pos + 12); bits = (int)u16(pos + 22);
+            if (fmt == 0xFFFE && len >= 26) fmt = (int)u16(pos + 32);
+        }
+        else if (!std::memcmp(d.data() + pos, "data", 4) && ch > 0)
+        {
+            const size_t bytes = (size_t)bits / 8, frames = std::min<size_t>(len, d.size() - pos - 8) / (bytes * (size_t)ch);
+            out.assign(frames * 2, 0.0f);
+            for (size_t i = 0; i < frames; ++i)
+                for (int c = 0; c < 2; ++c)
+                {
+                    const size_t o = pos + 8 + (i * (size_t)ch + (size_t)std::min(c, ch - 1)) * bytes;
+                    float v = 0.0f;
+                    if (fmt == 3 && bits == 32) std::memcpy(&v, d.data() + o, 4);
+                    else if (bits == 16) v = (float)(int16_t)u16(o) / 32768.0f;
+                    else if (bits == 24) v = (float)((int32_t)(((uint32_t)d[o] << 8) | ((uint32_t)d[o + 1] << 16) | ((uint32_t)d[o + 2] << 24)) >> 8) / 8388608.0f;
+                    else if (bits == 32) v = (float)(int32_t)u32(o) / 2147483648.0f;
+                    out[i * 2 + (size_t)c] = v;
+                }
+            return true;
+        }
+        pos += 8 + len + (len & 1);
+    }
+    return false;
+}
+
+// Built-in test material for effects, stereo interleaved, at -10..-6 dBFS peaks.
+static std::vector<float> makeInput(const std::string& kind, double seconds, double sr, double bpm, std::string& err)
+{
+    const size_t frames = (size_t)std::llround(seconds * sr);
+    std::vector<float> o(frames * 2, 0.0f);
+    std::mt19937 rng(777);
+    auto noise = [&]() { return (float)(rng() & 0xffffff) / 8388608.0f - 1.0f; };
+    const double beat = 60.0 / bpm * sr;
+    if (kind == "silence") return o;
+    if (kind == "tone")
+    {
+        for (size_t i = 0; i < frames; ++i) o[2 * i] = o[2 * i + 1] = 0.3f * (float)std::sin(2.0 * M_PI * 220.0 * (double)i / sr);
+        return o;
+    }
+    if (kind == "noise")   // pink-ish noise bursts, half a beat on, one and a half off
+    {
+        float b0 = 0, b1 = 0, b2 = 0;
+        for (size_t i = 0; i < frames; ++i)
+        {
+            const float w = noise();
+            b0 = 0.99765f * b0 + w * 0.0990460f; b1 = 0.96300f * b1 + w * 0.2965164f; b2 = 0.57000f * b2 + w * 1.0526913f;
+            const double ph = std::fmod((double)i, 2.0 * beat);
+            const float gate = ph < 0.5 * beat ? 1.0f : 0.0f;
+            o[2 * i] = o[2 * i + 1] = 0.35f * gate * (b0 + b1 + b2 + w * 0.1848f) * 0.3f;
+        }
+        return o;
+    }
+    if (kind == "drums")   // kick on 1 and 3, snare on 2 and 4, closed hats in 8ths, an open hat on the last 8th
+    {
+        float hpPrev = 0, hpOut = 0;
+        for (size_t i = 0; i < frames; ++i)
+        {
+            const double t = (double)i;
+            const double inBar = std::fmod(t, 4.0 * beat);
+            const double k = std::fmod(inBar, 2.0 * beat) / sr;                      // kick: beats 1, 3
+            float v = 0.0f;
+            if (k < 0.5) { const double f = 45.0 + 110.0 * std::exp(-k * 30.0); v += 0.55f * (float)(std::sin(2.0 * M_PI * f * k) * std::exp(-k * 7.0)); }
+            const double sn = std::fmod(inBar + beat, 2.0 * beat) / sr;              // snare: beats 2, 4
+            if (sn < 0.3) v += (float)((0.25 * noise() + 0.2 * std::sin(2.0 * M_PI * 185.0 * sn)) * std::exp(-sn * 18.0));
+            const double h = std::fmod(inBar, 0.5 * beat) / sr;                      // hats: 8ths
+            const bool open = inBar >= 3.5 * beat;
+            const float hn = noise();
+            hpOut = 0.92f * (hpOut + hn - hpPrev); hpPrev = hn;                      // crude high-pass
+            if (h < (open ? 0.25 : 0.05)) v += (float)(0.18 * hpOut * std::exp(-h * (open ? 9.0 : 70.0)));
+            o[2 * i] = o[2 * i + 1] = v * 0.8f;
+        }
+        return o;
+    }
+    if (kind == "pluck" || kind == "keys")   // an arpeggio of plucked notes (Karplus-Strong), A minor
+    {
+        const int notes[8] = {57, 60, 64, 69, 72, 69, 64, 60};
+        std::vector<float> line(4096, 0.0f);
+        int len = 1, w = 0; float last = 0;
+        for (size_t i = 0; i < frames; ++i)
+        {
+            const double step = 0.5 * beat;
+            const long idx = (long)((double)i / step);
+            if ((double)i - (double)idx * step < 1.0)
+            {
+                const double hz = 440.0 * std::pow(2.0, (notes[idx % 8] - 69) / 12.0);
+                len = std::max(2, (int)(sr / hz)); w = 0;
+                for (int j = 0; j < len; ++j) line[(size_t)j] = noise() * 0.5f;
+            }
+            const int r = (w + 1) % len;
+            const float y = 0.5f * (line[(size_t)w] + line[(size_t)r]) * 0.996f;
+            line[(size_t)w] = y; w = r;
+            last = 0.7f * last + 0.3f * y;
+            o[2 * i] = o[2 * i + 1] = y * 0.9f;
+        }
+        (void)last;
+        return o;
+    }
+    if (kind == "pad")   // a slow chord progression of detuned saws, low-passed
+    {
+        const int chords[4][3] = {{57, 60, 64}, {53, 57, 60}, {48, 52, 55}, {55, 59, 62}};
+        double ph[6] = {0, 0, 0, 0, 0, 0};
+        float lpL = 0, lpR = 0;
+        for (size_t i = 0; i < frames; ++i)
+        {
+            const int c = (int)((double)i / (4.0 * beat)) % 4;
+            float l = 0, r = 0;
+            for (int v = 0; v < 6; ++v)
+            {
+                const double hz = 440.0 * std::pow(2.0, (chords[c][v % 3] - 69) / 12.0) * (v < 3 ? 1.003 : 0.997);
+                ph[v] += hz / sr; if (ph[v] >= 1.0) ph[v] -= 1.0;
+                const float s = (float)(2.0 * ph[v] - 1.0);
+                if (v < 3) l += s; else r += s;
+            }
+            lpL += 0.05f * (l - lpL); lpR += 0.05f * (r - lpR);
+            o[2 * i] = lpL * 0.12f; o[2 * i + 1] = lpR * 0.12f;
+        }
+        return o;
+    }
+    int rate = 0;
+    if (!readWavStereo(kind, o, rate)) { err = "cannot read input \"" + kind + "\" (built-in inputs: drums, pluck, pad, tone, noise, silence; or a WAV file)"; return {}; }
+    if (rate != (int)sr) std::fprintf(stderr, "host_sim: note: %s is %d Hz, rendering at %g Hz without resampling\n", kind.c_str(), rate, sr);
+    o.resize(frames * 2, 0.0f);
+    return o;
+}
+
+static bool writeWavFloat(const std::string& path, const std::vector<float>& data, int sampleRate, bool bits24)
+{
+    FILE* f = std::fopen(path.c_str(), "wb");
+    if (!f) return false;
+    auto u32 = [&](uint32_t v) { for (int i = 0; i < 4; ++i) std::fputc((v >> (8 * i)) & 0xff, f); };
+    auto u16 = [&](uint16_t v) { for (int i = 0; i < 2; ++i) std::fputc((v >> (8 * i)) & 0xff, f); };
+    const int bps = bits24 ? 3 : 2;
+    uint32_t bytes = (uint32_t)(data.size() * (size_t)bps);
+    std::fwrite("RIFF", 1, 4, f); u32(36 + bytes); std::fwrite("WAVE", 1, 4, f);
+    std::fwrite("fmt ", 1, 4, f); u32(16); u16(1); u16(2); u32((uint32_t)sampleRate);
+    u32((uint32_t)(sampleRate * 2 * bps)); u16((uint16_t)(2 * bps)); u16((uint16_t)(8 * bps));
+    std::fwrite("data", 1, 4, f); u32(bytes);
+    for (float x : data)
+    {
+        const float c = std::max(-1.0f, std::min(1.0f, std::isfinite(x) ? x : 0.0f));
+        if (bits24) { const int32_t v = (int32_t)std::lround(c * 8388607.0f); std::fputc(v & 0xff, f); std::fputc((v >> 8) & 0xff, f); std::fputc((v >> 16) & 0xff, f); }
+        else u16((uint16_t)(int16_t)std::lround(c * 32767.0f));
+    }
+    std::fclose(f);
+    return true;
+}
+
+// "t:note:vel:dur,..." (seconds) -> note on/off events; "t:cc:value" with --cc; "t:value" (-1..1) with --bend.
+static bool parseEvents(const std::string& spec, const char* what, double sr, std::vector<MidiEv>& ev)
+{
+    size_t pos = 0;
+    while (pos < spec.size())
+    {
+        size_t comma = spec.find(',', pos);
+        std::string tok = spec.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos);
+        pos = comma == std::string::npos ? spec.size() : comma + 1;
+        if (tok.empty()) continue;
+        std::vector<double> f;
+        size_t p2 = 0;
+        while (p2 <= tok.size())
+        {
+            size_t c = tok.find(':', p2);
+            f.push_back(std::atof(tok.substr(p2, c == std::string::npos ? std::string::npos : c - p2).c_str()));
+            if (c == std::string::npos) break;
+            p2 = c + 1;
+        }
+        const long t = (long)std::llround(f[0] * sr);
+        if (!std::strcmp(what, "notes") && f.size() == 4)
+        {
+            const int n = std::max(0, std::min(127, (int)f[1])), v = std::max(1, std::min(127, (int)f[2]));
+            ev.push_back({t, 0x90, (uint8_t)n, (uint8_t)v});
+            ev.push_back({(long)std::llround((f[0] + f[3]) * sr), 0x80, (uint8_t)n, 0});
+        }
+        else if (!std::strcmp(what, "cc") && f.size() == 3)
+            ev.push_back({t, 0xB0, (uint8_t)std::max(0, std::min(127, (int)f[1])), (uint8_t)std::max(0, std::min(127, (int)f[2]))});
+        else if (!std::strcmp(what, "bend") && f.size() == 2)
+        {
+            const int raw = std::max(0, std::min(16383, (int)std::lround((f[1] + 1.0) * 8192.0)));
+            ev.push_back({t, 0xE0, (uint8_t)(raw & 0x7f), (uint8_t)(raw >> 7)});
+        }
+        else { std::fprintf(stderr, "host_sim: bad --%s entry \"%s\"\n", what, tok.c_str()); return false; }
+    }
+    return true;
+}
+
+static int runRender(const std::string& path, RenderOptions opt)
+{
+    Report rep;
+    rep.print = false;
+    g.sampleRate = opt.sr;
+    g.blockSize = opt.block;
+    g.tempo = opt.bpm;
+    g.playing = opt.playing;
+    Plug p;
+    p.path = path;
+    if (!mpcLoad(p, rep, opt.sr, opt.block)) return 1;
+    mpcPrepare(p, opt.sr, opt.block);
+    AEffect* e = p.e;
+
+    if (opt.program >= 0)
+    {
+        if (opt.program >= e->numPrograms) { std::fprintf(stderr, "host_sim: --program %d: the plugin has %d programs\n", opt.program, e->numPrograms); return 1; }
+        disp(e, effSetProgram, 0, opt.program);
+    }
+    // Sets a parameter by its screen name, as the MPC's "type a value" does (effString2Parameter).
+    auto setByName = [&](const std::string& kv, const char* opt) -> bool
+    {
+        const size_t eq = kv.find('=');
+        if (eq == std::string::npos) { std::fprintf(stderr, "host_sim: %s needs Name=value, got \"%s\"\n", opt, kv.c_str()); return false; }
+        const std::string name = lower(trimmed(kv.substr(0, eq)));
+        std::string value = trimmed(kv.substr(eq + 1));
+        int idx = -1;
+        for (int i = 0; i < e->numParams && idx < 0; ++i) if (lower(trimmed(getStr(e, effGetParamName, i))) == name) idx = i;
+        if (idx < 0) { std::fprintf(stderr, "host_sim: %s: no parameter named \"%s\"\n", opt, kv.substr(0, eq).c_str()); return false; }
+        std::vector<char> buf(value.begin(), value.end());
+        buf.push_back('\0');
+        if (!disp(e, effString2Parameter, idx, 0, buf.data())) { std::fprintf(stderr, "host_sim: %s: \"%s\" rejected the value \"%s\"\n", opt, kv.substr(0, eq).c_str(), value.c_str()); return false; }
+        return true;
+    };
+    for (const std::string& kv : opt.sets)
+        if (!setByName(kv, "--set")) return 1;
+    std::sort(opt.at.begin(), opt.at.end(), [](const std::pair<double, std::string>& a, const std::pair<double, std::string>& b) { return a.first < b.first; });
+    size_t nextAt = 0;
+
+    // As after the MPC loads a project: suspend and resume, so the plugin starts from these settings.
+    disp(e, effMainsChanged, 0, 0);
+    disp(e, effMainsChanged, 0, 1);
+
+    // Default phrase for instruments: a short melody, a chord, and a held low note.
+    if (p.isSynth && !opt.midiGiven)
+    {
+        const char* phrase = "0:60:100:0.4,0.5:64:80:0.4,1.0:67:110:0.4,1.5:72:70:0.4,2.0:48:100:1.6,2.0:60:90:1.6,2.0:64:90:1.6,2.0:67:90:1.6,4.0:36:120:1.0";
+        parseEvents(phrase, "notes", opt.sr, opt.midi);
+    }
+    std::sort(opt.midi.begin(), opt.midi.end(), [](const MidiEv& a, const MidiEv& b) { return a.frame < b.frame; });
+
+    std::string err;
+    std::vector<float> input;
+    if (e->numInputs > 0) { input = makeInput(opt.input, opt.seconds, opt.sr, opt.bpm, err); if (!err.empty()) { std::fprintf(stderr, "host_sim: %s\n", err.c_str()); return 1; } }
+
+    const int numIn = e->numInputs, numOut = e->numOutputs, chans = std::max(numIn, numOut);
+    std::vector<std::vector<float>> bufs((size_t)chans, std::vector<float>((size_t)opt.block, 0.0f));
+    std::vector<float*> ptrs;
+    for (auto& b : bufs) ptrs.push_back(b.data());
+    std::vector<float> out;
+    const long total = (long)std::llround(opt.seconds * opt.sr);
+    out.reserve((size_t)total * 2);
+    AudioStats stats;
+    double cpuSum = 0; long cpuBlocks = 0;
+    std::vector<double> secPeak((size_t)std::ceil(opt.seconds), 0.0);
+    size_t next = 0;
+    for (long pos = 0; pos < total; pos += opt.block)
+    {
+        const int frames = (int)std::min<long>(opt.block, total - pos);
+        while (nextAt < opt.at.size() && (long)std::llround(opt.at[nextAt].first * opt.sr) < pos + frames)
+            if (!setByName(opt.at[nextAt++].second, "--at")) return 1;
+        for (int c = 0; c < chans; ++c)
+            for (int i = 0; i < frames; ++i)
+                bufs[(size_t)c][(size_t)i] = (c < numIn && !input.empty()) ? input[(size_t)(pos + i) * 2 + (size_t)std::min(c, 1)] : 0.0f;
+        std::vector<VstMidiEvent> midi;
+        while (next < opt.midi.size() && opt.midi[next].frame < pos + frames)
+        {
+            const MidiEv& ev = opt.midi[next++];
+            VstMidiEvent m; std::memset(&m, 0, sizeof(m));
+            m.type = kVstMidiType; m.byteSize = sizeof(VstMidiEvent);
+            m.deltaFrames = (VstInt32)std::max<long>(0, ev.frame - pos);
+            m.midiData[0] = (char)ev.b0; m.midiData[1] = (char)ev.b1; m.midiData[2] = (char)ev.b2;
+            midi.push_back(m);
+        }
+        if (!midi.empty())
+        {
+            std::vector<char> storage(sizeof(VstEvents) + sizeof(VstEvent*) * (midi.size() + 2), 0);
+            VstEvents* evs = reinterpret_cast<VstEvents*>(storage.data());
+            evs->numEvents = (VstInt32)midi.size();
+            for (size_t i = 0; i < midi.size(); ++i) evs->events[i] = reinterpret_cast<VstEvent*>(&midi[i]);
+            disp(e, effProcessEvents, 0, 0, evs);
+        }
+        fillTimeInfo();
+        const auto t0 = std::chrono::steady_clock::now();
+        e->processReplacing(e, ptrs.data(), ptrs.data(), frames);
+        const double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        if (frames == opt.block) { cpuSum += el / ((double)frames / opt.sr) * 100.0; ++cpuBlocks; }
+        const float* l = ptrs[0];
+        const float* r = ptrs[(size_t)std::min(1, numOut - 1)];
+        stats.add(l, frames); stats.add(r, frames);
+        for (int i = 0; i < frames; ++i)
+        {
+            out.push_back(l[i]); out.push_back(r[i]);
+            const size_t sec = (size_t)((double)(pos + i) / opt.sr);
+            if (sec < secPeak.size()) secPeak[sec] = std::max(secPeak[sec], (double)std::max(std::fabs(l[i]), std::fabs(r[i])));
+        }
+        g.samplePos += frames;
+    }
+    mpcClose(p);
+    if (!writeWavFloat(opt.out, out, (int)opt.sr, opt.bits24)) { std::fprintf(stderr, "host_sim: cannot write %s\n", opt.out.c_str()); return 1; }
+    std::printf("wrote %s: %.2f s, peak %.1f dBFS, RMS %.1f dBFS%s, CPU %.2f%% of real time (this computer)\n",
+                opt.out.c_str(), opt.seconds, toDb(stats.peak), toDb(stats.rms()),
+                stats.clips ? " (CLIPPED)" : "", cpuBlocks ? cpuSum / (double)cpuBlocks : 0.0);
+    std::printf("peak per second (dBFS):");
+    for (double v : secPeak) std::printf(" %.0f", toDb(v));
+    std::printf("\n");
+    if (stats.nans || stats.infs) { std::printf("output contains NaN/Inf\n"); return 1; }
+    return 0;
+}
+
+// ===========================================================================
 // main
 // ===========================================================================
 
@@ -1565,6 +1908,15 @@ static void usage()
         "      --playing       report the transport as playing\n"
         "      --seed N        seed for the random parameter tests (default 1234)\n"
         "      --verbose       log every opcode in both directions\n\n"
+        "  host_sim <plugin> render --out out.wav [options]\n"
+        "      play the plugin with chosen settings and write a WAV (for listening, levels and CPU; not a test)\n"
+        "      --program N     select built-in program N first\n"
+        "      --set Name=V    set a parameter by its screen name (plain value or choice label); repeatable\n"
+        "      --at t:Name=V   change a parameter t seconds in (e.g. --at 3:Freeze=On); repeatable\n"
+        "      --notes LIST    instruments: t:note:velocity:duration,... in seconds (default: a short phrase)\n"
+        "      --cc LIST       t:controller:value,...      --bend LIST   t:amount(-1..1),...\n"
+        "      --input WHAT    effects: drums (default), pluck, pad, tone, noise, silence, or a WAV file\n"
+        "      --seconds N (default 6)  --bpm N (default 120)  --stopped  --block N  --sr N  --24bit\n\n"
         "Exit code: 0 pass, 1 failures (or bad arguments), 2 the plugin crashed.\n");
 }
 
@@ -1582,6 +1934,45 @@ int main(int argc, char** argv)
     }
     if (cmd == "describe") return runDescribe(path);
     if (cmd == "state") return runState(path);
+    if (cmd == "render")
+    {
+        RenderOptions ro;
+        for (int i = 3; i < argc; ++i)
+        {
+            std::string a = argv[i];
+            auto next = [&](const char* name) -> const char* {
+                if (i + 1 >= argc) { std::fprintf(stderr, "host_sim: %s needs a value\n", name); std::exit(1); }
+                return argv[++i];
+            };
+            if (a == "--out" || a == "--wav") ro.out = next("--out");
+            else if (a == "--seconds") ro.seconds = std::atof(next("--seconds"));
+            else if (a == "--sr") ro.sr = std::atof(next("--sr"));
+            else if (a == "--bpm") ro.bpm = std::atof(next("--bpm"));
+            else if (a == "--block") ro.block = std::atoi(next("--block"));
+            else if (a == "--program") ro.program = std::atoi(next("--program"));
+            else if (a == "--set") ro.sets.push_back(next("--set"));
+            else if (a == "--at")
+            {
+                const std::string v = next("--at");
+                const size_t colon = v.find(':');
+                if (colon == std::string::npos) { std::fprintf(stderr, "host_sim: --at needs t:Name=value, got \"%s\"\n", v.c_str()); return 1; }
+                ro.at.push_back({std::atof(v.substr(0, colon).c_str()), v.substr(colon + 1)});
+            }
+            else if (a == "--input") ro.input = next("--input");
+            else if (a == "--stopped") ro.playing = false;
+            else if (a == "--24bit") ro.bits24 = true;
+            else if (a == "--notes" || a == "--cc" || a == "--bend")
+            {
+                const char* what = a == "--notes" ? "notes" : a == "--cc" ? "cc" : "bend";
+                if (!parseEvents(next(a.c_str()), what, ro.sr, ro.midi)) return 1;
+                if (a == "--notes") ro.midiGiven = true;
+            }
+            else { std::fprintf(stderr, "host_sim: unknown render option %s\n", a.c_str()); usage(); return 1; }
+        }
+        if (ro.out.empty()) { std::fprintf(stderr, "host_sim: render needs --out file.wav\n"); return 1; }
+        if (ro.seconds <= 0.05 || ro.sr < 8000 || ro.block < 1 || ro.block > 4096) { std::fprintf(stderr, "host_sim: bad --seconds/--sr/--block\n"); return 1; }
+        return runRender(path, ro);
+    }
     if (cmd != "test") { usage(); return 1; }
 
     TestOptions opt;

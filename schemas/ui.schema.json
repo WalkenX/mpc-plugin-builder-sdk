@@ -19,7 +19,10 @@
         },
         "qlinkGroups": {
             "type": "string",
-            "enum": ["columns", "rows"],
+            "enum": [
+                "columns",
+                "rows"
+            ],
             "default": "columns",
             "description": "Whether a Q-Link group of four knobs (and the rectangle the MPC draws around it) is a column or a row of the 4 x 4 grid. One choice for the whole plugin."
         },
@@ -123,6 +126,13 @@
                     "type": "string",
                     "pattern": "\\.png$",
                     "description": "Optional PNG file name from the project's assets/ folder (build.py copies it into Plugin Skins/), drawn behind this page's controls over the background colour."
+                },
+                "art": {
+                    "type": "array",
+                    "description": "Optional pictures placed anywhere on the page, drawn in order over the background and under the controls.",
+                    "items": {
+                        "$ref": "#/definitions/art"
+                    }
                 },
                 "controls": {
                     "type": "array",
@@ -288,6 +298,97 @@
                     }
                 }
             ]
+        },
+        "art": {
+            "type": "object",
+            "description": "A picture on the page, over the background and under the controls: a still image, a film strip whose frame follows a parameter, or an animated film strip. Takes no touches.",
+            "required": [
+                "image",
+                "x",
+                "y",
+                "w",
+                "h"
+            ],
+            "properties": {
+                "image": {
+                    "type": "string",
+                    "pattern": "\\.png$",
+                    "description": "PNG file name from the project's assets/ folder. With frames: a vertical film strip, frame 0 at the top."
+                },
+                "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1280,
+                    "description": "Left edge on the 1280 x 628 page (slot columns start at 23, 343, 663, 983)."
+                },
+                "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 628,
+                    "description": "Top edge (slot rows start at 45, 196, 346, 497)."
+                },
+                "w": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Width in page pixels (x + w <= 1280)."
+                },
+                "h": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Height in page pixels (y + h <= 628)."
+                },
+                "param": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Parameter whose value picks the frame (one frame per choice for choice and bool parameters). Needs frames >= 2."
+                },
+                "frames": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Frames in the film strip. 2 or more with param or animated; omit for a still image."
+                },
+                "animated": {
+                    "type": "boolean",
+                    "description": "Cycle through the frames continuously instead of following a parameter."
+                },
+                "visibleWhen": {
+                    "type": "object",
+                    "description": "Show this picture only while a choice/bool parameter has a given value.",
+                    "required": [
+                        "param"
+                    ],
+                    "properties": {
+                        "param": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Name of the choice or bool parameter to test."
+                        },
+                        "choice": {
+                            "type": "string",
+                            "description": "The choice label that makes this control visible (e.g. \"Dual\"; for bool parameters \"Off\"/\"On\")."
+                        },
+                        "index": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Alternative to \"choice\": the 0-based choice index."
+                        }
+                    },
+                    "oneOf": [
+                        {
+                            "required": [
+                                "choice"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "index"
+                            ]
+                        }
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
         }
     }
 }

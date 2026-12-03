@@ -6,6 +6,24 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### Added
 
+- **Five showcase examples**, each with original DSP, 8 built-in programs, illustrated touch pages and desktop
+  layouts: `examples/Modal` (modal physical-modelling instrument: bars, bells, glass, plates, strings, drums),
+  `examples/Orbit` (generative instrument: four Euclidean rhythm rings of tuned modal percussion, locked to the
+  song position), `examples/Bloom` (granular cloud and freeze effect), `examples/Cathedral` (8-line FDN reverb
+  with shimmer and freeze) and `examples/Sympathy` (a chord resonator of 24 tuned strings, with progressions).
+  The effects ship MPC Sample Knob FX mappings.
+- **Pictures on touch pages**: a page in `ui.json` can have `"art"`, pictures placed anywhere over its background:
+  still images, film strips whose frame follows a parameter (an illustration of the current mode, a display that
+  follows a value) and animated film strips, with optional `visibleWhen`. See "Pictures on a page" in
+  `docs/ui-guide.md`; `schemas/ui.schema.json` describes it. `gui_builder.py` gains `strip()` for the same
+  pictures in desktop layouts.
+- **`tools/skin_art.py`**: draw skin artwork in Python (supersampled gradients, glows, panels, line art, text in
+  the MPC's font, the touch page's slot geometry and `film_strip()`). The showcase examples' `art.py` files use it.
+- **`host_sim render`** plays a plugin with chosen settings and writes a WAV, for listening and level checks:
+  `--program`, `--set Name=V` (screen names, choice labels), `--at t:Name=V` (a change during the render),
+  `--notes`/`--cc`/`--bend` for instruments, `--input drums|pluck|pad|tone|noise|silence|file.wav` for effects,
+  `--bpm`, `--stopped`, `--sr`, `--block`, `--24bit`. It prints peak and RMS per second and the CPU used.
+
 - **`VERSION` file** at the SDK root holding the SDK version. `python tools/build.py --version`
   prints it, and every build logs it, so you can tell which SDK a plugin was built with.
   `tools/new_plugin.py` also records it as `"sdk-version"` in a new project's `plugin.json`, so
@@ -83,6 +101,8 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### Fixed
 
+- Bool parameters now also accept the words they display, "On" and "Off", as text from the host
+  (`effString2Parameter`), so `host_sim render --set Freeze=On` and hosts that type values work.
 - **Blank text in generated touch UIs.** A Label draws nothing while its handle is invalid, even a fixed
   `Text` label, and `gen_ui.py` bound `text` widgets and the captions of 3- and 4-way `switch` segments to an
   unremapped `"Data"`, which is no parameter at a page's root. Text widgets are now bound to `Parameter 0`
