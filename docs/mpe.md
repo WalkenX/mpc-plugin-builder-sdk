@@ -134,8 +134,41 @@ settings and the MPE preferences), and when a program is duplicated. Changing th
 not send them again, and loading a project restores the plugin's own saved settings. On MPC software without the
 extension nothing calls it, and users set the plugin's MPE settings on its MPE settings page.
 
-Every MPE plugin's `plugin.json` says `"supportsMPE": true`, which shows the MPE badge in the MPC's browser.
-`tools/build.py` writes it from the code; `tools/validate.py` checks that the two agree.
+## The MPE badge: `"supportsMPE"` in plugin.json
+
+The MPC marks the instruments that play MPE, so users can find them:
+
+- **Sounds mode**: a white **MPE** pill in the top-right corner of the plugin's tile, 42 × 22 pixels, 10 pixels
+  in from the top and right edges (x 218–260, y 10–32 of the 270 × 110 tile). It is drawn over the tile, on a
+  plain tile and on the plugin's own `soundsmode.png` alike (`plugin-images.md`).
+- **Plugin browser lists** (choosing a plugin for a track, on the MPC and in the desktop software): **MPE** beside
+  the plugin's name.
+
+The MPC takes this from one key in the plugin's `plugin.json`, the one in the installed plugin folder:
+
+```json
+"supportsMPE": true
+```
+
+It is a JSON boolean: `true`, not `"true"` or `1`. Leave it out (or `false`) for a plugin without MPE. The
+MPC reads it when it builds its plugin lists, not from the running plugin, so it is the plugin folder's promise:
+it must agree with the code.
+
+The SDK keeps the two in step:
+
+- `tools/new_plugin.py --mpe` puts `"supportsMPE": true` in the new project's `plugin.json`.
+- When you add MPE to an existing plugin (`enableMpe()`), add `"supportsMPE": true` to the project's
+  `plugin.json` yourself; when you take MPE out, remove it.
+- `tools/build.py` writes the output `plugin.json` from the code whatever the project says: it adds the key
+  when the code calls `enableMpe()` and leaves it out when it does not, and warns if the project's `plugin.json`
+  says otherwise.
+- `tools/validate.py` stops the build if an installed folder's key and the code disagree, or if the value is not
+  `true` or `false`.
+- `tools/make_tile.py` keeps an MPE instrument's name clear of the badge's corner, and draws the badge in its
+  `--preview` grid.
+
+Effects never get the badge: the MPC gives effects no MIDI. MPC software that does not know the key ignores it,
+and shows the plugin without a badge.
 
 ## The MPE settings page
 

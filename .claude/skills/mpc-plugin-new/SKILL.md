@@ -34,7 +34,7 @@ The manufacturer name appears on the MPC, in the folder name and in the plugin's
 python tools/new_plugin.py "<Name>" --vendor "<Manufacturer>" --kind instrument|effect [--mpe]
 ```
 
-`--mpe` (instruments) puts `enableMpe()` at the end of the constructor.
+`--mpe` (instruments) puts `enableMpe()` at the end of the constructor and `"supportsMPE": true` in `plugin.json`: that key is what makes the MPC show an **MPE** pill on the plugin's Sounds mode tile and "MPE" beside its name in the plugin browser (`docs/mpe.md`, "The MPE badge").
 
 This creates `plugins/<Name>/` with `plugin.json`, `src/<Class>.cpp`, `ui.json`, `README.md`. The printed `uid` is already written into both `plugin.json` and the C++ `MPC_FOURCC(...)`; they must stay equal.
 
@@ -50,7 +50,7 @@ Rules that are not negotiable:
 - Keep CPU modest: the MPC is far slower than a laptop. Per-block coefficient updates, per-sample arithmetic only.
 - Parameter `id` strings and the `uid` are permanent once users have projects.
 
-For an **MPE** instrument: keep `enableMpe()` after every other parameter; for selectable destinations pass them in `mpc::MpeOptions` (`o.destinations = {...}`; `o.arp = true` adds the Arp rows for a synth with an arpeggiator). Feed every MIDI event to an `mpc::dsp::MpeInput` first, allocate and release notes by note **and channel**, and apply each voice's per-note bend, Press and Slide (smoothed) as `docs/mpe.md` and `examples/SimpleSynth` show. Do not hand-write the MPE parameters or their page: the build generates the MPE settings page and sets `"supportsMPE": true` in the output `plugin.json`. host_sim's MPE check must pass.
+For an **MPE** instrument: keep `enableMpe()` after every other parameter; for selectable destinations pass them in `mpc::MpeOptions` (`o.destinations = {...}`; `o.arp = true` adds the Arp rows for a synth with an arpeggiator). Feed every MIDI event to an `mpc::dsp::MpeInput` first, allocate and release notes by note **and channel**, and apply each voice's per-note bend, Press and Slide (smoothed) as `docs/mpe.md` and `examples/SimpleSynth` show. Do not hand-write the MPE parameters or their page: the build generates the MPE settings page. Keep `"supportsMPE": true` in the project's `plugin.json` (a JSON boolean; the build also writes it into the output from the code and the validator stops on a mismatch). host_sim's MPE check must pass. Its tile (below) must keep the top-right corner clear for the MPC's MPE badge; `make_tile.py` does that by itself.
 
 For an effect, set `shortName`, `knobs` and `shiftKnobs` in `plugin.json`: each knob is `{"parameter": <0-based index from ParamIndex>, "label": "..."}`, in knob order 1, 2, 3. The effect template maps its Gain/Tone/Mix; replace that with your own parameters. Always give a label (without one the MPC Sample shows `Param <index + 1>`).
 

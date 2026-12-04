@@ -50,7 +50,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 - **Ask for the manufacturer name** when the prompt does not contain one, and show the proposed plugin name for confirmation. Do not invent a generic default.
 - **Names must agree**: `plugin.json` `name`/`manufacturer` == `PluginInfo` `name`/`vendor` == folder name parts. The UI is found by those strings.
 - **Effects get no MIDI; plugins cannot send MIDI to the MPC.** Sequencers and arpeggiators are instruments that make their own sound.
-- **MPE goes through `enableMpe()`**, called last in the constructor. Never declare the MPE parameters or MPE settings page by hand: their ids, names and layout are a fixed convention the MPC and the generated UI rely on (`docs/mpe.md`).
+- **MPE goes through `enableMpe()`**, called last in the constructor, with `"supportsMPE": true` in the project's `plugin.json` (the MPC's MPE badge on the Sounds mode tile and in the plugin browser). Never declare the MPE parameters or MPE settings page by hand: their ids, names and layout are a fixed convention the MPC and the generated UI rely on (`docs/mpe.md`).
 - **Every effect ships an MPC Sample Knob FX mapping**: `shortName`, `knobs` and `shiftKnobs` in `plugin.json`, at most 3 knobs each, each with a 0-based `parameter` index and a short `label`. On the MPC Sample those 6 parameters are the plugin's entire UI (no skins, no edit screen), and it loads no instruments. The mapping is as permanent as parameter order. See `docs/knob-fx.md`.
 - **Parameter 0 is nudged by the host on every load.** Make it harmless (master volume) with no side effects.
 - **CPU**: the MPC is a slow ARM device. Aim for a few percent of one core per instance; no per-sample transcendental functions in inner loops.

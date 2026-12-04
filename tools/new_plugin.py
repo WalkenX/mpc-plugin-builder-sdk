@@ -187,6 +187,22 @@ def main() -> int:
                     fh.write(substitute(text, subs, ext))
             created.append(out_rel)
 
+    if args.mpe:
+        # "supportsMPE": the MPC shows an MPE badge on the plugin's Sounds mode tile and "MPE" beside it in the
+        # plugin browser (docs/mpe.md). tools/build.py keeps the output plugin.json in step with enableMpe().
+        pj_path = os.path.join(dest, "plugin.json")
+        with open(pj_path, "r", encoding="utf-8") as fh:
+            pj = json.load(fh)
+        out = {}
+        for k, v in pj.items():
+            out[k] = v
+            if k == "category":
+                out["supportsMPE"] = True
+        out.setdefault("supportsMPE", True)
+        with open(pj_path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(out, fh, indent=2, ensure_ascii=False)
+            fh.write("\n")
+
     rel_dest = os.path.relpath(dest, os.getcwd())
     if rel_dest.startswith(".."):
         rel_dest = dest
@@ -205,7 +221,7 @@ def main() -> int:
     print("  Unique ID:    %s   (plugin.json \"uid\" and the C++ uniqueId - keep them equal)" % subs["UID"])
     print("  Class:        %s   (src/%s.cpp)" % (subs["CLASS"], subs["CLASS"]))
     if args.mpe:
-        print("  MPE:          yes (enableMpe() in the constructor; see docs/mpe.md)")
+        print("  MPE:          yes (enableMpe() in the constructor, \"supportsMPE\": true in plugin.json; see docs/mpe.md)")
     print("  Output:       build/%s - VST - %s/" % (legal_filename(vendor), folder_name))
     print()
     print("Next steps:")

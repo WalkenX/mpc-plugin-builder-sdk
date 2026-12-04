@@ -446,7 +446,7 @@ def check_mpe(rep, pj, params):
         rep.error('plugin.json "supportsMPE" is %s but the plugin %s enableMpe(). Rebuild with tools/build.py, which sets it '
                   'from the code.' % (json.dumps(says), "calls" if mpe else "does not call"))
     elif mpe:
-        rep.ok('supportsMPE matches the binary (the MPC can set its MPE zone and bend range)')
+        rep.ok('supportsMPE matches the binary (the MPC shows its MPE badge and can set the MPE zone and bend range)')
     if not mpe:
         return
     if pj.get("kind") == "effect" or params.get("isInstrument") is False:

@@ -16,7 +16,9 @@ browser_images/ folder (tools/build.py copies that folder into Plugin Skins/):
   - your own picture, scaled to cover the tile (--background artwork.png): a screenshot of the
     plugin's page, artwork, a photo you have the rights to;
   - the plugin name is drawn bold and centred, with a faint black glow so it reads on any background;
-  - the corners are rounded like the MPC's own tiles.
+  - the corners are rounded like the MPC's own tiles;
+  - for an MPE instrument (plugin.json "supportsMPE": true, or enableMpe() in src/), the name keeps clear of
+    the top-right corner, where the MPC draws its MPE badge over the tile; --preview draws the badge too.
 
 Usage:
     make_tile.py plugins/<Name>                       # writes plugins/<Name>/browser_images/*.png
@@ -52,6 +54,10 @@ import make_ui_kit  # noqa: E402  (theme colours and the film-strip kit)
 TILE_W, TILE_H = 270, 110          # Sounds mode tile (TouchSoundSelectPage pluginImageWidth/Height)
 ICON = 64                          # Track Edit icon (the MPC's own are 64 x 64)
 CORNER = 4                         # corner radius of the MPC's tiles
+# The MPC's MPE badge (sounds-mpe.png, 42 x 22, an opaque white pill with "MPE" in black), drawn over the tile of
+# a plugin whose plugin.json says "supportsMPE": true, 10 px from its top and right edges (TouchSoundSelectPage).
+MPE_BADGE = (TILE_W - 42 - 10, 10, 42, 22)     # x, y, w, h in the tile
+MPE_CLEAR = 4                                  # keep the name at least this far from the badge
 PAGE_BG = "ff1e1d1e"               # default ui.json style.background
 
 BOLD_FONTS = [
@@ -148,6 +154,7 @@ class Project:
         self.controls = []      # (widget, param, polarity, choices-count-or-None)
         self.has_kit = False
         self.knob_image = None
+        self.mpe = False
         if not path:
             return
         pj_path = os.path.join(path, "plugin.json")
@@ -156,9 +163,20 @@ class Project:
         pj = read_json(pj_path)
         self.name = pj.get("name")
         self.kind = pj.get("kind", "instrument" if pj.get("isInstrument", True) else "effect")
+        self.mpe = pj.get("supportsMPE") is True or self._code_enables_mpe()
         ui_path = os.path.join(path, "ui.json")
         if os.path.isfile(ui_path):
             self._read_ui(read_json(ui_path))
+
+    def _code_enables_mpe(self):
+        src = os.path.join(self.path, "src")
+        for root, _dirs, files in os.walk(src):
+            for f in files:
+                if f.endswith((".cpp", ".h", ".hpp")):
+                    with open(os.path.join(root, f), "r", encoding="utf-8", errors="replace") as fh:
+                        if "enableMpe(" in fh.read():
+                            return True
+        return False
 
     def _read_ui(self, ui):
         kit = ui.get("kit")
@@ -411,23 +429,56 @@ def layouts(text):
     return out
 
 
-def draw_title(img, text, font_path, colour, glow, glow_radius):
-    w, h = img.size
-    # One line unless two lines make the name clearly bigger (a long name in one line is small).
+def choose_title(font_path, text, max_w, max_h):
+    """(lines, font): one line unless two lines make the name clearly bigger (a long name in one line is small)."""
     best = None
     for lines in layouts(text):
-        f = fit_font(font_path, lines, w * NAME_MAX_W, h * NAME_MAX_H)
+        f = fit_font(font_path, lines, max_w, max_h)
         if best is None or f.size > best[1].size * 1.25:
             best = (lines, f)
-    lines, font = best
+    return best
+
+
+def title_mask(size, lines, font):
+    w, h = size
     width, top, bottom, step = text_box(font, lines)
-    coverage = (width / float(w), (bottom - top) / float(h))
     y0 = (h - (bottom - top)) / 2 - top
-    mask = Image.new("L", img.size, 0)
+    mask = Image.new("L", size, 0)
     d = ImageDraw.Draw(mask)
     for i, line in enumerate(lines):
         l, t, r, b = font.getbbox(line)
         d.text(((w - (r - l)) / 2 - l, y0 + i * step), line, font=font, fill=255)
+    return mask, (width / float(w), (bottom - top) / float(h))
+
+
+def overlaps(box, rect):
+    """box (l, t, r, b) from getbbox() against rect (x, y, w, h)."""
+    if box is None:
+        return False
+    x, y, rw, rh = rect
+    return box[0] < x + rw and box[2] > x and box[1] < y + rh and box[3] > y
+
+
+def draw_title(img, text, font_path, colour, glow, glow_radius, keep_clear=None):
+    """Draws the name centred. keep_clear (x, y, w, h, in img pixels): a corner the name must stay out of
+    (the MPC's MPE badge); the name is then fitted either below it or narrower than it, whichever is bigger."""
+    w, h = img.size
+    lines, font = choose_title(font_path, text, w * NAME_MAX_W, h * NAME_MAX_H)
+    mask, coverage = title_mask(img.size, lines, font)
+    if keep_clear and overlaps(mask.getbbox(), keep_clear):
+        x, y, rw, rh = keep_clear
+        options = []
+        below = 2 * (h / 2.0 - (y + rh))          # centred vertically, its top under the badge
+        beside = 2 * (x - w / 2.0)                # centred, its right edge left of the badge
+        if below > 0:
+            options.append(choose_title(font_path, text, w * NAME_MAX_W, min(h * NAME_MAX_H, below)))
+        if beside > 0:
+            options.append(choose_title(font_path, text, min(w * NAME_MAX_W, beside), h * NAME_MAX_H))
+        for lines_, font_ in sorted(options, key=lambda o: -o[1].size):
+            mask_, coverage_ = title_mask(img.size, lines_, font_)
+            if not overlaps(mask_.getbbox(), keep_clear):
+                lines, font, mask, coverage = lines_, font_, mask_, coverage_
+                break
     if glow > 0:
         halo = mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(glow_radius * SS))
         halo = halo.point(lambda v: int(v * glow))
@@ -438,7 +489,7 @@ def draw_title(img, text, font_path, colour, glow, glow_radius):
     fill = Image.new("RGBA", img.size, colour[:3] + (0,))
     fill.putalpha(mask.point(lambda v: v * colour[3] // 255))
     img.alpha_composite(fill)
-    return font.size // SS, coverage, len(lines)
+    return font.size // SS, coverage, len(lines), mask.getbbox()
 
 
 def round_corners(img, radius):
@@ -485,7 +536,21 @@ NEIGHBOURS = ["Mellow Keys", "Bass Unit", "Pad Lab", "Drum Kit", "Choir", "Pluck
               "Brass Section", "Lead", "Strings", "FM Bells", "Sub Bass", "Arp Machine", "Tape Flute", "Grand"]
 
 
-def make_preview(tile, path, font_regular, slot=5):
+def mpe_badge():
+    """A stand-in for the MPC's MPE badge: a white pill with "MPE" in black, 42 x 22."""
+    n = 4
+    _, _, bw, bh = MPE_BADGE
+    big = Image.new("RGBA", (bw * n, bh * n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    d.rounded_rectangle((0, 0, bw * n - 1, bh * n - 1), radius=3 * n, fill=(0, 0, 0, 255))
+    d.rounded_rectangle((n, n, bw * n - 1 - n, bh * n - 1 - n), radius=2 * n, fill=(255, 255, 255, 255))
+    font = load_font(find_font(None, BOLD_FONTS), 13 * n)
+    l, t, r, b = font.getbbox("MPE")
+    d.text(((bw * n - (r - l)) / 2 - l, (bh * n - (b - t)) / 2 - t), "MPE", font=font, fill=(0, 0, 0, 255))
+    return big.resize((bw, bh), Image.LANCZOS)
+
+
+def make_preview(tile, path, font_regular, slot=5, mpe=False):
     gap_x, gap_y, margin = 14, 29, 22
     W = margin * 2 + 4 * TILE_W + 3 * gap_x
     H = margin * 2 + 4 * TILE_H + 3 * gap_y
@@ -497,6 +562,8 @@ def make_preview(tile, path, font_regular, slot=5):
         y = margin + (i // 4) * (TILE_H + gap_y)
         if i == slot:
             sheet.alpha_composite(tile, (x, y))
+            if mpe:
+                sheet.alpha_composite(mpe_badge(), (x + MPE_BADGE[0], y + MPE_BADGE[1]))
             continue
         cell = Image.new("RGBA", (TILE_W, TILE_H), (0, 0, 0, 0))
         d = ImageDraw.Draw(cell)
@@ -535,6 +602,10 @@ def main(argv=None):
     ap.add_argument("--glow-radius", type=float, default=4.0, help="size of the glow in pixels (default 4)")
     ap.add_argument("--font", help="bold TrueType/OpenType font for the name (default: MPC_TILE_FONT, else a system bold font)")
     ap.add_argument("--out", help="output folder (default: <project>/browser_images)")
+    ap.add_argument("--mpe", action=argparse.BooleanOptionalAction, default=None,
+                    help="the plugin supports MPE, so the MPC draws its MPE badge in the tile's top-right corner: keep "
+                         "the name clear of it and draw it in --preview (default: plugin.json \"supportsMPE\", or "
+                         "enableMpe() in src/)")
     ap.add_argument("--no-icon", action="store_true", help="do not write trackedit.png")
     ap.add_argument("--preview", metavar="PNG", help="also write the tile in a mock 4 x 4 Sounds mode grid, to judge it in context")
     args = ap.parse_args(argv)
@@ -586,8 +657,14 @@ def main(argv=None):
     if not font_path:
         note("no bold system font found; using Pillow's built-in font (pass --font for a better one)")
 
+    mpe = project.mpe if args.mpe is None else args.mpe
+    keep_clear = None
+    if mpe:
+        x, y, bw, bh = MPE_BADGE
+        keep_clear = tuple(v * SS for v in (x - MPE_CLEAR, y - MPE_CLEAR, bw + 2 * MPE_CLEAR, bh + 2 * MPE_CLEAR))
     tile = dim_and_soften(bg, dim, blur)
-    size, (cov_w, cov_h), nlines = draw_title(tile, name, font_path, text_colour, args.glow, args.glow_radius)
+    size, (cov_w, cov_h), nlines, ink = draw_title(tile, name, font_path, text_colour, args.glow, args.glow_radius,
+                                                   keep_clear)
     tile = round_corners(tile.resize((TILE_W, TILE_H), Image.LANCZOS), CORNER)
 
     os.makedirs(out, exist_ok=True)
@@ -597,6 +674,13 @@ def main(argv=None):
          % (tile_path, TILE_W, TILE_H, style, size, " on 2 lines" if nlines == 2 else "",
             round(cov_w * 100), round(cov_h * 100),
             ", " + os.path.basename(font_path) if font_path else ""))
+    if mpe:
+        if overlaps(ink, keep_clear):
+            note("WARNING: the name runs under the MPE badge the MPC draws in the tile's top-right corner "
+                 "(x %d-%d, y %d-%d); a shorter --name avoids it" % (MPE_BADGE[0], MPE_BADGE[0] + MPE_BADGE[2],
+                                                                    MPE_BADGE[1], MPE_BADGE[1] + MPE_BADGE[3]))
+        else:
+            note("MPE instrument: the name keeps clear of the MPE badge in the top-right corner")
     if size < 24:
         note("NOTE: the name had to shrink to %d px to fit; a shorter --name would be bigger and read better "
              "in the 4 x 4 grid" % size)
@@ -609,7 +693,7 @@ def main(argv=None):
         icon.save(icon_path, optimize=True)
         note("wrote %s (%dx%d)" % (icon_path, ICON, ICON))
     if args.preview:
-        make_preview(tile, args.preview, find_font(None, REGULAR_FONTS))
+        make_preview(tile, args.preview, find_font(None, REGULAR_FONTS), mpe=mpe)
         note("wrote %s (the tile in a mock Sounds mode grid)" % args.preview)
     return 0
 

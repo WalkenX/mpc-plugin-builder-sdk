@@ -12,6 +12,7 @@ Facts to keep in mind:
 - Files: `plugins/<Name>/browser_images/soundsmode.png` (270 × 110) and `trackedit.png` (64 × 64). `tools/build.py` copies them to `Plugin Skins/browser_images/`. Exact lower-case names; `.png` (or `.jpg`, no transparency).
 - A non-square tile is drawn **unscaled, filling the cell, with no name drawn over it**: the image must be exactly 270 × 110 and must contain the plugin name. A square image is drawn small beside the name (plainer; use only if the user wants that).
 - The icon is drawn unscaled, centred in the 194 × 70 TRACK EDIT button: 64 × 64, a circle, white arrow pointing right.
+- **MPE instruments** (`"supportsMPE": true` in `plugin.json`, `enableMpe()` in the code): the MPC draws an opaque white **MPE** pill, 42 × 22, over the tile's top-right corner (x 218–260, y 10–32), on top of your image. Keep the name and anything important out of about x 214–264, y 6–36. `make_tile.py` detects an MPE project and does this itself (`--mpe` / `--no-mpe` to override), and its `--preview` grid shows the badge. If the project has MPE but `plugin.json` lacks the key, add `"supportsMPE": true` to it: without it the MPC shows no badge.
 
 ## 1. Understand the plugin's identity
 
@@ -39,12 +40,13 @@ Always open and look at `soundsmode.png`, `trackedit.png` and the grid preview (
 
 - **Colourful and interesting?** Would it stand out among fifteen other tiles on a dark purple page? If it is grey or murky, raise the accent (`--accent`), lower `--dim`, or change the background.
 - **Represents the plugin?** Is it recognisably from this plugin's page and colour scheme? Does it say what kind of instrument it is?
+- **MPE badge clear?** For an MPE instrument, look at the preview: nothing important under the MPE pill in the top-right corner. The tool prints a WARNING if the name runs under it.
 - **Name clear and big?** Centred, covering roughly 60–80 % of the tile (about 160–215 of the 270 px across; a short name as tall as fits, up to about 75 px), readable at real size, with a soft dark glow, not a hard outline. The tool prints the coverage; if it notes the name is small, suggest a shorter display name to the user.
 - **Font with character?** Any font works if the name reads instantly at real size; a distinctive face that suits the plugin (script, stencil, retro, pixel, hand-lettered...) is encouraged over the default plain bold. Try `--font` with fonts the user has the right to use; avoid hairline weights and over-ornate faces.
 - **Not busy?** One idea, calm area behind the text. If controls or detail fight the name, raise `--blur`/`--dim`, `--zoom` in, or use `--style gradient`.
 - **Icon:** a recognisable detail of the plugin in its colours, arrow clearly visible.
 
-Try two or three variations (different style, accent, crop or font) when the first is not convincing, and show the user the best ones (the grid previews) to choose from. The tool's output is a solid default; when the plugin deserves more (a distinctive illustration, texture or lettering), compose the image yourself with Pillow in a short script under `build/` or the scratchpad: draw at 2× (540 × 220), keep the name centred and covering 60–80 % of the tile, with a blurred black copy behind it (radius 3–5 px, about 70 % opacity), round the corners by 4 px, scale down to exactly 270 × 110, save as PNG. Keep the icon in step with the tile.
+Try two or three variations (different style, accent, crop or font) when the first is not convincing, and show the user the best ones (the grid previews) to choose from. The tool's output is a solid default; when the plugin deserves more (a distinctive illustration, texture or lettering), compose the image yourself with Pillow in a short script under `build/` or the scratchpad: draw at 2× (540 × 220), keep the name centred and covering 60–80 % of the tile (for an MPE instrument, out of the badge's corner), with a blurred black copy behind it (radius 3–5 px, about 70 % opacity), round the corners by 4 px, scale down to exactly 270 × 110, save as PNG. Keep the icon in step with the tile.
 
 ## 4. Build and check
 

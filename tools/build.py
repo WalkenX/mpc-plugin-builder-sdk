@@ -1103,6 +1103,9 @@ def main(argv=None):
                 fh.write("\n")
             extras = list(desktop_libs) + (["supportsMPE"] if mpe_fix and mpe else [])
             log("  wrote plugin.json" + (" (with %s)" % ", ".join(extras) if extras else ""))
+            if mpe_fix and mpe and "supportsMPE" not in manifest:
+                log('  (the code calls enableMpe(): add "supportsMPE": true to the project\'s plugin.json too, '
+                    'so it says so where people look)')
         else:
             shutil.copyfile(os.path.join(project, "plugin.json"), os.path.join(out_dir, "plugin.json"))
             log("  copied plugin.json")

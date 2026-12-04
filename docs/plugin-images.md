@@ -56,6 +56,13 @@ The grid cells are 270 × 110 pixels, sized for the MPC's own tiles. When the pl
 
 The MPC's own tiles have rounded corners with a radius of about 4 pixels (transparent outside the curve), so a full tile with square corners looks slightly out of place among them.
 
+**MPE instruments get a badge over the tile.** When the plugin's `plugin.json` says `"supportsMPE": true`
+(`mpe.md`), the MPC draws an opaque white **MPE** pill, 42 × 22 pixels, over the top-right corner of the tile,
+10 pixels in from the top and right edges: x 218–260, y 10–32. It covers whatever is there, on your own image as
+on the plain tile. On an MPE instrument's tile keep the name and anything important out of that corner, with a
+few pixels to spare (about x 214–264, y 6–36). `tools/make_tile.py` does this by itself for an MPE project, and
+draws the badge in its `--preview` grid so you see the tile as the MPC shows it.
+
 ### Designing a good tile
 
 The tile is a small poster for the plugin. It sits in a 4 × 4 grid among fifteen others, on a dark purple background, on a screen that is often seen from an arm's length away and at an angle. It has to be recognisable at a glance and say something about the plugin's character.
@@ -76,6 +83,8 @@ The tile is a small poster for the plugin. It sits in a 4 × 4 grid among fiftee
 - Plugin name included in the image, centred, covering 60–80 % of the tile, in any readable font, with a soft dark glow.
 - Under 100 KB (a tile like this is usually 20–60 KB).
 - No important detail within 4 pixels of the edges (the corners are cut).
+- MPE instrument: nothing important in the top-right corner, about x 214–264, y 6–36, where the MPC draws its MPE
+  badge.
 
 ## The Track Edit icon
 
@@ -114,6 +123,11 @@ Other backgrounds:
 | `--background picture.png` | Your own picture (a screenshot of the plugin's page, artwork, a photo you may use), scaled to cover the tile. `--focus 0.5,0.3` picks the centre of the crop (fractions of the picture), `--zoom 1.5` goes closer. |
 
 Adjustments: `--name` (the text, if it should differ from `plugin.json`, for example a shorter form), `--theme` and `--accent AARRGGBB` (colours), `--dim 0..1` and `--blur <px>` (calm a busy background behind the name), `--glow 0..1` and `--glow-radius <px>` (the halo), `--text-colour AARRGGBB`, `--font Display.ttf` (any readable TrueType or OpenType font you have the right to use, and a characterful one is encouraged; the `MPC_TILE_FONT` environment variable sets a default). Without `--font` it uses a plain bold system font (Arial Bold, DejaVu Sans Bold, Liberation Sans Bold...). The name is sized to span up to 80 % of the tile's width and 70 % of its height, and a long name of several words is split over two lines when that makes it clearly bigger; the tool prints how much it covers, with a note if the name is too long to be big or too short to fill 60 % of the width. `--no-icon` leaves `trackedit.png` alone.
+
+For an MPE instrument (`"supportsMPE": true` in `plugin.json`, or `enableMpe()` in `src/`) the name keeps clear
+of the MPE badge's corner: if it would run under the badge, it is fitted below it or narrower than it, whichever
+leaves it bigger, and the tool says so. `--preview` then draws the badge on the tile. `--mpe` / `--no-mpe`
+override the detection.
 
 `make_tile.py` needs Pillow (`python3 -m pip install pillow`); it is the only SDK tool that does.
 

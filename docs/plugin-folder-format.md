@@ -85,7 +85,7 @@ A JSON object. Unknown keys are ignored, so you may add `description`, `author`,
 | `version` | no | string | Free text, e.g. `"1.0.0"`. |
 | `sdk-version` | no | string | The MPC Plugin SDK version the project was created with (from the SDK's `VERSION` file), e.g. `"1.2"`. Written by `tools/new_plugin.py`; informational, ignored by the MPC. |
 | `category` | no | string | Free text, e.g. `"Synth"`, `"Effect"`, `"Delay"`. |
-| `supportsMPE` | no | bool | `true` for an MPE instrument (`enableMpe()` in the code, see `mpe.md`): the MPC shows its MPE badge in the browser. `tools/build.py` writes it into the output `plugin.json` from the code. |
+| `supportsMPE` | no | bool | `true` for an MPE instrument (`enableMpe()` in the code): the MPC shows an **MPE** pill on its Sounds mode tile and "MPE" beside its name in the plugin browser. A JSON boolean, not a string. `tools/new_plugin.py --mpe` puts it in the project; `tools/build.py` writes the output `plugin.json` from the code and warns if the project disagrees. See `mpe.md` ("The MPE badge"). |
 | `shortName` | no (effects: recommended) | string | MPC Sample only: the name shown where there is little room, at most 12 characters. Default: the first 12 characters of `name`. |
 | `knobs` | no (effects: recommended) | array | MPC Sample only: what Knob FX knobs 1–3 control, as up to 3 `{"parameter": <0-based index>, "label": "<text>"}` objects. See `knob-fx.md`. |
 | `shiftKnobs` | no (effects: recommended) | array | MPC Sample only: what knobs 1–3 control while SHIFT is held, same format. See `knob-fx.md`. |
