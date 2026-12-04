@@ -602,6 +602,8 @@ class Renderer:
     def draw_image(self, canvas, path, folder, rect, label="", mode="stretch"):
         """mode: stretch (to the bounds), fit (scaled to fit, proportions kept, centred), own (own size from the
         top-left corner) or own_centred (own size, centred); "own" modes are clipped to the bounds."""
+        if path == "Invalid":           # the MPC's own name for "no picture": nothing is drawn
+            return
         img = self.image(path, folder)
         if img is None:
             self.problem('image "%s" not found (used by "%s")' % (path, label), rect)

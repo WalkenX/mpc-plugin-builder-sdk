@@ -671,6 +671,7 @@ def check_skins(rep, skins_dir, nparams):
                     check_text_over_buttons(rep, "TUI.json", page, "touch")
                     check_imageless_buttons(rep, "TUI.json", page)
                     check_desktop_image_sizes(rep, "TUI.json", page, skins_dir, "touch")
+                    check_pictures(rep, "TUI.json", page, skins_dir, "touch")
                     if len(tabs) > MAX_TABS:
                         rep.error("TUI.json: %d tabs; at most %d are supported" % (len(tabs), MAX_TABS))
                     seen = {}
@@ -693,7 +694,7 @@ def check_skins(rep, skins_dir, nparams):
                         m = PARAM_HANDLE_RE.search(v)
                         if m and nparams is not None and int(m.group(1)) >= nparams:
                             bad.append((path, v))
-                        if path.endswith(("/filmStrip", "/image", "/onImage", "/offImage")) and v:
+                        if path.endswith(("/filmStrip", "/image", "/onImage", "/offImage")) and v and v != "Invalid":
                             images.add(v)
                 if bad:
                     for path, v in bad[:10]:
@@ -1230,6 +1231,67 @@ def check_desktop_image_sizes(rep, fname, page, skins_dir, device="desktop"):
                                "; and %d more" % (len(found) - 8) if len(found) > 8 else ""))
 
 
+STRIP_MB_LIMIT = 12.0     # decoded size of one picture (width x height x 4 bytes); docs/ui-guide.md
+
+
+def check_pictures(rep, fname, page, skins_dir, device):
+    """Pictures that knobs and Image components draw:
+    - an empty name crashes the MPC: the MPC makes no painter for "" (it does for any other name, even of a
+      missing file, which then draws nothing), and a film-strip knob or an Image without one crashes when it is
+      drawn. "Invalid" is the firmware's own way of saying "no picture" and is safe;
+    - a film strip whose height is not a whole number of frames shows every frame cut off or shifted;
+    - the MPC keeps every picture decoded in memory, width x height x 4 bytes."""
+    empty, uneven, sizes = [], [], {}
+    for entries in _component_lists(page):
+        for e in entries:
+            if not isinstance(e, dict):
+                continue
+            cd = e.get("componentData") or {}
+            data = cd.get("data") if isinstance(cd.get("data"), dict) else {}
+            t = cd.get("type")
+            if t == "GuiKnob" or (t == "Knob" and data.get("knobType") == "FilmStrip"):
+                img, frames = data.get("filmStrip"), data.get("numFrames")
+            elif t == "Image":
+                img = data.get("image")
+                frames = data.get("numFrames") if data.get("imageType") == "FilmStrip" else 1
+            else:
+                continue
+            if not isinstance(img, str) or img == "Invalid":
+                continue
+            name = '"%s" (%s)' % (cd.get("name") or t, t)
+            if img == "":
+                empty.append(name)
+                continue
+            size = image_size(os.path.join(skins_dir, img))
+            if size is None:
+                continue
+            w, h = size[0], size[1]
+            if isinstance(frames, int) and not isinstance(frames, bool) and frames > 1 and h % frames:
+                uneven.append("%s: %s is %d px tall, not a whole number of %d frames (%.2f px each)"
+                              % (name, img, h, frames, h / float(frames)))
+            sizes[img] = w * h * 4 / 1e6
+    if empty:
+        empty = sorted(set(empty))
+        rep.error("%s: %d control%s with an empty picture name (\"\"): %s%s. %s when %s drawn: the MPC makes no "
+                  "painter for an empty name. For no picture use \"Invalid\" (or a fully transparent picture)"
+                  % (fname, len(empty), "" if len(empty) == 1 else "s", "; ".join(empty[:8]),
+                     "; and %d more" % (len(empty) - 8) if len(empty) > 8 else "",
+                     "This crashes the MPC" if device == "touch" else "This can crash the MPC software",
+                     "it is" if len(empty) == 1 else "they are"))
+    for u in sorted(set(uneven)):
+        rep.warn("%s: film strip %s: every frame will look cut off or shifted. Make numFrames match the picture"
+                 % (fname, u))
+    big = sorted((mb, img) for img, mb in sizes.items() if mb > STRIP_MB_LIMIT)
+    if big:
+        rep.warn("%s: %d picture%s over %d MB once decoded (the MPC keeps them in memory: width x height x 4 bytes): "
+                 "%s. Use fewer or smaller frames (docs/ui-guide.md)"
+                 % (fname, len(big), "" if len(big) == 1 else "s", STRIP_MB_LIMIT,
+                    ", ".join("%s %.1f MB" % (img, mb) for mb, img in reversed(big))))
+    if sizes:
+        rep.ok("%s: pictures take %.0f MB decoded in all (%d file%s)"
+               % (fname, sum(sizes.values()), len(sizes), "" if len(sizes) == 1 else "s"))
+
+
 def gui_roles(name, files, kind):
     """What the desktop uses a GUI layout file for: the plugin window and/or the Program Edit panel
     (instruments only). GUI.json is the fallback for whichever specific file is absent."""
@@ -1280,6 +1342,7 @@ def check_gui_skins(rep, skins_dir, nparams, kind):
         check_covered_controls(rep, name, page)
         check_text_over_buttons(rep, name, page, "desktop")
         check_desktop_image_sizes(rep, name, page, skins_dir)
+        check_pictures(rep, name, page, skins_dir, "desktop")
         known, missing, images = load_component_defs(path)
         for m in missing:
             rep.warn("%s: importFiles entry %s does not exist (the desktop silently ignores it, so components "

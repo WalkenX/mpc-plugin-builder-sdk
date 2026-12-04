@@ -234,7 +234,7 @@ class Layout:
         return [self._entry("value", "Label", data, (x, y, w, h), self._bound(param), when, True)]
 
     def rect(self, x, y, w, h, colour, when=None):
-        return [self._entry("rect", "Image", {"version": 2, "imageType": "Regular", "colour": colour, "image": ""},
+        return [self._entry("rect", "Image", {"version": 2, "imageType": "Regular", "colour": colour, "image": "Invalid"},
                            (x, y, w, h), None, when)]
 
     def image(self, path, x, y, w, h, when=None):
