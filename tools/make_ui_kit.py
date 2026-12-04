@@ -24,6 +24,8 @@ Assets written to <dir> (see ui-kit/README.md for pictures and how to use each o
     tab_on.png / tab_off.png                160 x 56              desktop tab / page button: put a Text Label under it;
                                                                   on = accent tint + underline, off = transparent
     more_on.png / more_off.png              48 x 32               "..." button that opens a section's detail panel
+    hit_area.png                            8 x 8                 fully transparent: the images of an invisible button
+                                                                  laid over a button and its caption
     kit.json                                manifest: sizes, frame counts, theme colours
 
   The MPE settings page (tools/gen_ui.py draws it for MPE plugins; gui_builder.mpe_popup() for the desktop).
@@ -52,7 +54,7 @@ import struct
 import sys
 import zlib
 
-KIT_VERSION = 6
+KIT_VERSION = 7
 
 # --------------------------------------------------------------------------------------------
 # Colours
@@ -652,6 +654,9 @@ def asset_table():
     t["tab_off"] = (lambda th: render_tab(th, False)[0], (160, 56), 1)
     t["more_on"] = (lambda th: render_more(th, True)[0], (48, 32), 1)
     t["more_off"] = (lambda th: render_more(th, False)[0], (48, 32), 1)
+    # A fully transparent picture for invisible buttons laid over a button and its caption. A touch Button with no
+    # images is not invisible: it draws a default outlined box with its name in it.
+    t["hit_area"] = (lambda th: [bytes(8 * 4) for _ in range(8)], (8, 8), 1)
     t.update(mpe_assets())
     return t
 

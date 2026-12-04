@@ -131,7 +131,8 @@ over it, makes that part of the button dead; a caption across the middle of a sm
 to click. Either place the caption before the button, with button art that is transparent where the caption shows
 (the kit's tab art; `gui_builder.tabs()` and `segmented()` do this), or, when the button's art is opaque, draw the
 button, then its caption, then an invisible button over both: a `GuiButton` bound like the first one, with
-`"onImage": ""` and `"offImage": ""`, which draws nothing and takes every click in its bounds (`gui_builder`'s MPE
+`"onImage": "hit_area.png"` and `"offImage": "hit_area.png"` (the kit's fully transparent picture), which draws
+nothing and takes every click in its bounds (`gui_builder`'s MPE
 button, Param Lock and zone buttons do this). `tools/validate.py` reports captions and pictures placed over buttons.
 
 **Pages.** For big plugins. A header row that is always visible holds the title, the page buttons and global
@@ -326,7 +327,7 @@ build) warns about both.
 | Key | Values | Meaning |
 | --- | --- | --- |
 | `version` | `1` or `2`; use `2` | Version 2 adds `gestureBehaviour`. |
-| `onImage`, `offImage` | image paths | Drawn when the button is on / off, at their own size (on: centred; off: from the top-left corner), not scaled: make them exactly the button's size. `""` for none (an invisible button, below). |
+| `onImage`, `offImage` | image paths | Drawn when the button is on / off, at their own size (on: centred; off: from the top-left corner), not scaled: make them exactly the button's size. `hit_area.png` (the kit's transparent picture) for an invisible button (below); not `""`, which the touch screen draws as a box with the button's name. |
 | `numButtonsInGroup` | `1`, or the number of choices | `1`: a toggle for a bool parameter (on = 1). More: the parameter is split into that many steps and this button selects one. |
 | `buttonId` | `1` for a toggle; `0` to `n - 1` in a group | The step this button selects; it is lit while the parameter is at that step. |
 | `gestureBehaviour` | `"Instant"`, `"Hold"` | `Hold` keeps the automation gesture open while the mouse is down. |

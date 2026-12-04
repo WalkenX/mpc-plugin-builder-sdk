@@ -436,8 +436,7 @@ class Layout:
                            % ", ".join(missing))
 
     def _button(self, name, param_or_handle, x, y, w, h, on_image, off_image, button_id=1, n=1, when=None):
-        """A GuiButton bound to a parameter (by name) or to a handle string ("Local/2/mpe"). Empty image names make
-        an invisible button (_hit())."""
+        """A GuiButton bound to a parameter (by name) or to a handle string ("Local/2/mpe")."""
         self.images.update(i for i in (on_image, off_image) if i)
         data = {"version": 2, "onImage": on_image, "offImage": off_image, "buttonId": button_id,
                 "numButtonsInGroup": n, "handleName": "Data", "gestureBehaviour": "Instant"}
@@ -449,8 +448,10 @@ class Layout:
     def _hit(self, name, param_or_handle, x, y, w, h, button_id=1, n=1, when=None):
         """An invisible button, placed AFTER a button's picture and caption. Every entry takes the clicks inside its
         rectangle and a later entry is on top, so a caption (a Label) or lamp drawn over a button makes that part of
-        it dead; this one, over both, takes the clicks for the whole button."""
-        return self._button(name + " (click)", param_or_handle, x, y, w, h, "", "", button_id, n, when)
+        it dead; this one, over both, takes the clicks for the whole button. Its images are the kit's transparent
+        hit_area.png (a button with no images at all draws a default box with its name on the MPC's touch screen)."""
+        return self._button(name + " (click)", param_or_handle, x, y, w, h, "hit_area.png", "hit_area.png",
+                            button_id, n, when)
 
     def _lamp(self, param, x, y, size=16, when=None):
         """The kit's two-frame lamp (mpe_led.png), lit while a switch is on."""

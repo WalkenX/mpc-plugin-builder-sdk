@@ -991,8 +991,10 @@ Third of a four-way radio group (waveform `Square`):
 
 Binds to: one parameter handle (shared by all buttons of a group). Images are
 centred in the entry's bounds at their native size (the firmware does not scale
-them), so size the entry to the image. An empty `onImage` and `offImage` (`""`)
-make an invisible button: it draws nothing and takes every tap in its bounds.
+them), so size the entry to the image. A button needs both images: without one
+(`""`) it is drawn as a default outlined box with its entry name in it. For an
+invisible button use a fully transparent picture, the kit's `hit_area.png`: it
+draws nothing and the button takes every tap in its bounds.
 
 #### Buttons with captions
 
@@ -1006,7 +1008,9 @@ leaves only its edges to tap. Either:
   transparent where the caption shows; or
 - draw the button (its images show the state), then the caption, then an
   **invisible button over both**: bound and numbered like the first, with
-  `"onImage": ""` and `"offImage": ""`. It may be a little larger than the
+  `"onImage": "hit_area.png"` and `"offImage": "hit_area.png"` (the kit's
+  transparent picture; never `""`, which draws a box with the button's name).
+  It may be a little larger than the
   picture, for an easier target, as long as it stays clear of other controls.
 
 The generated pages do the second (the MPE button, Param Lock, the zone and

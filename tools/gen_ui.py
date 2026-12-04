@@ -578,12 +578,16 @@ def button_data(on_image, off_image, button_id, group_size):
                ("numButtonsInGroup", group_size), ("handleName", "Data"), ("gestureBehaviour", "Instant"))
 
 
+HIT_IMAGE = "hit_area.png"      # the kit's fully transparent picture
+
+
 def hit_button(name, button_id, group_size, bounds, remap=(), invalidating=None, show_invalid="Show"):
-    """An invisible button (no images) placed LAST over a button and its caption. Every entry takes the taps inside
-    its rectangle, and a later entry is on top of an earlier one, so a Label (or Image) drawn over a button makes
-    that part of the button dead. The visible button and its text go first; this takes the taps for both."""
-    return entry(name, "Button", button_data("", "", button_id, group_size), bounds, "No", show_invalid, "Always",
-                 remap, invalidating)
+    """An invisible button placed LAST over a button and its caption. Every entry takes the taps inside its
+    rectangle, and a later entry is on top of an earlier one, so a Label (or Image) drawn over a button makes that
+    part of the button dead. The visible button and its text go first; this takes the taps for both. Its images are
+    the kit's transparent hit_area.png: a touch Button with no images draws a default box with its name in it."""
+    return entry(name, "Button", button_data(HIT_IMAGE, HIT_IMAGE, button_id, group_size), bounds, "No", show_invalid,
+                 "Always", remap, invalidating)
 
 
 def label_data(label_type, colour, height=30.0, justification="left", text=None, weight="Regular"):

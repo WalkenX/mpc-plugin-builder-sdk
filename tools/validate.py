@@ -669,6 +669,7 @@ def check_skins(rep, skins_dir, nparams):
                     check_bindings(rep, "TUI.json", page)
                     check_text_styles(rep, "TUI.json", tui)
                     check_text_over_buttons(rep, "TUI.json", page, "touch")
+                    check_imageless_buttons(rep, "TUI.json", page)
                     check_desktop_image_sizes(rep, "TUI.json", page, skins_dir, "touch")
                     if len(tabs) > MAX_TABS:
                         rep.error("TUI.json: %d tabs; at most %d are supported" % (len(tabs), MAX_TABS))
@@ -1108,6 +1109,25 @@ def _buttons_inside(defs, type_, x, y, seen=()):
     return out
 
 
+def check_imageless_buttons(rep, fname, page):
+    """On the MPC's touch screen a Button with no image draws a default outlined box with its entry name in it,
+    so an "invisible" button must use a transparent picture (the kit's hit_area.png), not an empty name."""
+    found = []
+    for entries in _component_lists(page):
+        for e in entries:
+            cd = (e.get("componentData") or {}) if isinstance(e, dict) else {}
+            data = cd.get("data") if isinstance(cd.get("data"), dict) else {}
+            if cd.get("type") == "Button" and (not data.get("onImage") or not data.get("offImage")):
+                found.append(cd.get("name") or "Button")
+    if found:
+        found = sorted(set(found))
+        rep.warn('%s: %d button%s without an image draw%s a box with %s name on the MPC: %s%s. For an invisible '
+                 'button use the kit\'s transparent "hit_area.png" as onImage and offImage'
+                 % (fname, len(found), "" if len(found) == 1 else "s", "s" if len(found) == 1 else "",
+                    "its" if len(found) == 1 else "their", "; ".join('"%s"' % f for f in found[:8]),
+                    "; and %d more" % (len(found) - 8) if len(found) > 8 else ""))
+
+
 def check_text_over_buttons(rep, fname, page, device):
     """Every entry takes the taps / clicks inside its rectangle (a Label and an Image too, even where they draw
     nothing) and a later entry is on top of an earlier one. So a caption or picture placed AFTER a button, over it,
@@ -1159,8 +1179,8 @@ def check_text_over_buttons(rep, fname, page, device):
         return
     found = sorted(set(found))
     rep.warn('%s: %d %s placed over a button take%s its %s, so that part of the button does nothing: %s%s. Place the '
-             'caption or picture before the button, or add an invisible button (empty onImage and offImage) after '
-             'both (docs/ui-reference.md "Buttons with captions")'
+             'caption or picture before the button, or add an invisible button after both, with onImage and offImage '
+             '"hit_area.png", the kit\'s transparent picture (docs/ui-reference.md "Buttons with captions")'
              % (fname, len(found), "caption or picture" if len(found) == 1 else "captions or pictures",
                 "s" if len(found) == 1 else "", "taps" if device == "touch" else "clicks",
                 "; ".join('"%s" over "%s"' % f for f in found[:8]),
@@ -1193,7 +1213,7 @@ def check_desktop_image_sizes(rep, fname, page, skins_dir, device="desktop"):
                 imgs, frames = [data.get("image")], 1        # (a film strip's frame is stretched to the bounds)
             else:
                 continue
-            for img in sorted({i for i in imgs if isinstance(i, str) and i}):
+            for img in sorted({i for i in imgs if isinstance(i, str) and i and i != "hit_area.png"}):
                 size = image_size(os.path.join(skins_dir, img))
                 if size is None:
                     continue

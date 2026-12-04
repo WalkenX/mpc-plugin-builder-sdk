@@ -61,7 +61,8 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 - Buttons with a caption on them could be hard or impossible to press, on the MPC and in the desktop software,
   because the caption took the taps. This affected the 2-, 3- and 4-way switches on generated screens and the MPE
   settings (the MPE button, Param Lock, the zone and octave buttons). They now take taps and clicks over their
-  whole area, and the MPE button a little beyond it. The build now warns about captions laid over buttons.
+  whole area, and the MPE button a little beyond it. The build now warns about captions laid over buttons, and
+  about buttons with no picture, which the MPC draws as a box with the button's name.
 - Pictures in a desktop plugin window could look cut off or out of place, because the desktop software draws
   button pictures at their own size, not stretched to the button. Tabs, choice buttons and the MPE pop-up now use
   pictures made at exactly the size they are shown at, and the build warns about pictures of the wrong size. The

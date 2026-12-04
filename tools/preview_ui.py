@@ -543,6 +543,14 @@ class Renderer:
             n = int(data.get("numButtonsInGroup") or 1)
             on = (el.value >= 0.5) if n <= 1 else (el.step(n) == int(data.get("buttonId", 0)))
             img = data.get("onImage") if on else data.get("offImage")
+            if not img and ctype == "Button":
+                # The touch screen draws a button without an image as an outlined box with the entry's name.
+                d.rectangle([x, y, x + w - 1, y + h - 1], outline=(200, 200, 205, 255), width=2)
+                self.text(canvas, label, {"font": {"name": "Roboto", "style": "Regular", "height": min(22, h * 0.5)},
+                                          "colour": "ffc8c8cd", "justification": "horizontallyCentred verticallyCentred"},
+                          rect, label, check=False)
+                self.problem('button "%s" has no image, so the MPC draws a box with its name: use the kit\'s '
+                             'transparent hit_area.png for an invisible button' % label, rect)
             if img:
                 # Both at their own size, not scaled: touch centred; desktop the "on" image centred and the "off"
                 # image from the top-left corner (as the MPC software draws them).
