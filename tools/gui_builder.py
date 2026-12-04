@@ -52,8 +52,11 @@ KIT = {   # UI kit images (tools/make_ui_kit.py): file, frame size, frames
 
 class Layout:
     def __init__(self, params_json, accent="ffd31145", text="ffe6e6e6", dim="ff9a9a9e", background="ff141415",
-                 panel="ff232325", rule="ff3a3a3c", font="Titillium Web"):
-        """accent: headings, selected tabs and segments, the kit's arcs; text: values; dim: control names."""
+                 panel="ff232325", rule="ff3a3a3c", font="Titillium Web", kit=None):
+        """accent: headings, selected tabs and segments, the kit's arcs; text: values; dim: control names.
+        kit: the UI kit colours for the tab, "..." and button art made at other sizes (_art()): a theme name or
+        {"theme": .., "accent": ..} as in ui.json. By default the project's own: the "kit" of its ui.json (or
+        mpe_ui.json), found from params_json (<project>/build/params.json); without one, `accent`."""
         with open(params_json, encoding="utf-8") as f:
             self.params = json.load(f)["params"]
         self.by_name = {p["name"]: p for p in self.params}
@@ -65,7 +68,70 @@ class Layout:
         self.images = set()
         self.kit = dict(KIT)    # film strips by kind; add_strip() adds your own
         self.stepped = {}       # parameter index -> value names, for whole-number parameters shown as drop-downs
+        self.sized = {}         # image file -> (kit art, on, w, h): kit button art drawn by save() at a size of its own
+        self.kit_spec = kit if kit is not None else self._project_kit(params_json)
         self._n = 0
+
+    # ---- kit button art at the size it is used ---------------------------------------------
+    # The desktop draws a button's images at their own size, not scaled to the button (the "on" image centred, the
+    # "off" image from the top-left corner), so a picture that is not exactly the button's size looks cut off or
+    # out of place. Kit art (tabs, "..." buttons, plain buttons) is therefore made at the size each button is placed
+    # at: the kit's own file at its own size, otherwise <art>_<on|off>_<w>x<h>.png, which save() draws next to the
+    # layout file in the project's kit colours (Layout(kit=...)).
+    KIT_ART = {"tab": (160, 56), "more": (48, 32), "button": None}
+
+    def _art(self, art, on, w, h):
+        w, h = int(round(w)), int(round(h))
+        state = "on" if on else "off"
+        if self.KIT_ART.get(art) == (w, h):
+            return "%s_%s.png" % (art, state)
+        name = "%s_%s_%dx%d.png" % (art, state, w, h)
+        self.__dict__.setdefault("sized", {})[name] = (art, on, w, h)     # (layout subclasses made before "sized")
+        return name
+
+    @staticmethod
+    def _project_kit(params_json):
+        """The "kit" of the project's ui.json, or of mpe_ui.json (a hand-written skin), or None."""
+        project = os.path.dirname(os.path.dirname(os.path.abspath(params_json)))
+        for name in ("ui.json", "mpe_ui.json"):
+            try:
+                with open(os.path.join(project, name), encoding="utf-8") as f:
+                    spec = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if isinstance(spec, dict) and spec.get("kit") is not None:
+                return spec["kit"]
+        return None
+
+    def write_art(self, out_dir, only=None):
+        """Draw the kit art this layout made at sizes of its own (tab_on_120x48.png, ...) into out_dir. save() does
+        this by itself; call it when you write the layout JSON yourself (pieces of this layout in a hand-written
+        file). only: the image names to draw (by default all)."""
+        self._render_sized(out_dir, only)
+
+    def _render_sized(self, out_dir, only=None):
+        if not getattr(self, "sized", None):
+            return
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "_gui_builder_kit", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_ui_kit.py"))
+        kit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kit)
+        spec = getattr(self, "kit_spec", None)
+        spec = {"theme": spec} if isinstance(spec, str) else (spec if isinstance(spec, dict) else {})
+        theme = spec.get("theme") if spec.get("theme") in kit.THEMES else "mpc-red"
+        accent = spec.get("accent") or (kit.THEMES[theme] if spec.get("theme") in kit.THEMES else self.accent)
+        th = kit.make_theme(theme, accent=accent)
+        for name, (art, on, w, h) in sorted(self.sized.items()):
+            if only is not None and name not in only:
+                continue                    # replaced by the layout's own art after it was placed
+            if art == "tab":
+                rows = kit.render_tab(th, on, w, h)[0]
+            elif art == "more":
+                rows = kit.render_more(th, on, w, h)[0]
+            else:
+                rows = kit.render_button(th, on, w, h, led=False)[0]
+            kit.write_png(os.path.join(out_dir, name), w, rows)
 
     def add_strip(self, kind, path, w, h, frames=127):
         """Register your own knob or fader film strip (vertical, frame 0 = minimum at the top, each frame w x h,
@@ -253,12 +319,12 @@ class Layout:
         return self._title(param, label, x, y, w, when) + self.combo(param, x, y + 64, w, 44, when)
 
     def segmented(self, param, x, y, seg_w=None, seg_h=40, labels=None, when=None, title=True, label=None,
-                  columns=None, gap=0, on_image="tab_on.png", off_image="tab_off.png"):
+                  columns=None, gap=0, on_image=None, off_image=None):
         """A choice/bool parameter as segments: click one to select it. In a row by default (2 to 5 choices);
         columns=1 stacks them in a column and columns=2, 3, ... makes a grid, which takes up to 12 choices
         (a waveform or filter-type picker). gap: pixels between segments. on_image/off_image: your own button
         art (drawn at its own size: make it seg_w x seg_h; the off image should be transparent where the
-        choice's name shows through)."""
+        choice's name shows through). By default the kit's tab art, made at seg_w x seg_h."""
         ch = labels or self.choices(param)
         n = len(ch)
         cols = n if columns is None else max(1, min(int(columns), n))
@@ -270,6 +336,8 @@ class Layout:
         rows = (n + cols - 1) // cols
         seg_w = seg_w or ({2: 122, 3: 80, 4: 66, 5: 56}[n] if columns is None else 122)
         width, height = cols * seg_w + (cols - 1) * gap, rows * seg_h + (rows - 1) * gap
+        on_image = on_image or self._art("tab", True, seg_w, seg_h)
+        off_image = off_image or self._art("tab", False, seg_w, seg_h)
         self.images.update((on_image, off_image))
         out = self._title(param, label, x, y, width, when, "left verticallyCentred") if title else []
         top = y + (40 if title else 0)
@@ -296,14 +364,17 @@ class Layout:
             out += self.rect(x + 20, y + 52, w - 40, 2, self.rule_colour, when)
         return out
 
-    def tabs(self, selector, labels, x, y, w=160, h=56, when=None, on_image="tab_on.png", off_image="tab_off.png",
+    def tabs(self, selector, labels, x, y, w=160, h=56, when=None, on_image=None, off_image=None,
              vertical=False, gap=0):
         """Tab buttons that switch content: a UI-only selector Local/<n>/<selector> (not saved, not automatable).
         Show content per tab with group(..., when=L.on_tab(selector, i)). on_image/off_image: your own tab art,
-        w x h (the off image transparent where the caption shows through). A label of None draws no caption, for
-        tab images that carry their own text or icon. vertical=True stacks the tabs down the left of a section."""
+        w x h (the off image transparent where the caption shows through); by default the kit's, made at w x h.
+        A label of None draws no caption, for tab images that carry their own text or icon. vertical=True stacks
+        the tabs down the left of a section."""
         n = len(labels)
         self.locals[selector] = n
+        on_image = on_image or self._art("tab", True, w, h)
+        off_image = off_image or self._art("tab", False, w, h)
         self.images.update((on_image, off_image))
         out = []
         for i, lab in enumerate(labels):
@@ -317,10 +388,13 @@ class Layout:
                                    None, when))
         return out
 
-    def more_button(self, selector, x, y, when=None, on_image="more_on.png", off_image="more_off.png", w=48, h=32):
+    def more_button(self, selector, x, y, when=None, on_image=None, off_image=None, w=48, h=32):
         """A '...' toggle (selector with 2 states): show the compact content with on_tab(selector, 0) and the
-        detail content with on_tab(selector, 1), in the same area. on_image/off_image: your own art, w x h."""
+        detail content with on_tab(selector, 1), in the same area. on_image/off_image: your own art, w x h
+        (by default the kit's, made at w x h)."""
         self.locals[selector] = 2
+        on_image = on_image or self._art("more", True, w, h)
+        off_image = off_image or self._art("more", False, w, h)
         self.images.update((on_image, off_image))
         data = {"version": 2, "onImage": on_image, "offImage": off_image, "buttonId": 1,
                 "numButtonsInGroup": 1, "handleName": "Local/2/%s" % selector, "gestureBehaviour": "Instant"}
@@ -362,14 +436,21 @@ class Layout:
                            % ", ".join(missing))
 
     def _button(self, name, param_or_handle, x, y, w, h, on_image, off_image, button_id=1, n=1, when=None):
-        """A GuiButton bound to a parameter (by name) or to a handle string ("Local/2/mpe")."""
-        self.images.update((on_image, off_image))
+        """A GuiButton bound to a parameter (by name) or to a handle string ("Local/2/mpe"). Empty image names make
+        an invisible button (_hit())."""
+        self.images.update(i for i in (on_image, off_image) if i)
         data = {"version": 2, "onImage": on_image, "offImage": off_image, "buttonId": button_id,
                 "numButtonsInGroup": n, "handleName": "Data", "gestureBehaviour": "Instant"}
         if isinstance(param_or_handle, str) and param_or_handle.startswith("Local/"):
             data["handleName"] = param_or_handle
             return [self._entry(name, "GuiButton", data, (x, y, w, h), None, when)]
         return [self._entry(name, "GuiButton", data, (x, y, w, h), self._bound(param_or_handle), when, True)]
+
+    def _hit(self, name, param_or_handle, x, y, w, h, button_id=1, n=1, when=None):
+        """An invisible button, placed AFTER a button's picture and caption. Every entry takes the clicks inside its
+        rectangle and a later entry is on top, so a caption (a Label) or lamp drawn over a button makes that part of
+        it dead; this one, over both, takes the clicks for the whole button."""
+        return self._button(name + " (click)", param_or_handle, x, y, w, h, "", "", button_id, n, when)
 
     def _lamp(self, param, x, y, size=16, when=None):
         """The kit's two-frame lamp (mpe_led.png), lit while a switch is on."""
@@ -383,19 +464,27 @@ class Layout:
         header. Sets the selector Local/2/<selector> to 1 (the pop-up's close button sets it back to 0)."""
         self._mpe_check()
         self.locals[selector] = 2
-        out = self._button("MPE", "Local/2/%s" % selector, x, y, w, h, "mpe_open_on.png", "mpe_open_off.png", 1, 2, when)
+        out = self.image(self._art("button", False, w, h), x, y, w, h, when=when)
         out += self._lamp(self.MPE["on"], x + 14, y + (h - 16) / 2.0, when=when)
         out += self.text("MPE", x + 40, y, w - 48, h, 24, self.text_colour, "Bold", when=when)
+        out += self._hit("MPE", "Local/2/%s" % selector, x, y, w, h, 1, 2, when)
         return out
 
+    MPE_DIM = "b2161516"        # the cover over switched-off settings (the kit's mpe_dim colour)
+
+    def _dimmer(self, name, param, x, y, w, h):
+        """A translucent cover shown while a switch is off; a click on it turns the switch on."""
+        off = self.when(param, 0)
+        return self.rect(x, y, w, h, self.MPE_DIM, off) + self._hit(name, param, x, y, w, h, 1, 1, off)
+
     def mpe_popup(self, window_w, window_h, selector="mpe", width=880):
-        """The MPE settings as a pop-up over the whole window: MPE on/off; MIDI Settings (Param Lock, Lower / Upper
-        Zone, Channels, Bend Range +/-); MPE Performance (Param Lock; Press and Slide, each with Dest. and Depth when
-        the plugin has destinations to choose from; Arp Press, Arp Slide and Arp Bend to Octave for plugins with an
-        arpeggiator). Everything below the MPE switch is dimmed while MPE is off, and a row's Dest. / Depth while its
-        switch is off. Shown while Local/2/<selector> is 1 (mpe_button() sets it): put it LAST in the root list so it
-        is drawn on top. The full-window backdrop dims the window and takes its clicks; the X closes the pop-up.
-        window_w, window_h: the window's design size (as given to save())."""
+        """The MPE settings as a pop-up over the whole window: MIDI Settings (MPE on/off and Param Lock, which keeps
+        both; Lower / Upper Zone, Channels, Bend Range +/-); MPE Performance (Param Lock; Press and Slide, each with
+        Dest. and Depth when the plugin has destinations to choose from; Arp Press, Arp Slide and Arp Bend to Octave
+        for plugins with an arpeggiator). Everything under the MIDI Settings heading is dimmed while MPE is off, and
+        a block's Dest. / Depth while its switch is off. Shown while Local/2/<selector> is 1 (mpe_button() sets it):
+        put it LAST in the root list so it is drawn on top. The full-window backdrop dims the window and takes its
+        clicks; the X closes the pop-up. window_w, window_h: the window's design size (as given to save())."""
         self._mpe_check()
         if selector not in self.locals:
             raise KeyError("call mpe_button(..., selector=%r) before mpe_popup()" % selector)
@@ -403,23 +492,31 @@ class Layout:
         box = "ff303034"
         m = 28
         sub = []
-        # MPE on/off, close
-        sub += self.toggle(P["on"], m, 20)
-        sub += self.text("MPE", m + 84, 8, 300, 56, 36, self.text_colour, "Bold")
+        # Title and close
+        sub += self.text("MPE", m, 8, 300, 56, 36, self.text_colour, "Bold")
         sub += self._button("close", "Local/2/%s" % selector, W - m - 48, 12, 48, 48, "mpe_close.png",
                             "mpe_close.png", 0, 2)
         sub += self.rect(m, 76, W - 2 * m, 2, self.rule_colour)
-        body_top = 80
-        # MIDI Settings: the zone as a boxed pair of buttons on the left, Channels and Bend Range on the right
-        sub += self.text("MIDI Settings", m, 88, 400, 54, 28, self.text_colour, "SemiBold")
-        sub += self._lock(P["lock"], W - m - 205, 88)
+        # MIDI Settings: MPE On and the Param Lock (which keeps MPE On too) in the heading row; the zone as a boxed
+        # pair of buttons on the left, Channels and Bend Range on the right
+        sub += self.text("MIDI Settings", m, 88, 300, 54, 28, self.text_colour, "SemiBold")
+        lock_x = W - m - 205
+        sub += self.text("MPE On", lock_x - 24 - 64 - 12 - 140, 88, 140, 54, 24, self.text_colour, "SemiBold",
+                         just="right verticallyCentred")
+        sub += self.toggle(P["on"], lock_x - 24 - 64, 99)
+        sub += self._lock(P["lock"], lock_x, 88)
+        body_top = 146
         zone = self.choices(P["zone"])
         sub += self.rect(m, 150, 372, 124, box)
-        for i, label in enumerate(("Lower Zone", "Upper Zone")[:len(zone)]):
+        labels = ("Lower Zone", "Upper Zone")[:len(zone)]
+        for i in range(len(labels)):
             sub += self._button("zone %d" % i, P["zone"], m + 8, 157 + i * 56, 356, 54, "mpe_zone_on.png",
                                 "mpe_zone_off.png", i, len(zone))
+        for i, label in enumerate(labels):
             sub += self.text(label, m + 8, 157 + i * 56, 356, 54, 24, self.text_colour, "SemiBold",
                              just="horizontallyCentred verticallyCentred")
+        for i in range(len(labels)):
+            sub += self._hit("zone %d" % i, P["zone"], m + 8, 157 + i * 56, 356, 54, i, len(zone))
         rx = m + 372 + 24
         for i, (label, key) in enumerate((("Channels", "channels"), ("Bend Range +/-", "bend"))):
             ry = 150 + i * 66
@@ -461,22 +558,24 @@ class Layout:
                 sub += self.value(depth, bx + 296, fy, bw - 306, 52, just="right verticallyCentred")
                 bottom = fy + 52
             if dest or depth:
-                sub += self._button(title + " off", on, bx, by + 52, bw, bottom - by - 52, "mpe_dim_row.png",
-                                    "mpe_dim_row.png", 1, 1, when=self.when(on, 0))
+                sub += self._dimmer(title + " off", on, bx, by + 52, bw, bottom - by - 52)
         y += ((len(rows) + 1) // 2) * (bh + 16)
         if P["arpBend"] in self.by_name:
             labels = ("Off", "1 Oct Max", "2 Oct Max")
-            sub += self.text("Arp Bend to Octave", m, y, 330, 56, 26, self.text_colour)
-            sw = (W - m - (m + 340)) / 3.0
+            sw, sh = 168, 52                     # the kit's mpe_octd_on/off, drawn at their own size
+            x0 = W - m - 3 * sw - 2 * 4
+            sub += self.text("Arp Bend to Octave", m, y, x0 - m - 8, 56, 26, self.text_colour)
+            for i in range(3):
+                sub += self._button("bend %d" % i, P["arpBend"], x0 + i * (sw + 4), y + 2, sw, sh, "mpe_octd_on.png",
+                                    "mpe_octd_off.png", i, 3)
             for i, label in enumerate(labels):
-                sub += self._button("bend %d" % i, P["arpBend"], m + 340 + i * sw, y + 2, sw - 4, 52, "mpe_oct_on.png",
-                                    "mpe_oct_off.png", i, 3)
-                sub += self.text(label, m + 340 + i * sw, y + 2, sw - 4, 52, 24, self.text_colour, "SemiBold",
+                sub += self.text(label, x0 + i * (sw + 4), y + 2, sw, sh, 24, self.text_colour, "SemiBold",
                                  just="horizontallyCentred verticallyCentred")
+            for i in range(3):
+                sub += self._hit("bend %d" % i, P["arpBend"], x0 + i * (sw + 4), y + 2, sw, sh, i, 3)
             y += 68
         H = y + 8
-        sub += self._button("MPE off", P["on"], 4, body_top, W - 8, H - body_top - 4, "mpe_dim_perf.png", "mpe_dim_perf.png",
-                            1, 1, when=self.when(P["on"], 0))
+        sub += self._dimmer("MPE off", P["on"], 4, body_top, W - 8, H - body_top - 4)
         if H > window_h - 16 or W > window_w - 16:
             raise ValueError("the MPE pop-up (%d x %d design px) does not fit the %d x %d window: make the window larger"
                              % (W, H, window_w, window_h))
@@ -485,9 +584,11 @@ class Layout:
                           colour="b4000000")
 
     def _lock(self, param, x, y):
-        """A "Param Lock" button (padlock; lit while presets keep these settings)."""
+        """A "Param Lock" switch (padlock; lit while presets keep these settings): the picture, its caption, and
+        an invisible button over both, so a click anywhere on it switches it."""
         return (self._button("Param Lock", param, x, y, 205, 54, "mpe_lock_on.png", "mpe_lock_off.png") +
-                self.text("Param Lock", x + 20, y, 130, 54, 24, self.text_colour, "SemiBold"))
+                self.text("Param Lock", x + 20, y, 130, 54, 24, self.text_colour, "SemiBold") +
+                self._hit("Param Lock", param, x, y, 205, 54))
 
     # ---- output --------------------------------------------------------------------------
     def save(self, path, title, children, width, height, scale=0.5, root_name=None, background_image=None):
@@ -516,6 +617,10 @@ class Layout:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(page, f, indent=1)
             f.write("\n")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        self._render_sized(os.path.dirname(os.path.abspath(path)),
+                           {n for n in getattr(self, "sized", {}) if '"%s"' % n in text})
         shown = len(self.used)
         print("wrote %s: %d x %d design px (%d x %d on screen), %d parameters, %d selector%s, needs images: %s"
               % (path, width, height, width * scale, height * scale, shown, len(self.locals),

@@ -29,12 +29,15 @@ Assets written to <dir> (see ui-kit/README.md for pictures and how to use each o
   The MPE settings page (tools/gen_ui.py draws it for MPE plugins; gui_builder.mpe_popup() for the desktop).
   Rendered only when asked for: --only mpe renders them all (gen_ui does this by itself):
     mpe_open_on/off 120 x 32 (the "MPE" button on a page), mpe_led 16 x 16 x 2 frames (MPE on/off lamp),
-    mpe_back 76 x 76, mpe_panel 1260 x 538, mpe_rule 64 x 2, mpe_switch_on/off 88 x 44,
-    mpe_lock_on/off 205 x 54 (Param Lock, padlock), mpe_zone_on/off 220 x 54, mpe_zonev_on/off 464 x 54,
-    mpe_oct_on/off 264 x 54 (segments), mpe_zonebox 480 x 124, mpe_menubox 696 x 58, mpe_field 588 x 58,
-    mpe_field_row 462 x 46 (field boxes), mpe_chevron 24 x 14, mpe_close 48 x 48,
-    mpe_depth_uni/bi 180 x 28 x 127 frames, mpe_dim_perf 1258 x 536, mpe_dim_row 806 x 74,
-    mpe_dim_block 588 x 122, mpe_dim_rowfields 940 x 46 (translucent covers for switched-off sections)
+    mpe_back 76 x 76, mpe_panel 1260 x 538, mpe_rule 1200 x 2, mpe_switch_on/off 88 x 44,
+    mpe_lock_on/off 205 x 54 (Param Lock, padlock), mpe_zone_on/off 356 x 54 (desktop), mpe_zonev_on/off 464 x 54,
+    mpe_oct_on/off 264 x 54, mpe_octd_on/off 168 x 52 (desktop) (segments), mpe_zonebox 480 x 124,
+    mpe_menubox 696 x 58, mpe_field 588 x 58, mpe_field_row 462 x 46 (field boxes), mpe_chevron 24 x 14,
+    mpe_close 48 x 48, mpe_depth_uni/bi 180 x 28 x 127 frames, mpe_dim_settings 1258 x 474, mpe_dim_block 588 x 122,
+    mpe_dim_rowfields 940 x 46 (translucent covers for switched-off sections); mpe_dim_perf 1258 x 536 and
+    mpe_dim_row 806 x 74 are kept for older layouts.
+  Every image is made at the exact size it is drawn at: the desktop draws button images and pictures at their own
+  size, not scaled to their bounds.
 
 Film strips are vertical: frame 0 (minimum) at the top. 127 frames gives bipolar strips an
 exact centre frame (63). Standard library only; Python 3.9+. Rendering a whole kit takes a
@@ -49,7 +52,7 @@ import struct
 import sys
 import zlib
 
-KIT_VERSION = 4
+KIT_VERSION = 6
 
 # --------------------------------------------------------------------------------------------
 # Colours
@@ -590,14 +593,16 @@ def mpe_assets():
     t["mpe_led"] = (lambda th: render_mpe_led(th), (16, 16), 2)
     t["mpe_back"] = (lambda th: render_mpe_back(th)[0], (76, 76), 1)
     t["mpe_panel"] = (lambda th: flat_rrect_rows(1260, 538, 14.0, mc(th)["panel"], mc(th)["panelEdge"], 1.5), (1260, 538), 1)
-    t["mpe_rule"] = (lambda th: render_solid(64, 2, mc(th)["rule"]), (64, 2), 1)
+    t["mpe_rule"] = (lambda th: render_solid(1200, 2, mc(th)["rule"]), (1200, 2), 1)   # pictures are not stretched
     t["mpe_switch_on"] = (lambda th: render_toggle(th, True, 88, 44)[0], (88, 44), 1)
     t["mpe_switch_off"] = (lambda th: render_toggle(th, False, 88, 44)[0], (88, 44), 1)
     t["mpe_lock_on"] = (lambda th: render_mpe_lock(th, True)[0], (205, 54), 1)
     t["mpe_lock_off"] = (lambda th: render_mpe_lock(th, False)[0], (205, 54), 1)
-    for name, w in (("zone", 220), ("zonev", 464), ("oct", 264)):
-        t["mpe_%s_on" % name] = (lambda th, w=w: render_button(th, True, w, 54, led=False)[0], (w, 54), 1)
-        t["mpe_%s_off" % name] = (lambda th, w=w: render_button(th, False, w, 54, led=False)[0], (w, 54), 1)
+    # Buttons are drawn at their own size on the desktop (not scaled to their bounds), so every one is made at exactly
+    # the size it is used at: zonev / oct on the touch page, zone / octd in the desktop pop-up.
+    for name, (w, h) in (("zone", (356, 54)), ("zonev", (464, 54)), ("oct", (264, 54)), ("octd", (168, 52))):
+        t["mpe_%s_on" % name] = (lambda th, w=w, h=h: render_button(th, True, w, h, led=False)[0], (w, h), 1)
+        t["mpe_%s_off" % name] = (lambda th, w=w, h=h: render_button(th, False, w, h, led=False)[0], (w, h), 1)
     # Field boxes and covers at the exact sizes the touch MPE page draws them (gen_ui.MPE_LAYOUT), so corners stay round.
     for name, (w, h) in (("zonebox", (480, 124)), ("menubox", (696, 58)), ("field", (588, 58)), ("field_row", (462, 46))):
         t["mpe_%s" % name] = (lambda th, w=w, h=h: flat_rrect_rows(w, h, 12.0, mc(th)["box"]), (w, h), 1)
@@ -605,6 +610,11 @@ def mpe_assets():
     t["mpe_close"] = (lambda th: render_mpe_close(th)[0], (48, 48), 1)
     t["mpe_depth_uni"] = (lambda th: render_fader(180, 28, FRAMES, th, False, False), (180, 28), FRAMES)
     t["mpe_depth_bi"] = (lambda th: render_fader(180, 28, FRAMES, th, True, False), (180, 28), FRAMES)
+    # The touch page's cover under the MIDI Settings heading row (MPE On and its Param Lock stay uncovered).
+    t["mpe_dim_settings"] = (lambda th: flat_rrect_rows(1258, 474, 13.0, mc(th)["dim"], corners=(False, False, True, True)),
+                             (1258, 474), 1)
+    # mpe_dim_perf and mpe_dim_row: no longer used by the SDK (desktop covers are now plain colour rectangles, which
+    # scale); kept so layouts made before still find them.
     t["mpe_dim_perf"] = (lambda th: flat_rrect_rows(1258, 536, 13.0, mc(th)["dim"]), (1258, 536), 1)
     t["mpe_dim_row"] = (lambda th: flat_rrect_rows(806, 74, 12.0, mc(th)["dim"]), (806, 74), 1)
     for name, (w, h) in (("dim_block", (588, 122)), ("dim_rowfields", (940, 46))):

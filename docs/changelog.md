@@ -58,6 +58,16 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
   with a tab picked (`--local`) no longer overwrite the normal picture.
 - The screen preview shows whole-number settings changed with `--set` as numbers (Algorithm 18), not 0.55.
 - The guides no longer disagree about putting a label over a button.
+- Buttons with a caption on them could be hard or impossible to press, on the MPC and in the desktop software,
+  because the caption took the taps. This affected the 2-, 3- and 4-way switches on generated screens and the MPE
+  settings (the MPE button, Param Lock, the zone and octave buttons). They now take taps and clicks over their
+  whole area, and the MPE button a little beyond it. The build now warns about captions laid over buttons.
+- Pictures in a desktop plugin window could look cut off or out of place, because the desktop software draws
+  button pictures at their own size, not stretched to the button. Tabs, choice buttons and the MPE pop-up now use
+  pictures made at exactly the size they are shown at, and the build warns about pictures of the wrong size. The
+  screen preview now draws pictures as the MPC does, so these problems show there too.
+- The MPE settings: MPE on/off now sits in the MIDI Settings section, beside the Param Lock that also keeps it.
+  Param Lock switches on and off with a tap, like the other switches.
 - The Stereo Delay example had no presets; it now has six.
 - A plugin screen whose text settings were incomplete showed as an empty box, on the MPC and in the desktop
   plugin window, with no error. The build now catches it and says which control is wrong.

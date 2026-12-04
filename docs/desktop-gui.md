@@ -125,6 +125,15 @@ content group bounds that start below (or beside) the buttons that switch it, or
 group, or set `"ignoreMousePresses": true` in the group's definition (its own controls still work).
 `tools/validate.py` and `tools/preview_ui.py` report controls covered this way.
 
+**A caption takes the clicks of the button under it.** The same goes for a `Label` or `Image` entry: it takes the
+clicks inside its rectangle, even where it draws nothing. So a button's caption (or lamp) placed after the button,
+over it, makes that part of the button dead; a caption across the middle of a small button leaves almost nothing
+to click. Either place the caption before the button, with button art that is transparent where the caption shows
+(the kit's tab art; `gui_builder.tabs()` and `segmented()` do this), or, when the button's art is opaque, draw the
+button, then its caption, then an invisible button over both: a `GuiButton` bound like the first one, with
+`"onImage": ""` and `"offImage": ""`, which draws nothing and takes every click in its bounds (`gui_builder`'s MPE
+button, Param Lock and zone buttons do this). `tools/validate.py` reports captions and pictures placed over buttons.
+
 **Pages.** For big plugins. A header row that is always visible holds the title, the page buttons and global
 controls (output level, meters); below it, one full-size panel per page, each shown for one state. Page
 buttons: a `Text` label per caption, and over each a `GuiButton` with `"handleName": "Local/3/page"`,
@@ -229,8 +238,13 @@ A desktop layout's tab is a version 3 tab (`ui-reference.md` 3.5) with a named r
 - `scale` multiplies it to give the size on screen. `"0 0 1400 400"` at `0.5` is a 700 × 200 window.
 - The window's **Scale** menu multiplies again (50 % to 200 %). With a 0.5 design, 200 % draws your images
   1:1, so they never blur.
-- Images are drawn scaled to the bounds you give them, then by the total scale. Draw them at 2× their
-  on-screen size and give them bounds equal to their pixel size.
+- Images are **not** scaled to the bounds you give them, only by the total scale: a `GuiButton`'s images and a
+  Regular `Image` are drawn at their own size (a button's "on" image centred, its "off" image from the top-left
+  corner; an `Image` from the top-left corner), clipped to the bounds. Only a FilmStrip `Image`'s frame is
+  stretched to its bounds. So make every picture exactly the size of the entry it is drawn in: a 160 × 56 tab
+  image in a 120 × 48 button looks cut off, and shifts when it is clicked. Draw them at 2× their on-screen size
+  and give them bounds equal to their pixel size. `gui_builder.py` makes its tab, "…" and button art at the size
+  each one is placed at; `validate.py` reports pictures whose size differs from their bounds.
 - `fnKeyIndex` / `fnKeySubIndex` still have to be present and unique per tab (`0`, `0` for a one-tab file).
 - The plugin window takes its width from the first tab and its height from the tallest. With one tab its size
   is fixed (apart from the Scale menu). With several, the user can widen it to show more tabs.
@@ -312,7 +326,7 @@ build) warns about both.
 | Key | Values | Meaning |
 | --- | --- | --- |
 | `version` | `1` or `2`; use `2` | Version 2 adds `gestureBehaviour`. |
-| `onImage`, `offImage` | image paths | Drawn when the button is on / off, scaled to its bounds. |
+| `onImage`, `offImage` | image paths | Drawn when the button is on / off, at their own size (on: centred; off: from the top-left corner), not scaled: make them exactly the button's size. `""` for none (an invisible button, below). |
 | `numButtonsInGroup` | `1`, or the number of choices | `1`: a toggle for a bool parameter (on = 1). More: the parameter is split into that many steps and this button selects one. |
 | `buttonId` | `1` for a toggle; `0` to `n - 1` in a group | The step this button selects; it is lit while the parameter is at that step. |
 | `gestureBehaviour` | `"Instant"`, `"Hold"` | `Hold` keeps the automation gesture open while the mouse is down. |
@@ -454,7 +468,11 @@ copies the ones the touch UI uses) into `assets/` with
 `python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only tab_on,tab_off,more_on,more_off,...`
 (the large knobs, `knob_large_uni` and `knob_large_bi`, are rendered only when named there). Images of your
 own (a background, tab art, a dial) go in `assets/` too; like every image they are drawn at their own size,
-so make each one at the size it is placed at.
+so make each one at the size it is placed at. The kit's tab, "…" and button art is made for you at each size it is
+placed at, in the project's kit colours (its `ui.json` `"kit"`; `Layout(..., kit=...)` to choose): `save()` writes
+`tab_on_120x48.png` and the like next to the layout file (keep them with it). A script that writes the JSON
+itself and only borrows pieces (an MPE button and pop-up added to a hand-written layout) calls
+`L.write_art(<folder>)` instead.
 The builder's last line lists the images the layout uses.
 
 ### 7.1 SimpleSynth: 42 parameters, at most 23 in view
@@ -549,10 +567,12 @@ L.save(path, "Simple Synth", root, W, H)
   (880 design px wide by default, `width=` to change it). The full-window group takes every click, so the controls
   under it cannot be reached until it is closed. `preview_ui.py` and `validate.py` treat such a group as a view of its
   own, and do not report the controls under it as covered.
-- It holds the MPE switch, MIDI Settings (Param Lock, Lower Zone / Upper Zone, Channels and Bend Range +/- as
-  drop-downs) and MPE Performance (Param Lock, Press and Slide, with Dest. and Depth when the plugin has
-  destinations, and Arp Press, Arp Slide and Arp Bend to Octave in a plugin with an arpeggiator). Its height
-  follows from what the plugin has; it raises an error if it does not fit the window.
+- It holds MIDI Settings (MPE On and Param Lock in its heading row: the lock keeps MPE On as well as the rest of
+  the section; Lower Zone / Upper Zone, Channels and Bend Range +/- as drop-downs) and MPE Performance (Param Lock,
+  Press and Slide, with Dest. and Depth when the plugin has destinations, and Arp Press, Arp Slide and Arp Bend to
+  Octave in a plugin with an arpeggiator). Everything under the MIDI Settings heading row is dimmed while MPE is
+  off; a click on the dimmed area turns it on. Its height follows from what the plugin has; it raises an error if
+  it does not fit the window.
 - Images: the pop-up uses the kit's MPE images; the build ships every kit image a `GUI*.json` in `assets/` names,
   so only `mpe_close.png`, which is not in the kit, needs adding:
   `python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only mpe_close`. `--only mpe` renders

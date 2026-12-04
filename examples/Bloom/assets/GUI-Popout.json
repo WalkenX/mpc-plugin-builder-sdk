@@ -2125,8 +2125,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_150x48.png",
+          "offImage": "tab_off_150x48.png",
           "buttonId": 0,
           "numButtonsInGroup": 2,
           "handleName": "Data",
@@ -2202,8 +2202,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_150x48.png",
+          "offImage": "tab_off_150x48.png",
           "buttonId": 1,
           "numButtonsInGroup": 2,
           "handleName": "Data",

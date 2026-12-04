@@ -156,6 +156,11 @@ class Param:
 
 
 def load_params(path):
+    """The plugin's parameters (a list of Param), as before; load_params_and_mpe() also says whether it is MPE."""
+    return load_params_and_mpe(path)[0]
+
+
+def load_params_and_mpe(path):
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -573,6 +578,14 @@ def button_data(on_image, off_image, button_id, group_size):
                ("numButtonsInGroup", group_size), ("handleName", "Data"), ("gestureBehaviour", "Instant"))
 
 
+def hit_button(name, button_id, group_size, bounds, remap=(), invalidating=None, show_invalid="Show"):
+    """An invisible button (no images) placed LAST over a button and its caption. Every entry takes the taps inside
+    its rectangle, and a later entry is on top of an earlier one, so a Label (or Image) drawn over a button makes
+    that part of the button dead. The visible button and its text go first; this takes the taps for both."""
+    return entry(name, "Button", button_data("", "", button_id, group_size), bounds, "No", show_invalid, "Always",
+                 remap, invalidating)
+
+
 def label_data(label_type, colour, height=30.0, justification="left", text=None, weight="Regular"):
     pairs = [("version", 1),
              ("textStyle", obj(("version", 1),
@@ -687,9 +700,9 @@ def overlay_component(type_name, data, bg_colour):
 # MPE settings page (plugins that call enableMpe(): params.json has "mpe": true)
 #
 # One sub-page, "MPE", on the function key of a host page (the first page unless ui.json "mpe" says otherwise), laid
-# out like the desktop MPE pop-up (gui_builder.mpe_popup()) and the MPC's own MPE synths: a header with Back, the MPE
-# switch and title; then MIDI Settings (Param Lock; Lower / Upper Zone boxed on the left, Channels and Bend Range +/-
-# on the right) and MPE Performance (Param Lock; Press and Slide side by side, or one row per expression for a synth
+# out like the desktop MPE pop-up (gui_builder.mpe_popup()) and the MPC's own MPE synths: a header with Back and the
+# title; then MIDI Settings (MPE On and Param Lock in its heading row, the lock keeping both; Lower / Upper Zone boxed
+# on the left, Channels and Bend Range +/- on the right) and MPE Performance (Param Lock; Press and Slide side by side, or one row per expression for a synth
 # with an arpeggiator, then Arp Bend to Octave). Sub-tab 0 is the host page, 1 the MPE page; the host page's "MPE"
 # button and the Back button switch between them through the MPC's "CurrentSubTab" handle, and pressing the function
 # key again also does.
@@ -841,19 +854,18 @@ def mpe_definitions(style, mpe, overlays=""):
         return show(text_, "Label", label_data("Text", colour or text, height, just, text_, weight), bounds)
 
     defs = []
-    defs.append(("mpeSwitch", component_definition(
-        [q_link, toggle],
-        [focus_child(style, (124, 74)),
-         show("switch", "Button", button_data("mpe_switch_on.png", "mpe_switch_off.png", 1, 1), "18 15 88 44")], "00000000")))
-    defs.append(("mpeToggle", component_definition(     # an expression's on/off: small enough for rows 50 px apart
+    defs.append(("mpeToggle", component_definition(     # MPE On and each expression's on/off (rows are 50 px apart)
         [q_link, toggle],
         [focus_child(style, (96, 46)),
          show("switch", "Button", button_data("mpe_switch_on.png", "mpe_switch_off.png", 1, 1), "4 1 88 44")], "00000000")))
+    # Buttons with a caption: the button (it shows the state), the caption over it, then an invisible button over
+    # both that takes the taps (a caption on top would otherwise swallow them: hit_button()).
     defs.append(("mpeLock", component_definition(
         [toggle],
         [focus_child(style, (213, 58)),
          show("lock", "Button", button_data("mpe_lock_on.png", "mpe_lock_off.png", 1, 1), "4 2 205 54"),
-         caption("Param Lock", "24 2 130 54", 24.0, weight="SemiBold", just="left verticallyCentred")], "00000000")))
+         caption("Param Lock", "24 2 130 54", 24.0, weight="SemiBold", just="left verticallyCentred"),
+         hit_button("lock tap", 1, 1, "0 0 213 58")], "00000000")))
     zone = [focus_child(style, (480, 124)),
             show("box", "Image", obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", "mpe_zonebox.png")),
                  "0 0 480 124")]
@@ -861,12 +873,16 @@ def mpe_definitions(style, mpe, overlays=""):
         zone.append(show("zone %d" % i, "Button", button_data("mpe_zonev_on.png", "mpe_zonev_off.png", i, 2), "8 %d 464 54" % y))
     for label, y in (("Lower Zone", 8), ("Upper Zone", 62)):
         zone.append(caption(label, "8 %d 464 54" % y, 26.0, weight="SemiBold"))
+    for i, y in enumerate((8, 62)):
+        zone.append(hit_button("zone %d tap" % i, i, 2, "8 %d 464 54" % y))
     defs.append(("mpeZone", component_definition([q_link], zone, "00000000")))
     octs = [focus_child(style, (814, 62))]
     for i, x in enumerate((4, 275, 546)):
         octs.append(show("oct %d" % i, "Button", button_data("mpe_oct_on.png", "mpe_oct_off.png", i, 3), "%d 4 264 54" % x))
     for label, x in (("Off", 4), ("1 Oct Max", 275), ("2 Oct Max", 546)):
         octs.append(caption(label, "%d 4 264 54" % x, 26.0, weight="SemiBold"))
+    for i, x in enumerate((4, 275, 546)):
+        octs.append(hit_button("oct %d tap" % i, i, 3, "%d 4 264 54" % x))
     if mpe.arp_bend is not None:
         defs.append(("mpeOct", component_definition([], octs, "00000000")))
 
@@ -935,17 +951,43 @@ def mpe_nav(n_subtabs=MPE_SUBTABS):
                   "Show", "Always", remap=[("Data", "CurrentSubTab")])]
 
 
-def mpe_button_entries(mpe, style, pos, sub=1, n_subtabs=MPE_SUBTABS):
+def mpe_button_entries(mpe, style, pos, sub=1, n_subtabs=MPE_SUBTABS, obstacles=()):
     """The "MPE" button on the host page: opens the MPE sub-page (sub-tab `sub` of n_subtabs); its lamp shows
-    whether MPE is on."""
+    whether MPE is on. The picture, lamp and caption are drawn first and an invisible button over them takes the
+    taps, over a slightly larger area (mpe_button_hit_area())."""
     x, y = pos
     w, h = MPE_BUTTON_SIZE
-    return [entry("MPE button", "Button", button_data("mpe_open_on.png", "mpe_open_off.png", sub, n_subtabs),
-                  "%g %g %d %d" % (x, y, w, h), "No", "Show", "Always", remap=[("Data", "CurrentSubTab")]),
+    hx, hy, hw, hh = mpe_button_hit_area(pos, obstacles)
+    return [mpe_image("MPE button", "mpe_open_off.png", "%g %g %d %d" % (x, y, w, h)),
             entry("MPE lamp", "Image", obj(("version", 2), ("imageType", "FilmStrip"), ("colour", "0"), ("image", "mpe_led.png"),
                                            ("numFrames", 2), ("handleName", "Data")),
                   "%g %g 16 16" % (x + 16, y + (h - 16) / 2.0), "No", "Show", "Always", remap=[("Data", mpe.p["on"].handle)]),
-            mpe_text("MPE", "%g %g 70 %d" % (x + 42, y, h), 22.0, style["text"], "Bold")]
+            mpe_text("MPE", "%g %g 70 %d" % (x + 42, y, h), 22.0, style["text"], "Bold"),
+            hit_button("MPE button tap", sub, n_subtabs, "%g %g %g %g" % (hx, hy, hw, hh), remap=[("Data", "CurrentSubTab")])]
+
+
+MPE_BUTTON_PAD = (10, 4, 10, 10)    # left, top, right, bottom: the MPE button takes taps a little beyond its picture
+
+
+def mpe_button_hit_area(pos, obstacles=()):
+    """The MPE button's tap area: its picture plus up to MPE_BUTTON_PAD, kept on the screen and, side by side, clear
+    of the page's controls and Q-Link rectangles (obstacles: "x y w h" strings or tuples)."""
+    x, y = pos
+    w, h = MPE_BUTTON_SIZE
+    boxes = [tuple(float(v) for v in (o.split() if isinstance(o, str) else o)) for o in obstacles]
+
+    def clear(x0, y0, x1, y1):
+        return not any(min(x1, bx + bw) - max(x0, bx) > 0 and min(y1, by + bh) - max(y0, by) > 0
+                       for bx, by, bw, bh in boxes)
+    x0, y0, x1, y1 = x, y, x + w, y + h
+    for side, pad in enumerate(MPE_BUTTON_PAD):
+        for d in range(int(pad), 0, -1):       # as far as it stays clear, up to the full pad
+            nx0, ny0, nx1, ny1 = (max(0, x0 - d) if side == 0 else x0, max(0, y0 - d) if side == 1 else y0,
+                                  min(SCREEN_W, x1 + d) if side == 2 else x1, min(SCREEN_H, y1 + d) if side == 3 else y1)
+            if clear(nx0, ny0, nx1, ny1):
+                x0, y0, x1, y1 = nx0, ny0, nx1, ny1
+                break
+    return x0, y0, x1 - x0, y1 - y0
 
 
 def warn_mpe_button(page, pos, groups):
@@ -975,20 +1017,24 @@ def bounds_of(e):
 
 def mpe_tab(mpe, style, n_subtabs=MPE_SUBTABS):
     """The MPE page, laid out like the desktop pop-up (all y values on the 1280 x 628 page):
-        0..76     Back, the MPE switch, "MPE"
-        80..618   panel: MIDI Settings (heading and Param Lock; zone box left, Channels / Bend Range right),
+        0..76     Back, "MPE"
+        80..618   panel: MIDI Settings (heading, MPE On and Param Lock; zone box left, Channels / Bend Range right),
                   a rule, MPE Performance (heading and Param Lock; the expressions; Arp Bend to Octave)
-    Everything in the panel is dimmed while MPE is off (a tap on the cover turns it on), and an expression's Dest. /
+    Everything below the MIDI Settings heading row is dimmed while MPE is off (a tap on the cover turns it on), and an expression's Dest. /
     Depth while its switch is off. Returns (children, Q-Link rectangles, {Q-Link number: Param})."""
     p, text = mpe.p, style["text"]
     L, R = 40, 1240                                  # content edges inside the panel
-    head = [mpe_control("MPE On", "mpeSwitch", p["on"], "92 1 124 74"),
-            mpe_text("MPE", "216 0 300 76", 40.0, text, "Bold")]
+    head = [mpe_text("MPE", "92 0 400 76", 40.0, text, "Bold")]
     midi = [mpe_control("MPE Zone", "mpeZone", p["zone"], "%d 148 480 124" % L),
             mpe_control("MPE Channels", "mpeMenuBox", p["channels"], "544 148 696 58"),
             mpe_control("MPE Bend Range", "mpeMenuBox", p["bend"], "544 214 696 58")]
-    body = [mpe_text("MIDI Settings", "%d 86 500 50" % L, 30.0, text, "Bold"),
-            mpe_control("MPE Parameter Lock", "mpeLock", p["lock"], "%d 82 213 58" % (R + 4 - 213))] + midi
+    # MIDI Settings' Param Lock also keeps MPE On, so MPE On sits in the same heading row, beside it.
+    lock_x = R + 4 - 213
+    on_x = lock_x - 28 - 88                          # the switch (88 x 44) ends 28 px before the Param Lock
+    body = [mpe_text("MIDI Settings", "%d 86 400 50" % L, 30.0, text, "Bold"),
+            mpe_text("MPE On", "%d 82 170 58" % (on_x - 182), 28.0, text, "SemiBold", "right verticallyCentred"),
+            mpe_control("MPE On", "mpeToggle", p["on"], "%d 88 96 46" % (on_x - 4)),
+            mpe_control("MPE Parameter Lock", "mpeLock", p["lock"], "%d 82 213 58" % lock_x)] + midi
     body += [mpe_text("Channels", "564 148 260 58", 28.0, text),
              mpe_text("Bend Range +/-", "564 214 260 58", 28.0, text),
              mpe_image("rule", "mpe_rule.png", "%d 281 %d 2" % (L, R - L)),
@@ -1053,8 +1099,9 @@ def mpe_tab(mpe, style, n_subtabs=MPE_SUBTABS):
             knobs = [p_ for on, dest, depth in members for p_ in (on, depth) if p_ is not None]
         for r, p_ in enumerate(knobs[:4]):
             qlinks[(14 + col) - 4 * r] = p_
+    # While MPE is off everything under the MIDI Settings row is dimmed (MPE On and its Param Lock stay usable).
     children = ([mpe_image("panel", "mpe_panel.png", "10 80 1260 538")] + mpe_nav(n_subtabs) + head + body +
-                [mpe_dimmer("MPE off", "mpe_dim_perf.png", p["on"], "11 81 1258 536")])
+                [mpe_dimmer("MPE off", "mpe_dim_settings.png", p["on"], "11 143 1258 474")])
     return children, rects, qlinks
 
 
@@ -1135,13 +1182,19 @@ def tab_component(page, style, extra=()):
                               "Yes", "Hide", "Always", remap=[("Data", ctl.param.handle)], invalidating=invalidating))
         if ctl.definition.startswith("radio"):
             # Segment captions live in the tab (the definition is shared by every n-way switch).
-            width, xs = SEGMENTS[len(ctl.param.choices)]
-            for ci, (choice, x) in enumerate(zip(ctl.param.choices, xs)):
+            # A caption on top of a segment button would take its taps, so invisible buttons go over the captions.
+            n = len(ctl.param.choices)
+            width, xs = SEGMENTS[n]
+            segs = ["%d %d %d 40" % (SLOT_X[col] + x, SLOT_Y[row] + 54, width) for x in xs]
+            for ci, choice in enumerate(ctl.param.choices):
                 children.append(entry("%s seg %d" % (ctl.param.name, ci), "Label",
                                       label_data("Text", style["text"], 22.0, "horizontallyCentred verticallyCentred", choice),
-                                      "%d %d %d 40" % (SLOT_X[col] + x, SLOT_Y[row] + 54, width),
-                                      "No", "Hide", "Always", remap=[("Data", ctl.param.handle)],
+                                      segs[ci], "No", "Hide", "Always", remap=[("Data", ctl.param.handle)],
                                       invalidating=invalidating))
+            for ci in range(n):
+                children.append(hit_button("%s seg %d tap" % (ctl.param.name, ci), ci, n, segs[ci],
+                                           remap=[("Data", ctl.param.handle)], invalidating=invalidating,
+                                           show_invalid="Hide"))
     children += list(extra)
     return component_definition([], children, style["background"], bg_image=page.background)
 
@@ -1214,9 +1267,13 @@ def build_tui(pages, params, style, knob_image, frames, kit_assets, groups="colu
     tabs = []
     for ti, page in enumerate(pages):
         host = mpe is not None and mpe["page"] == ti
-        extra = mpe_button_entries(mpe["spec"], style, mpe["button"]) if host and mpe["button"] else ()
+        extra = ()
+        if host and mpe["button"]:
+            slots = [(SLOT_X[i % 4], SLOT_Y[i // 4], SLOT_W, SLOT_H) for i, c in enumerate(page.controls)
+                     if c.widget != "empty"] + list(qlink_rects(page, groups))
+            extra = mpe_button_entries(mpe["spec"], style, mpe["button"], obstacles=slots)
         tabs.append(obj(("version", 1), ("tabName", page.name), ("fnKeyIndex", ti), ("fnKeySubIndex", 0),
-                        ("componentDefinition", tab_component(page, style, extra)),
+                        ("componentDefinition", tab_component(page, style, extra) if extra else tab_component(page, style)),
                         ("qlinkBoundsData", qlink_rects(page, groups))))
         if host:
             children, rects, _q = mpe_tab(mpe["spec"], style)
@@ -1335,7 +1392,7 @@ def desktop_images(assets_dir):
 
 
 def generate(params_path, ui_path, out_dir, assets_dir=None, quiet=False, kit_cache=None):
-    params, mpe_flag = load_params(params_path)
+    params, mpe_flag = load_params_and_mpe(params_path)
     table = ParamTable(params)
     spec = detect_mpe(params, mpe_flag)
     if ui_path:
@@ -1441,7 +1498,7 @@ def add_mpe_to_skins(skins_dir, params_path, config_path=None, kit_cache=None, q
     skins_dir, for a plugin that calls enableMpe(). config_path: optional JSON {"page": <main page name or index>,
     "button": true | false | {"x": .., "y": ..}, "kit": <as in ui.json>}, or false for no MPE page. Leaves a skin
     that already has a tab named "MPE" alone. Returns True when it added the page."""
-    params, flag = load_params(params_path)
+    params, flag = load_params_and_mpe(params_path)
     spec = detect_mpe(params, flag)
     tui_path, q_path = os.path.join(skins_dir, "TUI.json"), os.path.join(skins_dir, "Q-Links.json")
     if spec is None or not os.path.isfile(tui_path):
@@ -1519,7 +1576,22 @@ def add_mpe_to_skins(skins_dir, params_path, config_path=None, kit_cache=None, q
                 print('gen_ui: WARNING: the MPE button at %g, %g (%d x %d) overlaps a Q-Link rectangle (%s) on page "%s"; '
                       'move it with "button": {"x": .., "y": ..} in %s' % (x, y, w, h, r, host["tabName"], where))
                 break
-        host["componentDefinition"]["componentsData"] += mpe_button_entries(spec, style, opt["button"], sub, n_subtabs)
+        # Keep the button's wider tap area clear of the page's controls (anything that takes taps, but not a
+        # background or panel that covers most of the page).
+        obstacles = []
+        for e in host["componentDefinition"]["componentsData"]:
+            try:
+                b = e["bounds"]
+                t = e["componentData"]["type"]
+                bx, by, bw, bh = [float(v) for v in str(b["bounds"]).split()]
+            except (KeyError, TypeError, ValueError):
+                continue
+            if t in ("Label", "Image", "Path") or bw * bh > 0.5 * SCREEN_W * SCREEN_H:
+                continue
+            obstacles.append((bx, by, bw, bh))
+        obstacles += [str(r) for r in host.get("qlinkBoundsData", [])]
+        host["componentDefinition"]["componentsData"] += mpe_button_entries(spec, style, opt["button"], sub, n_subtabs,
+                                                                            obstacles)
 
     if os.path.isfile(q_path):
         with open(q_path, "r", encoding="utf-8") as f:
@@ -1534,7 +1606,7 @@ def add_mpe_to_skins(skins_dir, params_path, config_path=None, kit_cache=None, q
 
     used = referenced_images(Obj([("tabs", [new_tab]), ("defs", [v for _k, v in defs])]), set())
     if opt["button"]:
-        used |= {"mpe_open_on.png", "mpe_open_off.png", "mpe_led.png"}
+        used |= {"mpe_open_off.png", "mpe_led.png"}
     # Kit images the desktop layouts use (the MPE pop-up's), wherever those layouts live.
     used |= {i for i in desktop_images(skins_dir) | desktop_images(assets_dir)
              if os.path.isfile(os.path.join(kit_dir, i)) and not os.path.isfile(os.path.join(skins_dir, i))}

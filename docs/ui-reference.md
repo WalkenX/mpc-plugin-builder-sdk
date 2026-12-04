@@ -991,7 +991,27 @@ Third of a four-way radio group (waveform `Square`):
 
 Binds to: one parameter handle (shared by all buttons of a group). Images are
 centred in the entry's bounds at their native size (the firmware does not scale
-them), so size the entry to the image.
+them), so size the entry to the image. An empty `onImage` and `offImage` (`""`)
+make an invisible button: it draws nothing and takes every tap in its bounds.
+
+#### Buttons with captions
+
+Every entry takes the taps inside its rectangle, a `Label` and an `Image` too,
+even where they draw nothing, and an entry later in `componentsData` is on top
+of an earlier one. So a caption (or a lamp) placed after a button, over it,
+makes that part of the button dead: a caption across the middle of a button
+leaves only its edges to tap. Either:
+
+- place the caption **before** the button, with button images that are
+  transparent where the caption shows; or
+- draw the button (its images show the state), then the caption, then an
+  **invisible button over both**: bound and numbered like the first, with
+  `"onImage": ""` and `"offImage": ""`. It may be a little larger than the
+  picture, for an easier target, as long as it stays clear of other controls.
+
+The generated pages do the second (the MPE button, Param Lock, the zone and
+octave buttons, and the captions of 2-, 3- and 4-way switches).
+`tools/validate.py` reports captions and pictures placed over buttons.
 
 ### 6.5 Focus (well-trodden)
 
@@ -1053,9 +1073,13 @@ parameter):
 {"version": 2, "imageType": "FilmStrip", "colour": "0", "image": "led_ladder.png", "numFrames": 8, "handleName": "Data"}
 ```
 
-Images are scaled to the entry bounds. Place a full-tab background image as
-the first `componentsData` entry with bounds `"0 0 1280 628"` and
-`acceptsHWFocus: "No"`.
+A `Regular` image is drawn at its own size from the entry's top-left corner,
+clipped to the bounds, not scaled: make it exactly the entry's size (a 64 px
+wide rule in a 1200 px entry draws 64 px). A `FilmStrip` frame is stretched to
+the entry's bounds. A `colour` is filled over the whole bounds (with rounded
+corners), so an `Image` with a colour and no image is a rectangle of any size.
+Place a full-tab background image as the first `componentsData` entry with
+bounds `"0 0 1280 628"` and `acceptsHWFocus: "No"`.
 
 ### 6.7 Separator (less tested)
 

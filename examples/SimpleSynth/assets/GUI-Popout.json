@@ -146,8 +146,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 0,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -223,8 +223,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 1,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -300,8 +300,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 2,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -377,8 +377,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 3,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -912,8 +912,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 0,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -989,8 +989,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 1,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -1066,8 +1066,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 2,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -1143,8 +1143,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 3,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -1917,8 +1917,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 0,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -1994,8 +1994,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 1,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -2071,8 +2071,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 2,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -2148,8 +2148,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_66x40.png",
+          "offImage": "tab_off_66x40.png",
           "buttonId": 3,
           "numButtonsInGroup": 4,
           "handleName": "Data",
@@ -4573,40 +4573,6 @@
         "version": 2,
         "componentData": {
          "version": 1,
-         "name": "toggle",
-         "type": "GuiButton",
-         "data": {
-          "version": 2,
-          "onImage": "toggle_on.png",
-          "offImage": "toggle_off.png",
-          "buttonId": 1,
-          "numButtonsInGroup": 1,
-          "handleName": "Data",
-          "gestureBehaviour": "Instant"
-         }
-        },
-        "handle remapping": {
-         "version": 1,
-         "map": [
-          {
-           "key": "Data",
-           "value": "Parameter 35"
-          }
-         ]
-        },
-        "bounds": {
-         "version": 1,
-         "acceptsHWFocus": "No",
-         "showWhenDataModelInvalid": "Hide",
-         "whenVisible": "Always",
-         "boundsType": "Absolute",
-         "bounds": "28 20 64 32"
-        }
-       },
-       {
-        "version": 2,
-        "componentData": {
-         "version": 1,
          "name": "text MPE",
          "type": "Label",
          "data": {
@@ -4643,7 +4609,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "112 8 300 56"
+         "bounds": "28 8 300 56"
         }
        },
        {
@@ -4741,7 +4707,84 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "28 88 400 54"
+         "bounds": "28 88 300 54"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text MPE On",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 24.0
+           },
+           "colour": "ffe6e6e6",
+           "justification": "right verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "MPE On"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "407 88 140 54"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "toggle",
+         "type": "GuiButton",
+         "data": {
+          "version": 2,
+          "onImage": "toggle_on.png",
+          "offImage": "toggle_off.png",
+          "buttonId": 1,
+          "numButtonsInGroup": 1,
+          "handleName": "Data",
+          "gestureBehaviour": "Instant"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 35"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "559 99 64 32"
         }
        },
        {
@@ -4825,6 +4868,40 @@
         "version": 2,
         "componentData": {
          "version": 1,
+         "name": "Param Lock (click)",
+         "type": "GuiButton",
+         "data": {
+          "version": 2,
+          "onImage": "",
+          "offImage": "",
+          "buttonId": 1,
+          "numButtonsInGroup": 1,
+          "handleName": "Data",
+          "gestureBehaviour": "Instant"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 34"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "647 88 205 54"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
          "name": "rect",
          "type": "Image",
          "data": {
@@ -4885,6 +4962,40 @@
         "version": 2,
         "componentData": {
          "version": 1,
+         "name": "zone 1",
+         "type": "GuiButton",
+         "data": {
+          "version": 2,
+          "onImage": "mpe_zone_on.png",
+          "offImage": "mpe_zone_off.png",
+          "buttonId": 1,
+          "numButtonsInGroup": 2,
+          "handleName": "Data",
+          "gestureBehaviour": "Instant"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 36"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "36 213 356 54"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
          "name": "text Lower Zone",
          "type": "Label",
          "data": {
@@ -4928,40 +5039,6 @@
         "version": 2,
         "componentData": {
          "version": 1,
-         "name": "zone 1",
-         "type": "GuiButton",
-         "data": {
-          "version": 2,
-          "onImage": "mpe_zone_on.png",
-          "offImage": "mpe_zone_off.png",
-          "buttonId": 1,
-          "numButtonsInGroup": 2,
-          "handleName": "Data",
-          "gestureBehaviour": "Instant"
-         }
-        },
-        "handle remapping": {
-         "version": 1,
-         "map": [
-          {
-           "key": "Data",
-           "value": "Parameter 36"
-          }
-         ]
-        },
-        "bounds": {
-         "version": 1,
-         "acceptsHWFocus": "No",
-         "showWhenDataModelInvalid": "Hide",
-         "whenVisible": "Always",
-         "boundsType": "Absolute",
-         "bounds": "36 213 356 54"
-        }
-       },
-       {
-        "version": 2,
-        "componentData": {
-         "version": 1,
          "name": "text Upper Zone",
          "type": "Label",
          "data": {
@@ -4996,6 +5073,74 @@
          "version": 1,
          "acceptsHWFocus": "No",
          "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "36 213 356 54"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "zone 0 (click)",
+         "type": "GuiButton",
+         "data": {
+          "version": 2,
+          "onImage": "",
+          "offImage": "",
+          "buttonId": 0,
+          "numButtonsInGroup": 2,
+          "handleName": "Data",
+          "gestureBehaviour": "Instant"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 36"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "36 157 356 54"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "zone 1 (click)",
+         "type": "GuiButton",
+         "data": {
+          "version": 2,
+          "onImage": "",
+          "offImage": "",
+          "buttonId": 1,
+          "numButtonsInGroup": 2,
+          "handleName": "Data",
+          "gestureBehaviour": "Instant"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 36"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
          "bounds": "36 213 356 54"
@@ -5377,6 +5522,40 @@
         "version": 2,
         "componentData": {
          "version": 1,
+         "name": "Param Lock (click)",
+         "type": "GuiButton",
+         "data": {
+          "version": 2,
+          "onImage": "",
+          "offImage": "",
+          "buttonId": 1,
+          "numButtonsInGroup": 1,
+          "handleName": "Data",
+          "gestureBehaviour": "Instant"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 39"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "647 302 205 54"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
          "name": "toggle",
          "type": "GuiButton",
          "data": {
@@ -5531,12 +5710,41 @@
         "version": 2,
         "componentData": {
          "version": 1,
-         "name": "MPE off",
+         "name": "rect",
+         "type": "Image",
+         "data": {
+          "version": 2,
+          "imageType": "Regular",
+          "colour": "b2161516",
+          "image": ""
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": []
+        },
+        "bounds": {
+         "version": 2,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "4 146 872 292",
+         "additionalInvalidatingHandles": [
+          "IndexedEnabling/0/2/Parameter 35"
+         ]
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "MPE off (click)",
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "mpe_dim_perf.png",
-          "offImage": "mpe_dim_perf.png",
+          "onImage": "",
+          "offImage": "",
           "buttonId": 1,
           "numButtonsInGroup": 1,
           "handleName": "Data",
@@ -5558,7 +5766,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "4 80 872 358",
+         "bounds": "4 146 872 292",
          "additionalInvalidatingHandles": [
           "IndexedEnabling/0/2/Parameter 35"
          ]
@@ -5802,16 +6010,13 @@
         "version": 2,
         "componentData": {
          "version": 1,
-         "name": "MPE",
-         "type": "GuiButton",
+         "name": "button_off_120x40.png",
+         "type": "Image",
          "data": {
           "version": 2,
-          "onImage": "mpe_open_on.png",
-          "offImage": "mpe_open_off.png",
-          "buttonId": 1,
-          "numButtonsInGroup": 2,
-          "handleName": "Local/2/mpe",
-          "gestureBehaviour": "Instant"
+          "imageType": "Regular",
+          "colour": "0",
+          "image": "button_off_120x40.png"
          }
         },
         "handle remapping": {
@@ -5901,6 +6106,35 @@
          "whenVisible": "Always",
          "boundsType": "Absolute",
          "bounds": "1100 22 72 40"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "MPE (click)",
+         "type": "GuiButton",
+         "data": {
+          "version": 2,
+          "onImage": "",
+          "offImage": "",
+          "buttonId": 1,
+          "numButtonsInGroup": 2,
+          "handleName": "Local/2/mpe",
+          "gestureBehaviour": "Instant"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": []
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1060 22 120 40"
         }
        },
        {
@@ -6049,8 +6283,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_150x48.png",
+          "offImage": "tab_off_150x48.png",
           "buttonId": 0,
           "numButtonsInGroup": 2,
           "handleName": "Local/2/osc",
@@ -6121,8 +6355,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_150x48.png",
+          "offImage": "tab_off_150x48.png",
           "buttonId": 1,
           "numButtonsInGroup": 2,
           "handleName": "Local/2/osc",
@@ -6520,8 +6754,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_140x48.png",
+          "offImage": "tab_off_140x48.png",
           "buttonId": 0,
           "numButtonsInGroup": 2,
           "handleName": "Local/2/env",
@@ -6592,8 +6826,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on.png",
-          "offImage": "tab_off.png",
+          "onImage": "tab_on_140x48.png",
+          "offImage": "tab_off_140x48.png",
           "buttonId": 1,
           "numButtonsInGroup": 2,
           "handleName": "Local/2/env",

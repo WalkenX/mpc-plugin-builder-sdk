@@ -505,13 +505,15 @@ class Renderer:
             text = el.display if ltype == "Value" else el.name if ltype == "Name" else data.get("text", "")
             self.text(canvas, text, data.get("textStyle") or {}, rect, label)
         elif ctype == "Image":
+            # The MPC (touch and desktop) stretches a film strip's frame to the entry's bounds, but draws a Regular
+            # picture at its own size from the top-left corner, clipped to the entry.
             self.fill(canvas, rect, colour(data.get("colour")))
             if data.get("image"):
                 if data.get("imageType") == "FilmStrip":
                     self.film_strip(canvas, data["image"], folder, int(data.get("numFrames") or 1), el, rect, label,
-                                    False, fit=True)
+                                    False, stretch=True)
                 else:
-                    self.draw_image(canvas, data["image"], folder, rect, label)
+                    self.draw_image(canvas, data["image"], folder, rect, label, mode="own")
         elif ctype in ("GuiKnob",) or (ctype == "Knob" and data.get("knobType") == "FilmStrip"):
             if not el.valid:
                 return
@@ -542,7 +544,10 @@ class Renderer:
             on = (el.value >= 0.5) if n <= 1 else (el.step(n) == int(data.get("buttonId", 0)))
             img = data.get("onImage") if on else data.get("offImage")
             if img:
-                self.draw_image(canvas, img, folder, rect, label)
+                # Both at their own size, not scaled: touch centred; desktop the "on" image centred and the "off"
+                # image from the top-left corner (as the MPC software draws them).
+                mode = "own_centred" if (ctype == "Button" or on) else "own"
+                self.draw_image(canvas, img, folder, rect, label, mode=mode)
             if n > 1 and not el.steps:
                 self.problem('radio button "%s": its parameter has no replacementStrings, so it selects nothing'
                              % label, rect)
@@ -586,7 +591,9 @@ class Renderer:
             ImageDraw.Draw(layer).rectangle([x, y, x + w - 1, y + h - 1], fill=rgba)
             canvas.alpha_composite(layer)
 
-    def draw_image(self, canvas, path, folder, rect, label=""):
+    def draw_image(self, canvas, path, folder, rect, label="", mode="stretch"):
+        """mode: stretch (to the bounds), fit (scaled to fit, proportions kept, centred), own (own size from the
+        top-left corner) or own_centred (own size, centred); "own" modes are clipped to the bounds."""
         img = self.image(path, folder)
         if img is None:
             self.problem('image "%s" not found (used by "%s")' % (path, label), rect)
@@ -594,11 +601,36 @@ class Renderer:
         x, y, w, h = rect
         if int(w) <= 0 or int(h) <= 0:
             return
-        if img.size != (int(round(w)), int(round(h))):
-            img = img.resize((max(1, int(round(w))), max(1, int(round(h)))), Image.LANCZOS)
-        canvas.alpha_composite(img, (int(round(x)), int(round(y))))
+        bw, bh = int(round(w)), int(round(h))
+        ox = oy = 0
+        if mode == "stretch":
+            if img.size != (bw, bh):
+                img = img.resize((max(1, bw), max(1, bh)), Image.LANCZOS)
+        elif mode == "fit":
+            if img.size != (bw, bh):
+                sc = min(w / img.width, h / img.height)
+                img = img.resize((max(1, int(round(img.width * sc))), max(1, int(round(img.height * sc)))), Image.LANCZOS)
+            ox, oy = (bw - img.width) // 2, (bh - img.height) // 2
+        else:
+            if mode == "own_centred":
+                ox, oy = (bw - img.width) // 2, (bh - img.height) // 2
+            # clip to the bounds
+            img = img.crop((max(0, -ox), max(0, -oy), min(img.width, bw - ox), min(img.height, bh - oy)))
+            ox, oy = max(0, ox), max(0, oy)
+            if img.width <= 0 or img.height <= 0:
+                return
+        self.paste(canvas, img, int(round(x)) + ox, int(round(y)) + oy)
 
-    def film_strip(self, canvas, path, folder, frames, el, rect, label, invert, fit=False):
+    @staticmethod
+    def paste(canvas, img, x, y):
+        """alpha_composite that tolerates pictures reaching past the canvas edges."""
+        l, t = max(0, -x), max(0, -y)
+        r, b = min(img.width, canvas.width - x), min(img.height, canvas.height - y)
+        if r > l and b > t:
+            canvas.alpha_composite(img.crop((l, t, r, b)) if (l, t, r, b) != (0, 0, img.width, img.height) else img,
+                                   (x + l, y + t))
+
+    def film_strip(self, canvas, path, folder, frames, el, rect, label, invert, fit=False, stretch=False):
         img = self.image(path, folder)
         if img is None:
             self.problem('film strip "%s" not found (used by "%s")' % (path, label), rect)
@@ -609,6 +641,12 @@ class Renderer:
         i = int(round(max(0.0, min(1.0, v)) * (frames - 1)))
         frame = img.crop((0, i * fh, img.width, (i + 1) * fh))
         x, y, w, h = rect
+        if stretch:         # an Image film strip: the frame stretched to the bounds
+            bw, bh = max(1, int(round(w))), max(1, int(round(h)))
+            if frame.size != (bw, bh):
+                frame = frame.resize((bw, bh), Image.LANCZOS)
+            self.paste(canvas, frame, int(round(x)), int(round(y)))
+            return
         if fit or (int(round(w)), int(round(h))) != frame.size:
             s = min(w / frame.width, h / frame.height)
             frame = frame.resize((max(1, int(frame.width * s)), max(1, int(frame.height * s))), Image.LANCZOS)

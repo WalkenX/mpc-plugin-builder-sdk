@@ -161,15 +161,18 @@ nothing for it in `ui.json`, and you leave the `MPE ...` parameters out of your 
 names and grouping of the MPC's own instruments, laid out like the desktop pop-up (`desktop-gui.md` 7.3), so users
 find the settings where they expect them. It is one page, **MPE**:
 
-- At the top: Back, the MPE switch and the title.
-- **MIDI Settings**: Param Lock at the right; Lower Zone / Upper Zone as a boxed pair on the left, Channels and
-  Bend Range +/- (menus) on the right.
+- At the top: Back and the title.
+- **MIDI Settings**: MPE On and Param Lock at the right of its heading (the lock keeps MPE On too, as well as the
+  rest of the section); Lower Zone / Upper Zone as a boxed pair on the left, Channels and Bend Range +/- (menus)
+  on the right.
 - **MPE Performance**: Param Lock at the right; Press and Slide side by side, each an on/off switch with, when the
   plugin offers destinations, Dest. and Depth below it. A plugin with an arpeggiator has four expressions (Press,
   Slide, Arp Press, Arp Slide), shown as one row each (switch, Dest., Depth), and then Arp Bend to Octave (Off,
   1 Oct Max, 2 Oct Max).
-- Everything below the MPE switch is dimmed while MPE is off; tapping the dimmed area turns MPE on. An
+- Everything below the MIDI Settings heading is dimmed while MPE is off; tapping the dimmed area turns MPE on. An
   expression's Dest. and Depth are dimmed while its switch is off.
+- Every switch and button is tapped directly: MPE On and the expression switches, Param Lock (a tap switches it),
+  the zone and octave buttons.
 
 The page is a sub-page of one of your pages: it shares that page's function key and has no key of its own. That
 page gets an **MPE** button at its top right (with a lamp that is lit while MPE is on), which opens the MPE page;

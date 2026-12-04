@@ -668,6 +668,8 @@ def check_skins(rep, skins_dir, nparams):
                     check_qlink_rects(rep, tabs)
                     check_bindings(rep, "TUI.json", page)
                     check_text_styles(rep, "TUI.json", tui)
+                    check_text_over_buttons(rep, "TUI.json", page, "touch")
+                    check_desktop_image_sizes(rep, "TUI.json", page, skins_dir, "touch")
                     if len(tabs) > MAX_TABS:
                         rep.error("TUI.json: %d tabs; at most %d are supported" % (len(tabs), MAX_TABS))
                     seen = {}
@@ -1058,6 +1060,156 @@ def check_covered_controls(rep, fname, page):
                 "; and %d more" % (len(items) - 8) if len(items) > 8 else ""))
 
 
+def _component_lists(value):
+    """Every componentsData list in a skin file (definitions and tabs)."""
+    out = []
+    if isinstance(value, dict):
+        if isinstance(value.get("componentsData"), list):
+            out.append(value["componentsData"])
+        for v in value.values():
+            out += _component_lists(v)
+    elif isinstance(value, list):
+        for v in value:
+            out += _component_lists(v)
+    return out
+
+
+def _entry_box(entry):
+    b = entry.get("bounds") if isinstance(entry, dict) else None
+    if not isinstance(b, dict) or b.get("boundsType", "Absolute") != "Absolute":
+        return None
+    box = parse_box(b.get("bounds"))
+    return None if box is None else (box[0], box[1], box[2] - box[0], box[3] - box[1])
+
+
+def _shown_states(entry):
+    """{handle: state} from "IndexedEnabling/<state>/<n>/<handle>": the entry is shown only at those states."""
+    out = {}
+    for h in (entry.get("bounds") or {}).get("additionalInvalidatingHandles") or []:
+        m = re.fullmatch(r"IndexedEnabling/(\d+)/\d+/(.+)", h) if isinstance(h, str) else None
+        if m:
+            out[m.group(2)] = int(m.group(1))
+    return out
+
+
+def _buttons_inside(defs, type_, x, y, seen=()):
+    """(name, (x, y, w, h)) of every Button / GuiButton inside a component definition, in its parent's coordinates."""
+    out = []
+    for c in (defs.get(type_) or {}).get("componentsData") or []:
+        if not isinstance(c, dict):
+            continue
+        r, t = _entry_box(c), (c.get("componentData") or {}).get("type")
+        if r is None:
+            continue
+        if t in ("Button", "GuiButton"):
+            out.append(((c.get("componentData") or {}).get("name") or t, (x + r[0], y + r[1], r[2], r[3])))
+        elif t in defs and t not in seen:
+            out += _buttons_inside(defs, t, x + r[0], y + r[1], seen + (t,))
+    return out
+
+
+def check_text_over_buttons(rep, fname, page, device):
+    """Every entry takes the taps / clicks inside its rectangle (a Label and an Image too, even where they draw
+    nothing) and a later entry is on top of an earlier one. So a caption or picture placed AFTER a button, over it,
+    makes that part of the button dead: the classic case is a button's own caption. Draw the caption first (with
+    button art that is transparent where it shows), or put an invisible button (no images) over both."""
+    defs = {}
+    for d in (page.get("componentDefinitions") or {}).get("localComponentDefinitions") or []:
+        if isinstance(d, dict) and isinstance(d.get("value"), dict):
+            defs[d.get("key")] = d["value"]
+    found = []
+    for entries in _component_lists(page):
+        entries = [e for e in entries if isinstance(e, dict)]
+        for i, e in enumerate(entries):
+            t0 = (e.get("componentData") or {}).get("type")
+            r0 = _entry_box(e)
+            if r0 is None:
+                continue
+            if t0 in ("Button", "GuiButton"):
+                buttons = [((e.get("componentData") or {}).get("name") or "button", r0)]
+            elif t0 in defs:        # the buttons inside a component placed here (a switch with its own segments)
+                buttons = [("%s / %s" % ((e.get("componentData") or {}).get("name") or t0, n), b)
+                           for n, b in _buttons_inside(defs, t0, r0[0], r0[1], (t0,))]
+            else:
+                continue
+            s1 = _shown_states(e)
+            for bname, r in buttons:
+                self_name = bname
+                for j in range(i + 1, len(entries)):
+                    later = entries[j]
+                    lt = (later.get("componentData") or {}).get("type")
+                    lr = _entry_box(later)
+                    if lt not in ("Label", "Image") or lr is None:
+                        continue
+                    s2 = _shown_states(later)
+                    if any(k in s2 and s2[k] != v for k, v in s1.items()):
+                        continue                    # never shown together
+                    ox0, oy0 = max(r[0], lr[0]), max(r[1], lr[1])
+                    ox1, oy1 = min(r[0] + r[2], lr[0] + lr[2]), min(r[1] + r[3], lr[1] + lr[3])
+                    if ox1 - ox0 <= 4 or oy1 - oy0 <= 4:
+                        continue
+                    # Fine when a button placed later covers the overlap (an invisible button over button and caption).
+                    if any((c.get("componentData") or {}).get("type") in ("Button", "GuiButton") and _entry_box(c) and
+                           _entry_box(c)[0] <= ox0 + 1 and _entry_box(c)[1] <= oy0 + 1 and
+                           _entry_box(c)[0] + _entry_box(c)[2] >= ox1 - 1 and _entry_box(c)[1] + _entry_box(c)[3] >= oy1 - 1
+                           for c in entries[j + 1:]):
+                        continue
+                    found.append(((later.get("componentData") or {}).get("name") or lt, self_name))
+    if not found:
+        return
+    found = sorted(set(found))
+    rep.warn('%s: %d %s placed over a button take%s its %s, so that part of the button does nothing: %s%s. Place the '
+             'caption or picture before the button, or add an invisible button (empty onImage and offImage) after '
+             'both (docs/ui-reference.md "Buttons with captions")'
+             % (fname, len(found), "caption or picture" if len(found) == 1 else "captions or pictures",
+                "s" if len(found) == 1 else "", "taps" if device == "touch" else "clicks",
+                "; ".join('"%s" over "%s"' % f for f in found[:8]),
+                "; and %d more" % (len(found) - 8) if len(found) > 8 else ""))
+
+
+def check_desktop_image_sizes(rep, fname, page, skins_dir, device="desktop"):
+    """The desktop draws a GuiButton's images and a Regular Image's picture at their own size, not scaled to the
+    entry's bounds (a button's "on" image centred, its "off" image from the top-left corner), so a picture of
+    another size looks cut off, or out of place when the button is switched. The touch UI draws a Button's images at
+    their own size too, centred (so only a larger one is cut off), and a Regular Image from the top-left corner.
+    (A FilmStrip Image's frame is stretched to the bounds.)"""
+    found = []
+    for entries in _component_lists(page):
+        for e in entries:
+            if not isinstance(e, dict):
+                continue
+            cd = e.get("componentData") or {}
+            data = cd.get("data") if isinstance(cd.get("data"), dict) else {}
+            t, r = cd.get("type"), _entry_box(e)
+            if r is None:
+                continue
+            larger_only = False
+            if t == "GuiButton" and device == "desktop":
+                imgs, frames = [data.get("onImage"), data.get("offImage")], 1
+            elif t == "Button" and device == "touch":
+                # Centred at their own size: smaller is fine (an icon in a bigger tap area), larger is cut off.
+                imgs, frames, larger_only = [data.get("onImage"), data.get("offImage")], 1, True
+            elif t == "Image" and data.get("image") and data.get("imageType") != "FilmStrip":
+                imgs, frames = [data.get("image")], 1        # (a film strip's frame is stretched to the bounds)
+            else:
+                continue
+            for img in sorted({i for i in imgs if isinstance(i, str) and i}):
+                size = image_size(os.path.join(skins_dir, img))
+                if size is None:
+                    continue
+                w, h = size[0], size[1] // frames
+                if (w - r[2] > 1 or h - r[3] > 1) if larger_only else (abs(w - r[2]) > 1 or abs(h - r[3]) > 1):
+                    found.append('"%s" (%s, %d x %d) in %g x %g' % (cd.get("name") or t, img, w, h, r[2], r[3]))
+    if found:
+        found = sorted(set(found))
+        rep.warn("%s: %d picture%s drawn at %s own size in bounds of another size, so %s cut off or out of place%s: "
+                 "%s%s. Make each picture exactly its entry's size (gui_builder does this for its "
+                 "own art)" % (fname, len(found), "" if len(found) == 1 else "s", "its" if len(found) == 1 else "their",
+                               "it looks" if len(found) == 1 else "they look",
+                               " on the desktop" if device == "desktop" else "", "; ".join(found[:8]),
+                               "; and %d more" % (len(found) - 8) if len(found) > 8 else ""))
+
+
 def gui_roles(name, files, kind):
     """What the desktop uses a GUI layout file for: the plugin window and/or the Program Edit panel
     (instruments only). GUI.json is the fallback for whichever specific file is absent."""
@@ -1106,6 +1258,8 @@ def check_gui_skins(rep, skins_dir, nparams, kind):
         check_text_styles(rep, name, data)
         check_selectors(rep, name, data)
         check_covered_controls(rep, name, page)
+        check_text_over_buttons(rep, name, page, "desktop")
+        check_desktop_image_sizes(rep, name, page, skins_dir)
         known, missing, images = load_component_defs(path)
         for m in missing:
             rep.warn("%s: importFiles entry %s does not exist (the desktop silently ignores it, so components "

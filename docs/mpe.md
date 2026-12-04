@@ -140,7 +140,8 @@ Every MPE plugin's `plugin.json` says `"supportsMPE": true`, which shows the MPE
 ## The MPE settings page
 
 The touch UI gets the MPE settings on one page, **MPE**, a sub-page of the first page's function key opened by an
-**MPE** button on that page: MIDI Settings above, MPE Performance below, each with its Param Lock. The desktop
+**MPE** button on that page: MIDI Settings above (with MPE On beside its Param Lock, which keeps it too), MPE
+Performance below, with its own Param Lock. The desktop
 plugin window can show the same settings, laid out the same way, as a pop-up. Both are generated: `ui-guide.md`
 ("MPE settings page") and `desktop-gui.md` (7.3) say how to place or move them. A plugin with a hand-written skin
 (`skins/`) gets the same page: the build adds it to the skin (`mpe_ui.json` places it; `ui-guide.md`).
