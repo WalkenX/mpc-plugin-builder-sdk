@@ -147,6 +147,11 @@ Font `style` values: `Black`, `Bold`, `BoldItalic`, `Italic`, `Light`,
 `SemiBoldItalic`, `Thin`, `ThinItalic`, `Book`, `BookItalic`. Not every family
 has every style; an unavailable style falls back to something close.
 
+A `font` needs all four keys, `version`, `name`, `style` and `height`, in that order. If one is missing the MPC
+rejects the **whole** file and every page is blank (on the desktop, an empty window), with no error anywhere. When
+a script changes a font, replace the value by its key, not by its position in the object. `validate.py` checks
+every `textStyle` and its `font`.
+
 ### 1.6 Value formats
 
 | Kind | Format | Examples |
@@ -2198,6 +2203,8 @@ check on hardware.
 
 - Only `Titillium Web` and `Roboto`; a wrong font name silently
   becomes Titillium Web.
+- Every `font` has `name`, `style` and `height`. A **missing** `name` (unlike a
+  wrong one) fails the whole file: every page blank.
 - Image paths are relative to the JSON file that defines the component
   (`TUI.json` for inline definitions, the imported file for imported
   definitions). A missing image draws nothing with no error.

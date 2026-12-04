@@ -55,6 +55,8 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 - The screen preview shows whole-number settings changed with `--set` as numbers (Algorithm 18), not 0.55.
 - The guides no longer disagree about putting a label over a button.
 - The Stereo Delay example had no presets; it now has six.
+- A plugin screen whose text settings were incomplete showed as an empty box, on the MPC and in the desktop
+  plugin window, with no error. The build now catches it and says which control is wrong.
 - Smaller fixes to building, presets, packaging and the documentation.
 
 ## 1.1

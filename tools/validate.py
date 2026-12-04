@@ -634,6 +634,7 @@ def check_skins(rep, skins_dir, nparams):
                     tabs_in_tui = len(tabs)
                     check_qlink_rects(rep, tabs)
                     check_bindings(rep, "TUI.json", page)
+                    check_text_styles(rep, "TUI.json", tui)
                     if len(tabs) > MAX_TABS:
                         rep.error("TUI.json: %d tabs; at most %d are supported" % (len(tabs), MAX_TABS))
                     seen = {}
@@ -768,6 +769,76 @@ def remap_of(entry):
         return {m["key"]: m["value"] for m in entry["handle remapping"]["map"]}
     except (KeyError, TypeError):
         return {}
+
+
+FONT_STYLES = ("Black", "Bold", "BoldItalic", "Italic", "Light", "LightItalic", "Regular", "Medium", "SemiBold",
+               "SemiBoldItalic", "Thin", "ThinItalic", "Book", "BookItalic")
+
+
+def check_text_styles(rep, fname, data):
+    """Every textStyle (Labels, combo boxes, knobs with text) must have the keys the MPC's loader reads. The loader
+    stops at the first missing key and throws away the whole file, so one bad font blanks every page of the skin
+    (a touch UI on the MPC, or a desktop window, that is just an empty box). Duplicate keys hide this: a font written
+    with two "style" keys and no "name" parses here (last key wins) but has no name on the MPC."""
+    def text_styles(value, where):
+        # (readable location, textStyle) pairs; the location names the component definition or tab and the
+        # control, e.g. "vslider > name" or "tab VCO > Cutoff seg 0".
+        if isinstance(value, dict):
+            if isinstance(value.get("key"), str) and "value" in value:
+                where = value["key"]
+            elif isinstance(value.get("tabName"), str):
+                where = "tab " + value["tabName"]
+            cd = value.get("componentData")
+            if isinstance(cd, dict) and isinstance(cd.get("name"), str):
+                where = "%s > %s" % (where, cd["name"]) if where else cd["name"]
+            for k, v in value.items():
+                if k == "textStyle":
+                    yield where, v
+                else:
+                    for item in text_styles(v, where):
+                        yield item
+        elif isinstance(value, list):
+            for v in value:
+                for item in text_styles(v, where):
+                    yield item
+
+    problems = []
+    count = 0
+    for path, v in text_styles(data, ""):
+        path = path or "a label"
+        if not isinstance(v, dict):
+            problems.append("%s: textStyle is not an object" % path)
+            continue
+        count += 1
+        for key in ("version", "font", "colour", "justification", "case"):
+            if key not in v:
+                problems.append('%s: textStyle has no "%s"' % (path, key))
+        font = v.get("font")
+        if "font" in v and not isinstance(font, dict):
+            problems.append("%s: font is not an object" % path)
+            continue
+        if not isinstance(font, dict):
+            continue
+        if "version" not in font:
+            problems.append('%s: font has no "version"' % path)
+        name = font.get("name")
+        if not isinstance(name, str) or not name:
+            problems.append('%s: font has no "name" (e.g. "Titillium Web")' % path)
+        style = font.get("style")
+        if not isinstance(style, str):
+            problems.append('%s: font has no "style" (e.g. "Regular")' % path)
+        elif style not in FONT_STYLES:
+            rep.warn('%s: %s: font style "%s" is not one the MPC knows (%s); it will draw in another style'
+                     % (fname, path, style, ", ".join(FONT_STYLES)))
+        height = font.get("height")
+        if not isinstance(height, (int, float)) or isinstance(height, bool) or height < 0:
+            problems.append('%s: font has no "height" (a number of pixels, e.g. 26.0)' % path)
+    for msg in problems[:10]:
+        rep.error("%s: %s; the MPC will not load this file at all (every page is blank)" % (fname, msg))
+    if len(problems) > 10:
+        rep.error("%s: ... and %d more text style problems" % (fname, len(problems) - 10))
+    if count and not problems:
+        rep.ok("%s: %d text style%s complete (font name, style, height)" % (fname, count, "" if count == 1 else "s"))
 
 
 def check_bindings(rep, fname, page):
@@ -990,6 +1061,7 @@ def check_gui_skins(rep, skins_dir, nparams, kind):
         if defs.get("importFiles") and defs.get("version") != 2:
             rep.error("%s: componentDefinitions.version must be 2 for importFiles to be relative to this file" % name)
         check_bindings(rep, name, page)
+        check_text_styles(rep, name, data)
         check_selectors(rep, name, data)
         check_covered_controls(rep, name, page)
         known, missing, images = load_component_defs(path)
