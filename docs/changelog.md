@@ -72,6 +72,11 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 - The Stereo Delay example had no presets; it now has six.
 - A plugin screen whose text settings were incomplete showed as an empty box, on the MPC and in the desktop
   plugin window, with no error. The build now catches it and says which control is wrong.
+- A picture with an empty name could crash the MPC when it was drawn. Coloured panels in generated desktop
+  windows (the cover over switched-off MPE settings among them) and in the Stereo Delay example had one. They now
+  say "no picture" the way the MPC expects. The build now checks the pictures on every screen: it stops on an
+  empty picture name, and warns about a knob or slider picture that does not divide evenly into its steps, and
+  about a picture so large it takes more than 12 MB of the MPC's memory.
 - Smaller fixes to building, presets, packaging and the documentation.
 
 ## 1.1
