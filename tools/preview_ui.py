@@ -194,6 +194,7 @@ class Model:
             self.values[k] = v
             self.changed.add(k)
         self.locals = dict(locals_ or {})
+        self.subtab = None              # (sub-tab index, sub-tabs on this function key) of the tab being drawn
 
     def param_element(self, index):
         if not self.params and index >= 0:
@@ -249,6 +250,12 @@ class Model:
                     idx = (e.get("Q-Links") or {}).get("Q-Link %s" % m.group(3), -1)
                     return self.param_element(idx) if isinstance(idx, int) and idx >= 0 else INVALID
             return INVALID
+        if h == "CurrentSubTab":
+            # The MPC's handle for the sub-tab shown on the current function key (buttons that switch sub-pages).
+            if not self.subtab:
+                return INVALID
+            sub, n = self.subtab
+            return Element(True, sub / max(1, n - 1), max(2, n), "Sub-page", str(sub))
         m = re.match(r"^Local/(\d+)/(.+)$", h)
         if m:
             n = int(m.group(1))
@@ -306,6 +313,17 @@ class Model:
         if m:   # display-only and behaviour modifiers: Hold, AsDB, AffineMap, DisplayValue, FromGesture, ...
             return self.resolve(m.group(1))
         return INVALID
+
+
+def is_modal(bounds, rect, parent):
+    """A group shown only for a UI selector state (Local/<n>/<id>) that covers (nearly) all of its parent: a pop-up
+    such as gui_builder.mpe_popup(). Covering the controls under it is its purpose."""
+    gated = any(isinstance(h, str) and "/Local/" in h for h in bounds.get("additionalInvalidatingHandles") or [])
+    if not gated or not rect or not parent or parent[2] <= 0 or parent[3] <= 0:
+        return False
+    ox = min(rect[0] + rect[2], parent[0] + parent[2]) - max(rect[0], parent[0])
+    oy = min(rect[1] + rect[3], parent[1] + parent[3]) - max(rect[1], parent[1])
+    return ox > 0 and oy > 0 and ox * oy >= 0.9 * parent[2] * parent[3]
 
 
 def remap(handle, maps):
@@ -449,21 +467,30 @@ class Renderer:
                 return
         main = data.get("handleName", "Data")
         element = self.model.resolve(remap(main, inner))
+        # A cover that dims a switched-off section (a Button shown only while its own switch is off) overlaps the
+        # section's controls on purpose: draw it, but leave it out of the overlap checks.
+        dimmer = ctype in ("Button", "GuiButton") and "IndexedEnabling/0/2/" + remap(main, inner) in \
+            [remap(h, inner) for h in bounds.get("additionalInvalidatingHandles") or []]
         if bounds.get("showWhenDataModelInvalid", "Show") != "Show" and not element.valid and \
                 ("handleName" in data or ctype in self.defs):
             return
         if ctype in self.defs:
             definition, dfolder = self.defs[ctype]
+            modal = is_modal(bounds, rect, parent)
+            if modal:
+                # A pop-up over the whole window (shown for a selector state): what is under it cannot be reached
+                # while it is open, so it is a view of its own.
+                self.leaves, self.visible = [], set()
             self.draw_definition(canvas, definition, dfolder, rect, inner, depth + 1)
-            return None if definition.get("ignoreMousePresses") else (label, rect)
-        self.draw_widget(canvas, ctype, data, label, rect, element, folder, inner)
+            return None if definition.get("ignoreMousePresses") or modal else (label, rect)
+        self.draw_widget(canvas, ctype, data, label, rect, element, folder, inner, dimmer)
         return None
 
     # ---- widgets -----------------------------------------------------------------------
-    def draw_widget(self, canvas, ctype, data, label, rect, el, folder, maps):
+    def draw_widget(self, canvas, ctype, data, label, rect, el, folder, maps, dimmer=False):
         x, y, w, h = rect
         d = ImageDraw.Draw(canvas)
-        if ctype in INTERACTIVE:
+        if ctype in INTERACTIVE and not dimmer:
             bound = remap(data.get("handleName", "Data"), maps)
             self.leaves.append((label, bound, rect))
             if el.valid and not bound.startswith("Local/"):
@@ -751,11 +778,19 @@ def render_file(path, params, overrides, qlinks, fonts, outline, locals_=None):
     model = Model(params, overrides, reps, qlinks, locals_)
     r = Renderer(path, page, component_defs(path), model, fonts, outline)
     out = []
-    for i, tab in enumerate(page.get("tabs") or []):
-        if not isinstance(tab, dict):
-            continue
+    tabs = [t for t in page.get("tabs") or [] if isinstance(t, dict)]
+
+    def key(t):
+        k, sub = t.get("fnKeyIndex", 0), t.get("fnKeySubIndex", 0)
+        return (k if isinstance(k, int) else 0, sub if isinstance(sub, int) else 0)
+    subs = {}
+    for t in tabs:
+        subs[key(t)[0]] = max(subs.get(key(t)[0], 0), key(t)[1] + 1)
+    # The MPC software orders tabs by function key, then sub-tab (and lays them side by side in that order).
+    for i, tab in sorted(enumerate(tabs), key=lambda it: (key(it[1]), it[0])):
         r.boxes = []
-        img = r.render_tab(tab, i + 1)
+        model.subtab = (key(tab)[1], subs[key(tab)[0]])
+        img = r.render_tab(tab, key(tab)[0] + 1)
         scale = float(tab.get("scale", 1.0)) if tab.get("version", 1) >= 3 else 1.0
         out.append((tab.get("tabName") or "tab %d" % (i + 1), img, scale))
     return out, r.problems, r.view_counts

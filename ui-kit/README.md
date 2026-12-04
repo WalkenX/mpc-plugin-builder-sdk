@@ -80,6 +80,7 @@ with frame 0 (minimum) at the top; 127 frames puts the bipolar centre on frame 6
 | `seg2_*.png`, `seg3_*.png`, `seg4_*.png` | 122 / 80 / 58 × 40 | 1 | `Button` radio group (`numButtonsInGroup: n`, `buttonId: 0..n-1`) with a `Label` caption each |
 | `tab_on.png`, `tab_off.png` | 160 × 56 | 1 | Desktop layouts: a tab or page button (`GuiButton` on a `Local/<n>/<id>` selector) drawn **over** a `Text` caption; off is transparent, on is an accent tint and underline. Also the selection marks of `gui_builder.py`'s segmented switches. See `docs/desktop-gui.md` 2.3 |
 | `more_on.png`, `more_off.png` | 48 × 32 | 1 | Desktop layouts: the "…" button of a detail panel (`GuiButton` toggling `Local/2/<id>`) |
+| `mpe_*.png` | various | 1 (`mpe_led` 2, `mpe_depth_*` 127) | The MPE settings page and pop-up of MPE instruments (`docs/mpe.md`): the MPE button and lamp, Back, panel, rules, switches, Param Lock, zone and octave segments, Dest./Depth fields, chevron, close button, depth sliders and the translucent covers of switched-off sections. `gen_ui.py` and `gui_builder.mpe_popup()` place them; rendered only for MPE plugins or with `--only mpe`. Sizes are listed at the top of `tools/make_ui_kit.py`. |
 
 A horizontal fader entry:
 

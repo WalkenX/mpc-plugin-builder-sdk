@@ -13,6 +13,7 @@ of knobs. This module gives the building blocks of a navigable layout instead (d
     "..." detail panels           more_button() + group(..., when=L.on_tab(id, 0/1))
                                   (both take on_image= / off_image= for your own button art)
     a picture behind everything   save(..., background_image="panel.png")
+    MPE settings (MPE plugins)    mpe_button() + mpe_popup(): the MPC's standard MPE settings in a pop-up
     content that follows a mode   group(..., when=L.when(param, choice))
     reusable sections             define() + use(name, rect, handles={"Rate": "LFO Rate", ...})
 
@@ -63,6 +64,7 @@ class Layout:
         self.locals = {}        # selector id -> number of states
         self.images = set()
         self.kit = dict(KIT)    # film strips by kind; add_strip() adds your own
+        self.stepped = {}       # parameter index -> value names, for whole-number parameters shown as drop-downs
         self._n = 0
 
     def add_strip(self, kind, path, w, h, frames=127):
@@ -94,6 +96,16 @@ class Layout:
     def choices(self, param):
         p = self.params[int(self.handle(param).split()[1])]
         return p.get("choices") or []
+
+    def _steps(self, param):
+        """A whole-number parameter (kind "int", with "min" and "max" in params.json) shown as a drop-down needs its
+        values as replacementStrings, like a choice parameter; remember them for save()."""
+        if isinstance(param, str) and param.startswith("@"):
+            return
+        p = self.params[int(self.handle(param).split()[1])]
+        if not p.get("choices") and p.get("kind") == "int" and isinstance(p.get("min"), int) \
+                and isinstance(p.get("max"), int) and 2 <= p["max"] - p["min"] + 1 <= 128:
+            self.stepped[p["index"]] = [str(v) for v in range(p["min"], p["max"] + 1)]
 
     def when(self, param, choice):
         """Visibility: only while a choice/bool parameter is at `choice` (a name or an index)."""
@@ -195,9 +207,12 @@ class Layout:
                 "numButtonsInGroup": 1, "handleName": "Data", "gestureBehaviour": "Instant"}
         return [self._entry("toggle", "GuiButton", data, (x, y, 64, 32), self._bound(param), when, True)]
 
-    def combo(self, param, x, y, w=200, h=44, when=None):
-        data = {"version": 1, "textStyle": self._style(24, self.text_colour), "style": "outlined",
-                "backgroundColour": "0", "gap": 0, "handleName": "Data"}
+    def combo(self, param, x, y, w=200, h=44, when=None, colour=None, style="outlined", just=None):
+        """A drop-down. A whole-number parameter (1 to 15 channels, 0 to 96 semitones) lists its values."""
+        self._steps(param)
+        data = {"version": 1, "textStyle": self._style(24, colour or self.text_colour,
+                                                       just=just or "horizontallyCentred verticallyCentred"),
+                "style": style, "backgroundColour": "0", "gap": 0, "handleName": "Data"}
         return [self._entry("menu", "GuiComboBox", data, (x, y, w, h), self._bound(param), when, True)]
 
     # ---- cells: name on top, control, value below (160 wide, 200 tall unless stated) ----------
@@ -330,6 +345,150 @@ class Layout:
         remap = {k: self.handle(v) for k, v in handles.items()}
         return [self._entry(name, name, {"version": 1, "handleName": next(iter(remap))}, (x, y, w, h), remap, when)]
 
+    # ---- MPE settings (plugins that call enableMpe()) ---------------------------------------------
+    # The touch UI gets the MPE settings as a sub-page (tools/gen_ui.py). A desktop layout shows the same settings,
+    # with the same names, grouping and arrangement, in a pop-up: mpe_button() somewhere in the window opens it, mpe_popup() (the
+    # last thing in the root list, so it is drawn over everything) is the pop-up. Images: toggle_on/off from the kit
+    # and the MPE pieces: python tools/make_ui_kit.py --out <project>/assets --only mpe,toggle_on,toggle_off
+    MPE = {"lock": "MPE Parameter Lock", "on": "MPE On", "zone": "MPE Zone", "channels": "MPE Channels",
+           "bend": "MPE Bend Range", "perfLock": "MPE Perf Param Lock", "arpBend": "MPE Arp Bend to Oct"}
+    MPE_ROWS = (("Press", "MPE Press", True), ("Slide", "MPE Slide", True), ("Arp Press", "MPE Arp Press", False),
+                ("Arp Slide", "MPE Arp Slide", False))
+
+    def _mpe_check(self):
+        missing = [n for k, n in self.MPE.items() if k != "arpBend" and n not in self.by_name]
+        if missing:
+            raise KeyError("the plugin has no MPE parameters (%s): call enableMpe() in its constructor and rebuild"
+                           % ", ".join(missing))
+
+    def _button(self, name, param_or_handle, x, y, w, h, on_image, off_image, button_id=1, n=1, when=None):
+        """A GuiButton bound to a parameter (by name) or to a handle string ("Local/2/mpe")."""
+        self.images.update((on_image, off_image))
+        data = {"version": 2, "onImage": on_image, "offImage": off_image, "buttonId": button_id,
+                "numButtonsInGroup": n, "handleName": "Data", "gestureBehaviour": "Instant"}
+        if isinstance(param_or_handle, str) and param_or_handle.startswith("Local/"):
+            data["handleName"] = param_or_handle
+            return [self._entry(name, "GuiButton", data, (x, y, w, h), None, when)]
+        return [self._entry(name, "GuiButton", data, (x, y, w, h), self._bound(param_or_handle), when, True)]
+
+    def _lamp(self, param, x, y, size=16, when=None):
+        """The kit's two-frame lamp (mpe_led.png), lit while a switch is on."""
+        self.images.add("mpe_led.png")
+        data = {"version": 2, "imageType": "FilmStrip", "colour": "0", "image": "mpe_led.png", "numFrames": 2,
+                "handleName": "Data"}
+        return [self._entry("lamp", "Image", data, (x, y, size, size), self._bound(param), when)]
+
+    def mpe_button(self, x, y, selector="mpe", w=120, h=40, when=None):
+        """An "MPE" button that opens mpe_popup(); its lamp shows whether MPE is on. Place it in the window's
+        header. Sets the selector Local/2/<selector> to 1 (the pop-up's close button sets it back to 0)."""
+        self._mpe_check()
+        self.locals[selector] = 2
+        out = self._button("MPE", "Local/2/%s" % selector, x, y, w, h, "mpe_open_on.png", "mpe_open_off.png", 1, 2, when)
+        out += self._lamp(self.MPE["on"], x + 14, y + (h - 16) / 2.0, when=when)
+        out += self.text("MPE", x + 40, y, w - 48, h, 24, self.text_colour, "Bold", when=when)
+        return out
+
+    def mpe_popup(self, window_w, window_h, selector="mpe", width=880):
+        """The MPE settings as a pop-up over the whole window: MPE on/off; MIDI Settings (Param Lock, Lower / Upper
+        Zone, Channels, Bend Range +/-); MPE Performance (Param Lock; Press and Slide, each with Dest. and Depth when
+        the plugin has destinations to choose from; Arp Press, Arp Slide and Arp Bend to Octave for plugins with an
+        arpeggiator). Everything below the MPE switch is dimmed while MPE is off, and a row's Dest. / Depth while its
+        switch is off. Shown while Local/2/<selector> is 1 (mpe_button() sets it): put it LAST in the root list so it
+        is drawn on top. The full-window backdrop dims the window and takes its clicks; the X closes the pop-up.
+        window_w, window_h: the window's design size (as given to save())."""
+        self._mpe_check()
+        if selector not in self.locals:
+            raise KeyError("call mpe_button(..., selector=%r) before mpe_popup()" % selector)
+        P, W = self.MPE, width
+        box = "ff303034"
+        m = 28
+        sub = []
+        # MPE on/off, close
+        sub += self.toggle(P["on"], m, 20)
+        sub += self.text("MPE", m + 84, 8, 300, 56, 36, self.text_colour, "Bold")
+        sub += self._button("close", "Local/2/%s" % selector, W - m - 48, 12, 48, 48, "mpe_close.png",
+                            "mpe_close.png", 0, 2)
+        sub += self.rect(m, 76, W - 2 * m, 2, self.rule_colour)
+        body_top = 80
+        # MIDI Settings: the zone as a boxed pair of buttons on the left, Channels and Bend Range on the right
+        sub += self.text("MIDI Settings", m, 88, 400, 54, 28, self.text_colour, "SemiBold")
+        sub += self._lock(P["lock"], W - m - 205, 88)
+        zone = self.choices(P["zone"])
+        sub += self.rect(m, 150, 372, 124, box)
+        for i, label in enumerate(("Lower Zone", "Upper Zone")[:len(zone)]):
+            sub += self._button("zone %d" % i, P["zone"], m + 8, 157 + i * 56, 356, 54, "mpe_zone_on.png",
+                                "mpe_zone_off.png", i, len(zone))
+            sub += self.text(label, m + 8, 157 + i * 56, 356, 54, 24, self.text_colour, "SemiBold",
+                             just="horizontallyCentred verticallyCentred")
+        rx = m + 372 + 24
+        for i, (label, key) in enumerate((("Channels", "channels"), ("Bend Range +/-", "bend"))):
+            ry = 150 + i * 66
+            sub += self.rect(rx, ry, W - m - rx, 58, box)
+            sub += self.text(label, rx + 20, ry, 220, 58, 24, self.text_colour)
+            sub += self.combo(P[key], rx + 220, ry + 7, W - m - rx - 236, 44, colour=self.accent, style="simple",
+                              just="right verticallyCentred")
+        sub += self.rect(m, 290, W - 2 * m, 2, self.rule_colour)
+        # MPE Performance: a block per expression, two across
+        sub += self.text("MPE Performance", m, 302, 500, 54, 30, self.text_colour, "Bold")
+        sub += self._lock(P["perfLock"], W - m - 205, 302)
+        rows = []
+        for title, pre, bipolar in self.MPE_ROWS:
+            if pre + " On" in self.by_name:
+                dest, depth = pre + " Dest", pre + " Depth"
+                rows.append((title, pre + " On", dest if dest in self.by_name else None,
+                             depth if depth in self.by_name else None, bipolar))
+        bw = (W - 2 * m - 24) / 2.0
+        has_fields = any(r[2] or r[3] for r in rows)
+        bh = 164 if has_fields else 48
+        y = 370
+        for i, (title, on, dest, depth, bipolar) in enumerate(rows):
+            bx, by = m + (i % 2) * (bw + 24), y + (i // 2) * (bh + 16)
+            sub += self.toggle(on, bx, by + 8)
+            sub += self.text(title, bx + 80, by, bw - 80, 48, 26, self.text_colour, "SemiBold")
+            fy = bottom = by + 52
+            if dest:
+                sub += self.rect(bx, fy, bw, 52, box)
+                sub += self.text("Dest.", bx + 16, fy, 100, 52, 24, self.dim)
+                sub += self.combo(dest, bx + 110, fy + 4, bw - 120, 44, colour=self.accent, style="simple",
+                                  just="right verticallyCentred")
+                fy, bottom = fy + 60, fy + 52
+            if depth:
+                kind = "mpe_depth_bi" if bipolar else "mpe_depth_uni"
+                self.kit.setdefault(kind, (kind + ".png", (180, 28), 127))
+                sub += self.rect(bx, fy, bw, 52, box)
+                sub += self.text("Depth", bx + 16, fy, 100, 52, 24, self.dim)
+                sub += self.fader(depth, bx + 110, fy + 12, kind)
+                sub += self.value(depth, bx + 296, fy, bw - 306, 52, just="right verticallyCentred")
+                bottom = fy + 52
+            if dest or depth:
+                sub += self._button(title + " off", on, bx, by + 52, bw, bottom - by - 52, "mpe_dim_row.png",
+                                    "mpe_dim_row.png", 1, 1, when=self.when(on, 0))
+        y += ((len(rows) + 1) // 2) * (bh + 16)
+        if P["arpBend"] in self.by_name:
+            labels = ("Off", "1 Oct Max", "2 Oct Max")
+            sub += self.text("Arp Bend to Octave", m, y, 330, 56, 26, self.text_colour)
+            sw = (W - m - (m + 340)) / 3.0
+            for i, label in enumerate(labels):
+                sub += self._button("bend %d" % i, P["arpBend"], m + 340 + i * sw, y + 2, sw - 4, 52, "mpe_oct_on.png",
+                                    "mpe_oct_off.png", i, 3)
+                sub += self.text(label, m + 340 + i * sw, y + 2, sw - 4, 52, 24, self.text_colour, "SemiBold",
+                                 just="horizontallyCentred verticallyCentred")
+            y += 68
+        H = y + 8
+        sub += self._button("MPE off", P["on"], 4, body_top, W - 8, H - body_top - 4, "mpe_dim_perf.png", "mpe_dim_perf.png",
+                            1, 1, when=self.when(P["on"], 0))
+        if H > window_h - 16 or W > window_w - 16:
+            raise ValueError("the MPE pop-up (%d x %d design px) does not fit the %d x %d window: make the window larger"
+                             % (W, H, window_w, window_h))
+        panel = self.group(sub, (window_w - W) / 2.0, (window_h - H) / 2.0, W, H, name="mpePanel", colour=self.panel_colour)
+        return self.group(panel, 0, 0, window_w, window_h, when=self.on_tab(selector, 1), name="mpePopup",
+                          colour="b4000000")
+
+    def _lock(self, param, x, y):
+        """A "Param Lock" button (padlock; lit while presets keep these settings)."""
+        return (self._button("Param Lock", param, x, y, 205, 54, "mpe_lock_on.png", "mpe_lock_off.png") +
+                self.text("Param Lock", x + 20, y, 130, 54, 24, self.text_colour, "SemiBold"))
+
     # ---- output --------------------------------------------------------------------------
     def save(self, path, title, children, width, height, scale=0.5, root_name=None, background_image=None):
         """Write the layout: one tab (no pages on the desktop: navigate with tabs() and groups instead).
@@ -342,7 +501,7 @@ class Layout:
         self.defs[root] = self._definition(list(children), self.background)
         reps = []
         for idx in sorted(self.used):
-            ch = self.params[idx].get("choices") or []
+            ch = self.params[idx].get("choices") or getattr(self, "stepped", {}).get(idx) or []   # layouts made before "stepped" existed
             if ch:
                 reps.append({"key": "Parameter %d" % idx, "value": ch})
         page = {"pageData": {

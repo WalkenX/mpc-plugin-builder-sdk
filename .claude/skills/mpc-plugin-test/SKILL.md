@@ -33,6 +33,8 @@ Read the report:
 
 For effects, `python tools/validate.py plugins/<Name>` prints the MPC Sample Knob FX mapping, one line per knob (`knob 1 -> [2] "Time", label "Time", value "350 ms"`). Check every knob names the intended parameter and that the value text is short.
 
+For an MPE instrument the report has a section "Check: MPE settings extension and MPE MIDI": every line must PASS. A FAIL about the standard parameters means MPE was not added with `enableMpe()`; a WARN that notes keep sounding usually means note-offs are not matched by channel (`alloc.noteOff(note, channel)`); see `docs/mpe.md`.
+
 Then listen to the WAV (ask the user to, or describe what to expect). For "no sound" problems: check `isNoteOn` handling, envelope attack/gate, output gain, and that `ctx.outputs` is written. For "clicks": smooth parameters, add short attack/release, avoid resetting phase on every block.
 
 When the tests pass, ASK whether they want it installed for a real test (never install without a yes): in the MPC software on this computer (built with `--desktop`; needs desktop software 3.10.2 or later) and on a standalone MPC over the network (find it with `python3 tools/mpc_discover.py --json`, skill `mpc-plugin-find`, and offer it by name; ask for an IP address only if none is found). For an effect, also ask whether they want it installed on an MPC Sample through its microSD card. See `mpc-plugin-local` section 1a and `mpc-plugin-deploy`.

@@ -28,7 +28,8 @@ The skills live in `.agents/skills/`, the shared Agent Skills folder that OpenAI
 ## The workflow, every time
 
 0. **Manufacturer name**: if the user has not given their name or brand in their prompt, ask for it before doing anything else (it becomes the plugin manufacturer). In the same message, show the plugin name you propose and let them change it. Never fall back to a generic default such as "MPC Vibecoder".
-1. `python tools/new_plugin.py "<Name>" --vendor "<Manufacturer>" --kind instrument|effect`
+0b. **MPE?** When the user describes a synth (a pitched instrument played from notes), ask whether it should support MPE (each note with its own pitch bend, pressure and slide, from the pads or an MPE controller), and if so whether Press and Slide get selectable destinations. Ask it with the step 0 / 2b questions, not on its own. Default: no MPE. See `docs/mpe.md`.
+1. `python tools/new_plugin.py "<Name>" --vendor "<Manufacturer>" --kind instrument|effect` (add `--mpe` for an MPE instrument)
 2. Write `src/<Class>.cpp` against `framework/mpc_plugin.h` using `framework/dsp/*.h`; write `ui.json`; write `README.md`.
 2b. **Where will it run?** Ask: standalone MPCs only, or standalone plus the MPC desktop software on this computer (`--desktop`)? Offer it once; default to standalone only.
 3. `python tools/build.py plugins/<Name>` (add `--desktop` if they want desktop builds) until it is clean. For desktop builds follow the signing questions in the `mpc-plugin-local` skill and relay the build's signing summary (it says whether the plugin will work on this computer, and why not if it will not).
@@ -49,6 +50,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 - **Ask for the manufacturer name** when the prompt does not contain one, and show the proposed plugin name for confirmation. Do not invent a generic default.
 - **Names must agree**: `plugin.json` `name`/`manufacturer` == `PluginInfo` `name`/`vendor` == folder name parts. The UI is found by those strings.
 - **Effects get no MIDI; plugins cannot send MIDI to the MPC.** Sequencers and arpeggiators are instruments that make their own sound.
+- **MPE goes through `enableMpe()`**, called last in the constructor. Never declare the MPE parameters or MPE settings page by hand: their ids, names and layout are a fixed convention the MPC and the generated UI rely on (`docs/mpe.md`).
 - **Every effect ships an MPC Sample Knob FX mapping**: `shortName`, `knobs` and `shiftKnobs` in `plugin.json`, at most 3 knobs each, each with a 0-based `parameter` index and a short `label`. On the MPC Sample those 6 parameters are the plugin's entire UI (no skins, no edit screen), and it loads no instruments. The mapping is as permanent as parameter order. See `docs/knob-fx.md`.
 - **Parameter 0 is nudged by the host on every load.** Make it harmless (master volume) with no side effects.
 - **CPU**: the MPC is a slow ARM device. Aim for a few percent of one core per instance; no per-sample transcendental functions in inner loops.
@@ -66,6 +68,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | What the MPC host does | `docs/host-contract.md` |
 | MPC Sample: effects as Knob FX, the 3 + 3 knob mapping | `docs/knob-fx.md` |
 | Writing DSP | `docs/dsp-cookbook.md`, `framework/mpc_plugin.h`, `framework/dsp/` |
+| MPE instruments: settings, per-note expression, the MPC's MPE extension, the MPE settings page | `docs/mpe.md`, `framework/mpc_mpe.h`, `framework/dsp/mpe.h`, `examples/SimpleSynth` |
 | Samples, wavetables, any file in the plugin folder | `framework/mpc_resources.h`, `framework/dsp/wav.h`, cookbook §11b, `docs/plugin-folder-format.md` |
 | Simple UI | `docs/ui-guide.md`, `schemas/ui.schema.json` |
 | Knob / fader / switch graphics | `ui-kit/README.md`, `ui-kit/preview.png`, `tools/make_ui_kit.py` |
@@ -81,7 +84,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Presets (programs, `.xpl` files, numbering, folders, how a preset names its plugin) | `docs/presets.md` |
 | Problems | `docs/troubleshooting.md` |
 | Legal, JUCE question, community | `docs/faq-and-legal.md` |
-| Worked examples | `examples/SimpleSynth`, `examples/StereoDelay`, `examples/DrumSynth` |
+| Worked examples | `examples/SimpleSynth` (also MPE), `examples/StereoDelay`, `examples/DrumSynth` |
 | Showcase examples (sound quality, pictures, desktop windows) | `examples/Modal` (modal synthesis), `examples/Orbit` (generative Euclidean rhythms), `examples/Bloom` (granular), `examples/Cathedral` (FDN shimmer reverb), `examples/Sympathy` (chord resonator) |
 
 ## Style for generated plugins

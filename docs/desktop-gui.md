@@ -56,6 +56,12 @@ shows the touch UI at 0.57 of its size, in both places:
   value readout), touching a control does not select a Q-Link bank, and there is no hardware focus. The menu
   overlay still works: it opens as an ordinary pop-up menu. Knobs, faders and switches respond to dragging and
   clicking.
+- **Sub-pages are panels too.** Every tab in `TUI.json` becomes a panel, sub-pages included, in function-key
+  order with each sub-page right after its main page. An MPE instrument's generated MPE page (`ui-guide.md`,
+  "MPE settings page") therefore appears right after its host page: OSC, MPE, FILTER, ... for SimpleSynth. The
+  MPE button and the MPE page's Back button switch sub-pages on the MPC; on the desktop they probably do nothing,
+  since every sub-page is already on screen. (Read from the
+  software's source; not yet checked in the desktop software.)
 
 That is usable for a one- or two-page plugin, and it costs nothing. A desktop layout is worth making when it is
 not good enough (section 6 says when).
@@ -438,6 +444,7 @@ Hand-written layout JSON runs to thousands of lines, and that effort pushes layo
 | `define("adsr", ... "@A" ...)` + `use("adsr", ..., handles={"A": "Amp Attack"})` | reusable sections |
 | `strip(path, x, y, w, h, frames, param="Model")` or `animated=True` | a picture from a film strip whose frame follows a parameter, or loops by itself (the same strips as a touch page's `art`, see ui-guide.md) |
 | `text`, `name`, `value`, `knob`, `fader`, `toggle`, `combo`, `rect`, `image` | single pieces |
+| `mpe_button(x, y)` + `mpe_popup(W, H)` | for an MPE instrument: an "MPE" button (with a lamp lit while MPE is on) and the MPE settings as a pop-up over the whole window, with the same settings and names as the touch UI's MPE pages. Put `mpe_popup` last in the root list so it is drawn on top. See 7.3 |
 | `save(path, title, pieces, w, h, scale=0.5)` | the file, with `replacementStrings` for every choice and bool parameter it shows; `background_image="panel.png"` puts a picture of `w` x `h` design pixels behind everything |
 
 Every function returns a list of pieces; combine them with `+`. Parameters are named as in `params.json`.
@@ -450,7 +457,7 @@ own (a background, tab art, a dial) go in `assets/` too; like every image they a
 so make each one at the size it is placed at.
 The builder's last line lists the images the layout uses.
 
-### 7.1 SimpleSynth: 34 parameters, at most 23 in view
+### 7.1 SimpleSynth: 42 parameters, at most 23 in view
 
 `examples/SimpleSynth/gui_layout.py` writes `assets/GUI-Popout.json` (830 × 430 on screen) and
 `assets/GUI-ProgramEdit.json` (604 × 359). The plugin window is planned as in 2.2:
@@ -464,9 +471,9 @@ The builder's last line lists the images the layout uses.
 | LFO | shape, sync, rate or division (by Sync), to pitch, to filter | |
 | PLAY | glide, bend range, wheel vibrato | |
 
-`preview_ui.py` reports "shows up to 23 of its 34 parameters at once, over 4 views" and draws each view. The
-Program Edit panel is a front panel of 13 controls in three sections (section 6); without it, the desktop would
-show the four touch pages side by side, 2920 px wide.
+`preview_ui.py` reports "shows up to 23 of its 42 parameters at once, over 5 views" and draws each view (the
+fifth is the MPE pop-up, 7.3). The Program Edit panel is a front panel of 13 controls in three sections (section 6);
+without it, the desktop would show the six touch pages (four, plus the MPE page) side by side, 3650 px wide.
 
 ### 7.2 Stereo Delay: a small effect on one canvas
 
@@ -522,6 +529,36 @@ parameter, remapping `Data` to the parameter, and shows Division or Time dependi
 The build copies `assets/GUI-Popout.json` into `Plugin Skins/`, and `validate.py` reports it as
 `GUI-Popout.json: 1 tab, 700 x 200 px on screen (plugin window)`. Stereo Delay is an effect, so it
 has no Program Edit panel and needs no other file.
+
+### 7.3 MPE settings as a pop-up
+
+An MPE instrument's touch UI has a generated MPE page (`ui-guide.md`, "MPE settings page"). A desktop
+layout shows the same settings, laid out the same way, as a pop-up, which `gui_builder` makes:
+
+```python
+root += L.mpe_button(1060, 22)       # in the header: opens the pop-up
+...
+root += L.mpe_popup(W, H)            # last, so it is drawn over everything
+L.save(path, "Simple Synth", root, W, H)
+```
+
+- `mpe_button(x, y, selector="mpe", w=120, h=40)` sets the selector `Local/2/mpe` to 1. `mpe_popup` is shown while
+  it is 1, and its X button sets it back to 0. Call `mpe_button` first; give both the same `selector` if you
+  change it.
+- The pop-up is a group the size of the whole window with a translucent black background, holding a centred panel
+  (880 design px wide by default, `width=` to change it). The full-window group takes every click, so the controls
+  under it cannot be reached until it is closed. `preview_ui.py` and `validate.py` treat such a group as a view of its
+  own, and do not report the controls under it as covered.
+- It holds the MPE switch, MIDI Settings (Param Lock, Lower Zone / Upper Zone, Channels and Bend Range +/- as
+  drop-downs) and MPE Performance (Param Lock, Press and Slide, with Dest. and Depth when the plugin has
+  destinations, and Arp Press, Arp Slide and Arp Bend to Octave in a plugin with an arpeggiator). Its height
+  follows from what the plugin has; it raises an error if it does not fit the window.
+- Images: the pop-up uses the kit's MPE images; the build ships every kit image a `GUI*.json` in `assets/` names,
+  so only `mpe_close.png`, which is not in the kit, needs adding:
+  `python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only mpe_close`. `--only mpe` renders
+  every MPE image. As always, the builder's last line lists every image the layout needs.
+- Check it with `python tools/preview_ui.py plugins/<Name>`, which draws it as `GUI-Popout@mpe=1.png` (MPE is off by
+  default, so dimmed); add `--set "MPE On=On"` to see it switched on.
 
 ## 8. Checking and trying a layout
 

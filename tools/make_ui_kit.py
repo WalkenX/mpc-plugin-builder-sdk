@@ -26,6 +26,16 @@ Assets written to <dir> (see ui-kit/README.md for pictures and how to use each o
     more_on.png / more_off.png              48 x 32               "..." button that opens a section's detail panel
     kit.json                                manifest: sizes, frame counts, theme colours
 
+  The MPE settings page (tools/gen_ui.py draws it for MPE plugins; gui_builder.mpe_popup() for the desktop).
+  Rendered only when asked for: --only mpe renders them all (gen_ui does this by itself):
+    mpe_open_on/off 120 x 32 (the "MPE" button on a page), mpe_led 16 x 16 x 2 frames (MPE on/off lamp),
+    mpe_back 76 x 76, mpe_panel 1260 x 538, mpe_rule 64 x 2, mpe_switch_on/off 88 x 44,
+    mpe_lock_on/off 205 x 54 (Param Lock, padlock), mpe_zone_on/off 220 x 54, mpe_zonev_on/off 464 x 54,
+    mpe_oct_on/off 264 x 54 (segments), mpe_zonebox 480 x 124, mpe_menubox 696 x 58, mpe_field 588 x 58,
+    mpe_field_row 462 x 46 (field boxes), mpe_chevron 24 x 14, mpe_close 48 x 48,
+    mpe_depth_uni/bi 180 x 28 x 127 frames, mpe_dim_perf 1258 x 536, mpe_dim_row 806 x 74,
+    mpe_dim_block 588 x 122, mpe_dim_rowfields 940 x 46 (translucent covers for switched-off sections)
+
 Film strips are vertical: frame 0 (minimum) at the top. 127 frames gives bipolar strips an
 exact centre frame (63). Standard library only; Python 3.9+. Rendering a whole kit takes a
 few seconds; tools/gen_ui.py caches the result per theme under build/.
@@ -39,7 +49,7 @@ import struct
 import sys
 import zlib
 
-KIT_VERSION = 2
+KIT_VERSION = 4
 
 # --------------------------------------------------------------------------------------------
 # Colours
@@ -401,15 +411,14 @@ def render_fader(length, thickness, frames, th, bipolar, vertical):
 # --------------------------------------------------------------------------------------------
 # Switches and buttons (two-state PNGs for the Button widget)
 # --------------------------------------------------------------------------------------------
-def render_toggle(th, on):
-    w, h = 64, 32
+def render_toggle(th, on, w=64, h=32):
     c = Canvas(w, h)
     rrect(c, 1, 2, w - 2, h - 3, (h - 3) / 2.0, with_alpha(th["outline"], 150))
     track = th["accent"] if on else th["track"]
     rrect(c, 1, 1, w - 2, h - 3, (h - 3) / 2.0, vgrad(1, h - 2, mix(track, th["outline"], 0.25), track))
     rrect_outline(c, 1, 1, w - 2, h - 3, (h - 3) / 2.0, 1.0, with_alpha(th["outline"], 200))
-    r = (h - 3) / 2.0 - 3.0
-    cx = (w - 1 - r - 4.0) if on else (1 + r + 4.0)
+    r = (h - 3) / 2.0 - 3.0 * h / 32.0
+    cx = (w - 1 - r - h / 8.0) if on else (1 + r + h / 8.0)
     cy = 1 + (h - 3) / 2.0
     circle(c, cx, cy + 1.0, r, with_alpha(th["outline"], 150))
     circle(c, cx, cy, r, vgrad(cy - r, cy + r, th["thumbLight"], th["thumb"] if on else th["thumbDark"]))
@@ -454,6 +463,156 @@ def render_more(th, on, w=48, h=32):
 
 
 # --------------------------------------------------------------------------------------------
+# MPE settings page and pop-up: panels, fields, switches and buttons (tools/gen_ui.py, gui_builder.mpe_popup())
+# --------------------------------------------------------------------------------------------
+def flat_rrect_rows(w, h, r, fill_c, border_c=None, bw=1.5, corners=(True, True, True, True)):
+    """A flat rounded rectangle (fill, optional border) as PNG rows, fast at any size: away from the corners every
+    pixel of a row is the same, so only the corner columns are computed. corners: top-left, top-right,
+    bottom-right, bottom-left (False = square)."""
+    def pixel(sdf):
+        out = [0.0, 0.0, 0.0, 0.0]
+
+        def over(col, cv):
+            if cv <= 0.0:
+                return
+            sa = col[3] / 255.0 * min(1.0, cv)
+            oa = sa + out[3] * (1.0 - sa)
+            if oa <= 0.0:
+                return
+            k = out[3] * (1.0 - sa)
+            for i in range(3):
+                out[i] = (col[i] * sa + out[i] * k) / oa
+            out[3] = oa
+        over(fill_c, cov(sdf))
+        if border_c is not None:
+            over(border_c, cov(abs(sdf + bw / 2.0) - bw / 2.0))
+        return bytes((int(out[0] + 0.5), int(out[1] + 0.5), int(out[2] + 0.5), int(out[3] * 255.0 + 0.5)))
+
+    def sdf(px, py):
+        left, top = px < w / 2.0, py < h / 2.0
+        k = (0 if left else 1) if top else (3 if left else 2)
+        rc = r if corners[k] else 0.0
+        qx, qy = abs(px - w / 2.0) - (w / 2.0 - rc), abs(py - h / 2.0) - (h / 2.0 - rc)
+        return math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - rc
+
+    edge = int(math.ceil(max(r, bw))) + 2
+    rows = []
+    for y in range(h):
+        py = y + 0.5
+        mid = pixel(sdf(w / 2.0, py))
+        left = b"".join(pixel(sdf(x + 0.5, py)) for x in range(min(edge, w)))
+        right = b"".join(pixel(sdf(x + 0.5, py)) for x in range(max(edge, w - edge), w))
+        rows.append(left + mid * max(0, w - 2 * edge) + right)
+    return rows
+
+
+def mpe_colours(th):
+    """Panel, field and rule colours for the MPE pages, from the kit's greys."""
+    return {"panel": mix(th["bg"], th["body"], 0.45), "panelEdge": th["bodyLight"], "box": mix(th["body"], th["bodyLight"], 0.55),
+            "rule": th["bodyLight"], "dim": with_alpha(mix(th["bg"], th["outline"], 0.5), 178), "muted": parse_argb("ffa8a8ac")}
+
+
+def render_mpe_back(th, w=76, h=76):
+    """The navigation bar's Back button: a left chevron in a round button."""
+    c = Canvas(w, h)
+    circle(c, w / 2.0, h / 2.0 + 1.5, 30.0, with_alpha(th["outline"], 150))
+    circle(c, w / 2.0, h / 2.0, 30.0, vgrad(8, 68, th["bodyLight"], th["body"]))
+    ring(c, w / 2.0, h / 2.0, 29.0, 30.0, with_alpha(th["outline"], 220))
+    cx, cy = w / 2.0 - 3.0, h / 2.0
+    capsule(c, cx + 7, cy - 12, cx - 6, cy, 4.5, th["pointer"])
+    capsule(c, cx - 6, cy, cx + 7, cy + 12, 4.5, th["pointer"])
+    return c.rows(), w
+
+
+def render_mpe_lock(th, on, w=205, h=54):
+    """The "Param Lock" button (caption added by a Label): a padlock at the right, closed and accent when on."""
+    rows, _ = render_button(th, on, w, h, led=False)
+    c = Canvas(w, h)
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = rows[y][x * 4:x * 4 + 4]
+            c.px[y * w + x] = (float(r), float(g), float(b), a / 255.0)
+    col = th["textOn"] if on else th["pointer"]
+    bx, by = w - 42.0, 22.0                        # body top-left
+    rrect(c, bx, by, 20, 16, 3.0, col)
+    circle(c, bx + 10, by + 7, 2.2, th["accentDark"] if on else th["body"])
+    capsule(c, bx + 10, by + 8, bx + 10, by + 11, 2.2, th["accentDark"] if on else th["body"])
+    lift = 0.0 if on else 5.0
+    arc(c, bx + 10, by - 1 - lift, 4.6, 7.4, -math.pi / 2.0, math.pi / 2.0, col, cap=False)
+    # Closed: both legs reach the body. Open: the shackle is lifted and its left leg hangs free.
+    capsule(c, bx + 3.0, by - 1 - lift, bx + 3.0, (by + 1) if on else (by - 3), 2.8, col)
+    capsule(c, bx + 17.0, by - 1 - lift, bx + 17.0, by + 1, 2.8, col)
+    return c.rows(), w
+
+
+def render_mpe_chevron(th, w=24, h=14, colour=None):
+    c = Canvas(w, h)
+    col = colour or mpe_colours(th)["muted"]
+    capsule(c, 3, 3, w / 2.0, h - 4, 3.0, col)
+    capsule(c, w / 2.0, h - 4, w - 3, 3, 3.0, col)
+    return c.rows(), w
+
+
+def render_mpe_close(th, w=48, h=48):
+    """A close button (desktop MPE pop-up): an X in a round button."""
+    c = Canvas(w, h)
+    circle(c, w / 2.0, h / 2.0, w / 2.0 - 2, vgrad(2, h - 2, th["bodyLight"], th["body"]))
+    ring(c, w / 2.0, h / 2.0, w / 2.0 - 3, w / 2.0 - 2, with_alpha(th["outline"], 220))
+    d = w * 0.17
+    capsule(c, w / 2.0 - d, h / 2.0 - d, w / 2.0 + d, h / 2.0 + d, 3.5, th["pointer"])
+    capsule(c, w / 2.0 - d, h / 2.0 + d, w / 2.0 + d, h / 2.0 - d, 3.5, th["pointer"])
+    return c.rows(), w
+
+
+def render_mpe_led(th, size=16):
+    """Two frames: off (dark) and on (accent with a glow); an Image film strip bound to "MPE On"."""
+    rows = []
+    for on in (False, True):
+        c = Canvas(size, size)
+        if on:
+            circle(c, size / 2.0, size / 2.0, size / 2.0 - 0.5, th["accentGlow"])
+        circle(c, size / 2.0, size / 2.0, size / 2.0 - 3.5, th["accent"] if on else th["ledOff"])
+        rows.extend(c.rows())
+    return rows
+
+
+def render_solid(w, h, colour):
+    px = bytes((colour[0], colour[1], colour[2], colour[3]))
+    return [px * w for _ in range(h)]
+
+
+def mpe_assets():
+    """name -> (renderer, size, frames) for the MPE settings page and pop-up."""
+    t = {}
+    mc = mpe_colours
+    t["mpe_open_on"] = (lambda th: render_button(th, True, 120, 32, led=False)[0], (120, 32), 1)
+    t["mpe_open_off"] = (lambda th: render_button(th, False, 120, 32, led=False)[0], (120, 32), 1)
+    t["mpe_led"] = (lambda th: render_mpe_led(th), (16, 16), 2)
+    t["mpe_back"] = (lambda th: render_mpe_back(th)[0], (76, 76), 1)
+    t["mpe_panel"] = (lambda th: flat_rrect_rows(1260, 538, 14.0, mc(th)["panel"], mc(th)["panelEdge"], 1.5), (1260, 538), 1)
+    t["mpe_rule"] = (lambda th: render_solid(64, 2, mc(th)["rule"]), (64, 2), 1)
+    t["mpe_switch_on"] = (lambda th: render_toggle(th, True, 88, 44)[0], (88, 44), 1)
+    t["mpe_switch_off"] = (lambda th: render_toggle(th, False, 88, 44)[0], (88, 44), 1)
+    t["mpe_lock_on"] = (lambda th: render_mpe_lock(th, True)[0], (205, 54), 1)
+    t["mpe_lock_off"] = (lambda th: render_mpe_lock(th, False)[0], (205, 54), 1)
+    for name, w in (("zone", 220), ("zonev", 464), ("oct", 264)):
+        t["mpe_%s_on" % name] = (lambda th, w=w: render_button(th, True, w, 54, led=False)[0], (w, 54), 1)
+        t["mpe_%s_off" % name] = (lambda th, w=w: render_button(th, False, w, 54, led=False)[0], (w, 54), 1)
+    # Field boxes and covers at the exact sizes the touch MPE page draws them (gen_ui.MPE_LAYOUT), so corners stay round.
+    for name, (w, h) in (("zonebox", (480, 124)), ("menubox", (696, 58)), ("field", (588, 58)), ("field_row", (462, 46))):
+        t["mpe_%s" % name] = (lambda th, w=w, h=h: flat_rrect_rows(w, h, 12.0, mc(th)["box"]), (w, h), 1)
+    t["mpe_chevron"] = (lambda th: render_mpe_chevron(th)[0], (24, 14), 1)
+    t["mpe_close"] = (lambda th: render_mpe_close(th)[0], (48, 48), 1)
+    t["mpe_depth_uni"] = (lambda th: render_fader(180, 28, FRAMES, th, False, False), (180, 28), FRAMES)
+    t["mpe_depth_bi"] = (lambda th: render_fader(180, 28, FRAMES, th, True, False), (180, 28), FRAMES)
+    t["mpe_dim_perf"] = (lambda th: flat_rrect_rows(1258, 536, 13.0, mc(th)["dim"]), (1258, 536), 1)
+    t["mpe_dim_row"] = (lambda th: flat_rrect_rows(806, 74, 12.0, mc(th)["dim"]), (806, 74), 1)
+    for name, (w, h) in (("dim_block", (588, 122)), ("dim_rowfields", (940, 46))):
+        t["mpe_%s" % name] = (lambda th, w=w, h=h: flat_rrect_rows(w, h, 12.0, mc(th)["dim"]), (w, h), 1)
+    return t
+
+
+# --------------------------------------------------------------------------------------------
 # Kit assembly
 # --------------------------------------------------------------------------------------------
 FRAMES = 127
@@ -483,11 +642,24 @@ def asset_table():
     t["tab_off"] = (lambda th: render_tab(th, False)[0], (160, 56), 1)
     t["more_on"] = (lambda th: render_more(th, True)[0], (48, 32), 1)
     t["more_off"] = (lambda th: render_more(th, False)[0], (48, 32), 1)
+    t.update(mpe_assets())
     return t
 
 
-# Rendered only when asked for by name (--only): they are slow to draw and only desktop layouts use them.
-OPTIONAL = ("knob_large_uni", "knob_large_bi")
+# Rendered only when asked for by name (--only): the large knobs are slow to draw and only desktop layouts use them;
+# the MPE pieces only MPE plugins use ("mpe" in --only stands for all of them).
+MPE_ASSETS = tuple(mpe_assets())
+OPTIONAL = ("knob_large_uni", "knob_large_bi") + MPE_ASSETS
+
+
+def expand_only(names):
+    """--only names, with "mpe" standing for every MPE asset."""
+    out = []
+    for n in names:
+        for m in (MPE_ASSETS if n == "mpe" else (n,)):
+            if m not in out:
+                out.append(m)
+    return out
 
 
 def manifest(theme_name, th, assets):
@@ -501,12 +673,22 @@ def manifest(theme_name, th, assets):
     }
 
 
-def render_kit(out_dir, theme_name="mpc-red", accent=None, only=None, quiet=False):
+def render_kit(out_dir, theme_name="mpc-red", accent=None, only=None, quiet=False, keep_listed=False):
+    """keep_listed: also list in kit.json the optional assets an earlier render in out_dir listed (when adding the
+    MPE pieces to a kit already rendered there)."""
     th = make_theme(theme_name, accent)
     assets = asset_table()
     names = [n for n in assets if n not in OPTIONAL]
     listed = dict((n, assets[n]) for n in names)    # kit.json lists the standard kit and whatever was rendered
+    if keep_listed:
+        try:
+            with open(os.path.join(out_dir, "kit.json"), "r", encoding="utf-8") as f:
+                before = json.load(f).get("assets", {})
+            listed.update((n, assets[n]) for n in before if n in assets and os.path.isfile(os.path.join(out_dir, n + ".png")))
+        except (OSError, ValueError):
+            pass
     if only:
+        only = expand_only(only)
         bad = [n for n in only if n not in assets]
         if bad:
             raise ValueError("unknown asset(s): %s (choose from %s)" % (", ".join(bad), ", ".join(assets)))
@@ -593,7 +775,8 @@ def main(argv=None):
     ap.add_argument("--out", help="output directory (e.g. plugins/<Name>/skins or ui-kit/mpc-red)")
     ap.add_argument("--theme", default="mpc-red", choices=sorted(THEMES), help="accent colour preset")
     ap.add_argument("--accent", help="override the accent colour (ARGB hex, e.g. ff19c6e0)")
-    ap.add_argument("--only", help="comma-separated asset names to render (default: all but %s)" % ", ".join(OPTIONAL))
+    ap.add_argument("--only", help="comma-separated asset names to render; \"mpe\" stands for every mpe_* asset "
+                                   "(default: all but the large knobs and the MPE pieces)")
     ap.add_argument("--preview", help="also write a preview sheet PNG to this path")
     ap.add_argument("--list", action="store_true", help="list the assets and exit")
     ap.add_argument("--quiet", action="store_true")

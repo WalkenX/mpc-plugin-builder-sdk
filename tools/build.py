@@ -595,7 +595,7 @@ class Builder:
             warn("tools/host-sim/host_sim.cpp is missing; cannot dump parameters (build/params.json). "
                  "The UI will be generated from an existing params.json if there is one.")
             return None
-        deps = [HOST_SIM_SRC, os.path.join(FRAMEWORK_DIR, "mpc_vst2_abi.h")]
+        deps = [HOST_SIM_SRC, os.path.join(FRAMEWORK_DIR, "mpc_vst2_abi.h"), os.path.join(FRAMEWORK_DIR, "mpc_mpe.h")]
         newest_dep = max(os.path.getmtime(d) for d in deps if os.path.isfile(d))
         if os.path.isfile(exe) and os.path.getmtime(exe) >= newest_dep:
             return exe
@@ -732,6 +732,16 @@ def copy_browser_images(project, out_dir, kind):
     return n
 
 
+def binary_supports_mpe(params_json):
+    """True / False from build/params.json ("mpe", written by host_sim dump), or None when it is not known."""
+    try:
+        with open(params_json, "r", encoding="utf-8") as fh:
+            value = json.load(fh).get("mpe")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return value if isinstance(value, bool) else None
+
+
 def make_skins(project, out_dir, params_json, no_ui):
     """Returns True when <out_dir>/Plugin Skins/TUI.json exists afterwards."""
     skins_out = os.path.join(out_dir, "Plugin Skins")
@@ -744,6 +754,18 @@ def make_skins(project, out_dir, params_json, no_ui):
         copy_tree_verbatim(skins_src, skins_out)
         if not os.path.isfile(os.path.join(skins_out, "TUI.json")):
             warn("skins/ has no TUI.json; the MPC will show its generic parameter UI")
+        elif os.path.isfile(params_json):
+            # An MPE plugin's hand-written skin gets the standard MPE settings page (gen_ui.add_mpe_to_skins);
+            # nothing happens for other plugins, or a skin with its own "MPE" tab. mpe_ui.json places it.
+            argv = ["--params", params_json, "--add-mpe-to", skins_out, "--kit-cache", os.path.join(project, "build"),
+                    "--mpe-config", os.path.join(project, "mpe_ui.json")]
+            if os.path.isdir(os.path.join(project, "assets")):
+                argv += ["--assets-dir", os.path.join(project, "assets")]
+            status, out = run_tool("gen_ui.py", argv)
+            for line in out.rstrip().splitlines():
+                (warn(line[len("gen_ui: WARNING: "):]) if line.startswith("gen_ui: WARNING: ") else log("  " + line))
+            if status not in ("ok", "missing"):
+                warn("gen_ui.py could not add the MPE settings page to the hand-written skin (%s)" % status)
     elif no_ui:
         log("  --no-ui: no Plugin Skins (the MPC shows its generic parameter UI)")
     elif not os.path.isfile(params_json):
@@ -752,6 +774,9 @@ def make_skins(project, out_dir, params_json, no_ui):
     else:
         ui_json = os.path.join(project, "ui.json")
         argv = ["--params", params_json, "--out", skins_out, "--kit-cache", os.path.join(project, "build")]
+        if os.path.isdir(os.path.join(project, "assets")):
+            # Lets gen_ui check assets and ship the kit images the desktop layouts (assets/GUI*.json) use.
+            argv += ["--assets-dir", os.path.join(project, "assets")]
         if os.path.isfile(ui_json):
             argv += ["--ui", ui_json]
             log("  gen_ui.py (ui.json) -> Plugin Skins/")
@@ -1059,13 +1084,25 @@ def main(argv=None):
         n += 1
         step(n, total, "Assemble output folder: build/%s/" % folder)
         os.makedirs(out_dir, exist_ok=True)
-        if desktop_libs:
+        # "supportsMPE" follows the binary (enableMpe() in the code): the MPC shows its MPE badge for the plugin.
+        mpe = binary_supports_mpe(params_json)
+        mpe_fix = mpe is not None and bool(manifest.get("supportsMPE", False)) != mpe
+        if mpe_fix and "supportsMPE" in manifest:
+            warn('plugin.json "supportsMPE" is %s but the plugin %s enableMpe(); the output plugin.json says %s'
+                 % (json.dumps(manifest["supportsMPE"]), "calls" if mpe else "does not call", json.dumps(mpe)))
+        if desktop_libs or mpe_fix:
             out_manifest = dict(manifest)
             out_manifest.update(desktop_libs)
+            if mpe_fix:
+                if mpe:
+                    out_manifest["supportsMPE"] = True
+                else:
+                    out_manifest.pop("supportsMPE", None)
             with open(os.path.join(out_dir, "plugin.json"), "w", encoding="utf-8") as fh:
                 json.dump(out_manifest, fh, indent=2, ensure_ascii=False)
                 fh.write("\n")
-            log("  wrote plugin.json (with %s)" % ", ".join(desktop_libs))
+            extras = list(desktop_libs) + (["supportsMPE"] if mpe_fix and mpe else [])
+            log("  wrote plugin.json" + (" (with %s)" % ", ".join(extras) if extras else ""))
         else:
             shutil.copyfile(os.path.join(project, "plugin.json"), os.path.join(out_dir, "plugin.json"))
             log("  copied plugin.json")

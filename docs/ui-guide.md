@@ -73,6 +73,7 @@ For full control over the look (images, custom widgets, envelopes), read `ui-ref
 | `style` | Optional ARGB colours: `background`, `accent` (focus ring; follows the kit colour unless set), `text`, `muted`. |
 | `qlinkGroups` | `"columns"` (default) or `"rows"`: whether a Q-Link group of four (and its on-screen rectangle) is a column or a row of the 4 × 4 grid. One setting for the whole plugin. |
 | `knobImage`, `knobFrames` | Optional: your own film-strip PNG from the project's `assets/` folder for `"knob"` widgets instead of the kit's. `tools/make_knob.py` can generate a plain one. |
+| `mpe` | Only for MPE instruments: where the generated MPE settings page goes. Leave it out for the defaults, or see "MPE settings page" below. |
 
 Every bool and choice parameter you reference is given discrete steps on the data wheel and the overlay, using the choice labels from your code.
 
@@ -153,6 +154,54 @@ Outside its own screen, an instrument appears as a tile in the MPC's Sounds mode
 
 The desktop software (when the plugin is built with `--desktop`) shows this same touch UI at 0.57 of its size, in the plugin window and, for instruments, in Program Edit, with all pages side by side because there are no function keys. That works for one or two pages. For a window designed for the mouse (sections with tabs and "…" detail panels, any size, drop-downs, values always visible) or a compact Program Edit panel, add a desktop layout (`GUI-Popout.json`, `GUI-ProgramEdit.json` or `GUI.json`) in `plugins/MyPlugin/assets/`; it can use the same kit images. See `desktop-gui.md`.
 
+## MPE settings page
+
+An instrument that calls `enableMpe()` (see `mpe.md`) gets its MPE settings page from the generator. You write
+nothing for it in `ui.json`, and you leave the `MPE ...` parameters out of your own pages. The page copies the
+names and grouping of the MPC's own instruments, laid out like the desktop pop-up (`desktop-gui.md` 7.3), so users
+find the settings where they expect them. It is one page, **MPE**:
+
+- At the top: Back, the MPE switch and the title.
+- **MIDI Settings**: Param Lock at the right; Lower Zone / Upper Zone as a boxed pair on the left, Channels and
+  Bend Range +/- (menus) on the right.
+- **MPE Performance**: Param Lock at the right; Press and Slide side by side, each an on/off switch with, when the
+  plugin offers destinations, Dest. and Depth below it. A plugin with an arpeggiator has four expressions (Press,
+  Slide, Arp Press, Arp Slide), shown as one row each (switch, Dest., Depth), and then Arp Bend to Octave (Off,
+  1 Oct Max, 2 Oct Max).
+- Everything below the MPE switch is dimmed while MPE is off; tapping the dimmed area turns MPE on. An
+  expression's Dest. and Depth are dimmed while its switch is off.
+
+The page is a sub-page of one of your pages: it shares that page's function key and has no key of its own. That
+page gets an **MPE** button at its top right (with a lamp that is lit while MPE is on), which opens the MPE page;
+its Back button returns. The host page is sub-page 0 and MPE is 1. The Q-Links follow the page on screen: knob
+column 1 is MPE on/off, Zone, Channels and Bend Range; column 2 is Press (on/off, Dest., Depth), column 3 Slide;
+in a plugin with an arpeggiator column 4 is Arp Press on/off and Depth, then Arp Slide on/off and Depth.
+
+The `mpe` key in `ui.json` moves it:
+
+| Value | Meaning |
+|---|---|
+| left out | The first page holds the MPE page; the button sits at x 1141, y 2, above the control grid. |
+| `{"page": "OSC"}` | Another page holds it: its name, or its 0-based index. |
+| `{"button": {"x": 1000, "y": 2}}` | The button's top-left corner on the 1280 × 628 page (the button is 120 × 32). The build warns if it overlaps a Q-Link rectangle; y 2 stays above the grid. |
+| `{"button": false}` | No button. Only for a hand-written skin that opens the page some other way. |
+| `false` | No MPE page at all. The build warns, because users then have no page for the MPE settings. |
+
+**Hand-written skins.** A project with `skins/` (no `ui.json` generation) gets the same MPE page: the build adds it
+to the copied `TUI.json` and `Q-Links.json` (`gen_ui.py --add-mpe-to`), so never draw it yourself. It becomes the
+next sub-page of the host page's function key (after any sub-pages the skin already has there), and the MPE button
+is added to the host page. An optional `mpe_ui.json` beside `plugin.json` places it, with the keys of `"mpe"` above
+plus `"kit"` as in `ui.json` for its colours: `{"page": "VCO", "button": {"x": 1000, "y": 2}, "kit": {"theme":
+"amber"}}`; `false` leaves it out (the build warns). A skin that already has a tab named `MPE` is left alone. Its
+components and overlays have names of their own (`mpe...`, `mpe menu overlay`), which the skin must not use.
+
+The MPE page counts towards the limit of 32 pages. Their graphics (`mpe_*.png`) are drawn in the kit's colours
+and copied with the kit; nothing comes from the MPC firmware.
+
+In the desktop software, with no desktop layout, the MPE page appears as an extra panel to the right of its host
+page (see `desktop-gui.md`, section 1.1). A desktop layout made with `tools/gui_builder.py` shows the settings as a
+pop-up instead (`mpe_button()` and `mpe_popup()`).
+
 ## What the generator cannot do
 
-Vertical faders, live displays (an envelope drawn from its values, a pattern that changes with two parameters; a picture can follow only one parameter), XY pads and sub-tabs. All are possible in the full format; see `ui-reference.md` and the hand-written section of `ui-kit/README.md`.
+Vertical faders, live displays (an envelope drawn from its values, a pattern that changes with two parameters; a picture can follow only one parameter), XY pads and sub-tabs of your own (the generator makes a sub-page only for the MPE settings). All are possible in the full format; see `ui-reference.md` and the hand-written section of `ui-kit/README.md`.

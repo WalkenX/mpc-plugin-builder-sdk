@@ -3,7 +3,7 @@
 
     python examples/SimpleSynth/gui_layout.py        (after a build, so build/params.json exists)
 
-34 parameters, but never more than 22 on screen: the window is organised for navigation (docs/desktop-gui.md
+42 parameters (8 of them MPE settings), but never more than 23 on screen: the window is organised for navigation (docs/desktop-gui.md
 section 2), with tools/gui_builder.py:
 
   header      title and the global Volume (always visible)
@@ -13,6 +13,8 @@ section 2), with tools/gui_builder.py:
   ENVELOPE    tabs AMP | FILTER: one reusable ADSR section, mapped to either envelope
   LFO         shape, sync, then Rate or Division depending on Sync, and the two destinations
   PLAY        glide, bend range, wheel vibrato
+  MPE         a header button opens the MPC's standard MPE settings in a pop-up (gui_builder.mpe_popup()), the
+              same names and grouping as the touch UI's MPE pages
 
 Grid (design pixels, drawn at half size by scale 0.5): 24 px margins and gutters, panels 420 tall on the top
 row and 290 on the bottom, cells 160 wide. 1660 x 860 -> an 830 x 430 window.
@@ -34,6 +36,7 @@ root += L.text("SIMPLE SYNTH", 32, 14, 600, 56, 40, weight="Bold")
 root += L.text("VOLUME", 1250, 24, 150, 36, 24, L.dim, "SemiBold", just="right verticallyCentred")
 root += L.knob("Volume", 1416, 14, "knob_small_uni")
 root += L.value("Volume", 1484, 24, 150, 36, just="left verticallyCentred")
+root += L.mpe_button(1060, 22)
 
 TOP, TOP_H = 84, 420           # top row of panels
 BOT, BOT_H = TOP + TOP_H + 24, 290
@@ -97,6 +100,9 @@ root += L.group(lfo, 64, BOT + 70, 1020, 210)
 root += L.panel(1132, BOT, 504, BOT_H, "PLAY")
 root += L.group(L.knob_cell("Glide", 0, 0) + L.knob_cell("Bend Range", 160, 0, label="BEND") +
                 L.knob_cell("Wheel Vib", 320, 0, label="WHEEL VIB"), 1144, BOT + 70, 480, 210)
+
+# MPE settings: last, so the pop-up is drawn over everything.
+root += L.mpe_popup(W, H)
 
 L.save(os.path.join(HERE, "assets", "GUI-Popout.json"), "Simple Synth", root, W, H, scale=0.5)
 

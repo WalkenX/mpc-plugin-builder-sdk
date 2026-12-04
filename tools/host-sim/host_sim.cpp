@@ -25,6 +25,15 @@
 #else
   #include "../../framework/mpc_vst2_abi.h"
 #endif
+#if defined(__has_include)
+  #if __has_include("mpc_mpe.h")
+    #include "mpc_mpe.h"
+  #else
+    #include "../../framework/mpc_mpe.h"
+  #endif
+#else
+  #include "../../framework/mpc_mpe.h"
+#endif
 
 #include <algorithm>
 #include <cctype>
@@ -849,6 +858,8 @@ static int runDump(const std::string& path)
            ", \"numInputs\": " + std::to_string((long)e->numInputs) +
            ", \"numOutputs\": " + std::to_string((long)e->numOutputs) +
            ", \"numPrograms\": " + std::to_string((long)std::max(1, (int)e->numPrograms)) + ",\n";
+    // "mpe": the plugin takes part in the MPC's MPE settings (framework/mpc_mpe.h); gen_ui adds its MPE settings page.
+    out += std::string("  \"mpe\": ") + (disp(e, effCanDo, 0, 0, (void*)mpc::kMpcMpeCanDo) > 0 ? "true" : "false") + ",\n";
     out += "  \"programs\": " + jsonStringArray(p.programs) + ",\n";
     out += "  \"params\": [";
     for (size_t i = 0; i < entries.size(); ++i)
@@ -1258,6 +1269,131 @@ struct TestOptions
     unsigned seed = 1234;
 };
 
+// The MPC's side of the MPE settings extension: Get and Set through effVendorSpecific, as the MPC does when a plugin
+// is assigned to a track (see framework/mpc_mpe.h and docs/mpe.md).
+static VstIntPtr mpeGet(AEffect* e, mpc::MpcMpeSettingsData& d)
+{
+    std::memset(&d, 0, sizeof(d));
+    d.structSize = (int32_t)sizeof(d);
+    return disp(e, effVendorSpecific, mpc::kMpcMpeExtensionMagic, mpc::kMpcMpeGet, &d);
+}
+
+static VstIntPtr mpeSet(AEffect* e, int enabled, int mode, int first, int last, int bend)
+{
+    mpc::MpcMpeSettingsData d;
+    std::memset(&d, 0, sizeof(d));
+    d.structSize = (int32_t)sizeof(d);
+    d.version = mpc::kMpcMpeExtensionVersion;
+    d.enabled = enabled; d.channelMode = mode; d.firstNoteChannel = first; d.lastNoteChannel = last; d.bendRange = bend;
+    return disp(e, effVendorSpecific, mpc::kMpcMpeExtensionMagic, mpc::kMpcMpeSet, &d);
+}
+
+static int paramIndexByName(const Plug& p, const char* name)
+{
+    for (size_t i = 0; i < p.paramNames.size(); ++i) if (p.paramNames[i] == name) return (int)i;
+    return -1;
+}
+
+static void checkMpe(Plug& p, Report& rep, Renderer& r, const TestOptions& opt, int numParams)
+{
+    AEffect* e = p.e;
+    setPhase("MPE settings extension");
+    const char* standard[] = {"MPE Parameter Lock", "MPE On", "MPE Zone", "MPE Channels", "MPE Bend Range",
+                              "MPE Perf Param Lock", "MPE Press On", "MPE Slide On"};
+    int missing = 0;
+    for (const char* n : standard)
+        if (paramIndexByName(p, n) < 0) { ++missing; rep.fail("MPE: the standard parameter \"%s\" is missing (use enableMpe())", n); }
+    if (!missing) rep.pass("MPE: the standard MIDI Settings and MPE Performance parameters are present");
+    const int lockIdx = paramIndexByName(p, "MPE Parameter Lock"), zoneIdx = paramIndexByName(p, "MPE Zone");
+
+    mpc::MpcMpeSettingsData d;
+    if (mpeGet(e, d) != 1) { rep.fail("MPE: Get (effVendorSpecific 'MPEs', %d) did not return 1", (int)mpc::kMpcMpeGet); return; }
+    rep.pass("MPE: Get returns the plugin's settings (MPE %s, %s zone, channels %d..%d, bend range %d)",
+             d.enabled ? "on" : "off", d.channelMode == mpc::kMpcMpeUpperZone ? "upper" : "lower",
+             (int)d.firstNoteChannel, (int)d.lastNoteChannel, (int)d.bendRange);
+
+    // Too small a struct must be refused (an older or broken host).
+    {
+        mpc::MpcMpeSettingsData small;
+        std::memset(&small, 0, sizeof(small));
+        small.structSize = 8;
+        if (disp(e, effVendorSpecific, mpc::kMpcMpeExtensionMagic, mpc::kMpcMpeGet, &small) == 0) rep.pass("MPE: a struct that is too small is refused");
+        else rep.fail("MPE: Get accepted a struct of 8 bytes");
+    }
+
+    // Set an Upper Zone of 10 channels (5..14) with a 24 semitone bend range, as the MPC would.
+    const long automateBefore = g.automateCalls;
+    if (mpeSet(e, 1, mpc::kMpcMpeUpperZone, 5, 15, 24) != 1) { rep.fail("MPE: Set did not return 1"); return; }
+    mpeGet(e, d);
+    if (d.enabled == 1 && d.channelMode == mpc::kMpcMpeUpperZone && d.firstNoteChannel == 5 && d.lastNoteChannel == 14 && d.bendRange == 24)
+        rep.pass("MPE: Set then Get round-trips (upper zone, channels 5..14, bend range 24)");
+    else
+        rep.fail("MPE: after Set(on, upper, first 5, bend 24) Get returned on %d mode %d first %d last %d bend %d",
+                 (int)d.enabled, (int)d.channelMode, (int)d.firstNoteChannel, (int)d.lastNoteChannel, (int)d.bendRange);
+    if (g.automateCalls > automateBefore) rep.pass("MPE: Set told the host about the changed parameters (%ld audioMasterAutomate calls)", g.automateCalls - automateBefore);
+    else rep.fail("MPE: Set changed parameters without audioMasterAutomate (the MPC screen would not update)");
+    if (lockIdx >= 0)
+    {
+        if (getParam(e, lockIdx) >= 0.5f) rep.pass("MPE: turning MPE on through Set also turned \"MPE Parameter Lock\" on");
+        else rep.fail("MPE: turning MPE on through Set left \"MPE Parameter Lock\" off");
+    }
+    // Multi Channel is treated as the Lower Zone, lastNoteChannel giving the number of channels.
+    mpeSet(e, 1, mpc::kMpcMpeMultiChannel, 0, 7, 48);
+    mpeGet(e, d);
+    if (d.channelMode == mpc::kMpcMpeLowerZone && d.lastNoteChannel == 7) rep.pass("MPE: Multi Channel is treated as the Lower Zone (channels 1..7)");
+    else rep.fail("MPE: Set(Multi Channel, last 7) gave mode %d channels %d..%d", (int)d.channelMode, (int)d.firstNoteChannel, (int)d.lastNoteChannel);
+
+    // Param Lock: with the lock on, loading a state keeps the MIDI Settings; with it off, the state's values return.
+    if (p.hasChunks && lockIdx >= 0 && zoneIdx >= 0)
+    {
+        setPhase("MPE Parameter Lock");
+        mpeSet(e, 1, mpc::kMpcMpeUpperZone, 3, 15, 48);           // upper zone, lock on
+        void* ptr = nullptr;
+        VstIntPtr n = disp(e, effGetChunk, 0, 0, &ptr);
+        std::vector<uint8_t> upper;
+        if (n > 0 && ptr) upper.assign((const uint8_t*)ptr, (const uint8_t*)ptr + n);
+        setParam(e, zoneIdx, 0.0f);                                 // user picks the lower zone
+        disp(e, effSetChunk, 0, (VstIntPtr)upper.size(), upper.data());
+        const bool kept = getParam(e, zoneIdx) < 0.5f;
+        setParam(e, lockIdx, 0.0f);
+        setParam(e, zoneIdx, 0.0f);
+        disp(e, effSetChunk, 0, (VstIntPtr)upper.size(), upper.data());   // the saved state has the lock on, zone upper
+        const bool restored = getParam(e, zoneIdx) >= 0.5f;
+        if (kept && restored) rep.pass("MPE: Parameter Lock keeps the MIDI Settings when a state loads, and only then");
+        else rep.fail("MPE: Parameter Lock: %s", !kept ? "a state load changed the zone while the lock was on" : "with the lock off, the saved zone did not come back");
+    }
+
+    // Play MPE: lower zone, 15 channels, 48 semitones. Three notes on channels 1..3, each with its own bend,
+    // pressure and slide sent before its note-on (as the MPC does), then moving while they sound.
+    setPhase("MPE MIDI");
+    mpeSet(e, 1, mpc::kMpcMpeLowerZone, 1, 15, 48);
+    std::vector<MidiEv> ev;
+    const long on = (long)(0.05 * opt.sr), mid = (long)(0.25 * opt.sr), off = (long)(0.5 * opt.sr);
+    const int notes[3] = {60, 64, 67};
+    for (int k = 0; k < 3; ++k)
+    {
+        const uint8_t ch = (uint8_t)(1 + k);
+        ev.push_back({on, (uint8_t)(0xE0 | ch), 0, 64});          // centred bend
+        ev.push_back({on, (uint8_t)(0xB0 | ch), 74, 64});         // slide
+        ev.push_back({on, (uint8_t)(0xD0 | ch), 0, 0});           // pressure
+        ev.push_back({on, (uint8_t)(0x90 | ch), (uint8_t)notes[k], 100});
+        ev.push_back({mid, (uint8_t)(0xE0 | ch), 0, (uint8_t)(64 + 8 * k)});   // each note bends by a different amount
+        ev.push_back({mid, (uint8_t)(0xD0 | ch), (uint8_t)(40 * k + 20), 0});
+        ev.push_back({mid, (uint8_t)(0xB0 | ch), 74, (uint8_t)(30 * k + 10)});
+        ev.push_back({off, (uint8_t)(0x80 | ch), (uint8_t)notes[k], 0});
+    }
+    ev.push_back({mid, 0xE0, 0, 72});                              // zone-wide bend on the master channel
+    std::sort(ev.begin(), ev.end(), [](const MidiEv& a, const MidiEv& b) { return a.frame < b.frame; });
+    mpcReprepare(p, opt.block);
+    PassResult pr = r.run("render (MPE notes)", 1.6, opt.block, ev, false, false, false, nullptr);
+    checkAudio(rep, "MPE pass", pr.all);
+    if (pr.all.peak <= 0.0) rep.warn("MPE: no sound from notes on MPE channels 1..3 (does the plugin ignore notes on other channels?)");
+    else rep.pass("MPE: notes on channels 1..3 with per-note bend, pressure and slide sound (peak %.2f dBFS)", toDb(pr.all.peak));
+    if (pr.tail.peak > 0.01) rep.warn("MPE: still sounding %.1f dBFS 1 s after the note-offs (are note-offs matched by channel?)", toDb(pr.tail.peak));
+    else rep.pass("MPE: the notes stopped after their note-offs on their own channels");
+    (void)numParams;
+}
+
 static int runTest(const std::string& path, const TestOptions& opt)
 {
     Report rep;
@@ -1417,6 +1553,10 @@ static int runTest(const std::string& path, const TestOptions& opt)
             rep.info("state chunk is %ld bytes", (long)n);
 
             for (int i = 0; i < numParams; ++i) setParam(e, i, uni(rng));
+            // An MPE plugin's Parameter Locks keep their groups when a state loads (that is their job, checked in
+            // the MPE check below); turn them off so this check sees every parameter come back.
+            for (const char* lockName : {"MPE Parameter Lock", "MPE Perf Param Lock"})
+                if (int li = paramIndexByName(p, lockName); li >= 0) setParam(e, li, 0.0f);
             std::vector<MidiEv> none;
             r.run("render (after randomising parameters)", 2.0 * opt.block / opt.sr, opt.block, none, !instrument, false, false, nullptr);
 
@@ -1456,6 +1596,19 @@ static int runTest(const std::string& path, const TestOptions& opt)
             rep.pass("effSetChunk tolerated invalid data without crashing (returned %ld)", (long)jr);
             disp(e, effSetChunk, 0, n, saved.data());
         }
+    }
+
+    // ---- MPE: the MPC's MPE settings extension (framework/mpc_mpe.h) --------
+    {
+        VstIntPtr canMpe = disp(e, effCanDo, 0, 0, (void*)mpc::kMpcMpeCanDo);
+        if (canMpe > 0)
+        {
+            rep.section("Check: MPE settings extension and MPE MIDI");
+            restoreDefaults();
+            checkMpe(p, rep, r, opt, numParams);
+        }
+        else if (instrument && disp(e, effCanDo, 0, 0, (void*)"MPE") > 0)
+            rep.info("plugin answers effCanDo(\"MPE\") but not \"%s\": the MPC cannot set its MPE zone and bend range", mpc::kMpcMpeCanDo);
     }
 
     // ---- (7) in-place processing (JUCE hosts pass the same buffers) ----------

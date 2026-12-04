@@ -425,7 +425,40 @@ def check_params(rep, params_path, pj):
                 rep.error("%s mismatch: plugin.json says %s but the binary reports %s" % (k, pj[k], params[k]))
             else:
                 rep.ok("%s matches the binary (%s)" % (k, pj[k]))
+    check_mpe(rep, pj, params)
     return params
+
+
+MPE_PARAM_NAMES = ("MPE Parameter Lock", "MPE On", "MPE Zone", "MPE Channels", "MPE Bend Range",
+                   "MPE Perf Param Lock", "MPE Press On", "MPE Slide On")
+
+
+def check_mpe(rep, pj, params):
+    """MPE (docs/mpe.md): plugin.json "supportsMPE" agrees with the binary, which has the standard MPE parameters."""
+    mpe = params.get("mpe")
+    if not isinstance(mpe, bool):
+        return
+    says = pj.get("supportsMPE", False)
+    if "supportsMPE" in pj and not isinstance(says, bool):
+        rep.error('plugin.json "supportsMPE" must be true or false, got %s' % json.dumps(says))
+        return
+    if says != mpe:
+        rep.error('plugin.json "supportsMPE" is %s but the plugin %s enableMpe(). Rebuild with tools/build.py, which sets it '
+                  'from the code.' % (json.dumps(says), "calls" if mpe else "does not call"))
+    elif mpe:
+        rep.ok('supportsMPE matches the binary (the MPC can set its MPE zone and bend range)')
+    if not mpe:
+        return
+    if pj.get("kind") == "effect" or params.get("isInstrument") is False:
+        rep.error("MPE is for instruments: effects get no MIDI on the MPC. Remove enableMpe().")
+    names = [p.get("name") for p in params.get("params", []) if isinstance(p, dict)]
+    missing = [n for n in MPE_PARAM_NAMES if n not in names]
+    if missing:
+        rep.error("the plugin answers the MPC's MPE settings query but lacks the standard MPE parameters %s; "
+                  "use enableMpe() instead of declaring them by hand" % ", ".join('"%s"' % n for n in missing))
+    elif names and names[0] in MPE_PARAM_NAMES:
+        rep.error('parameter 0 is "%s", but the MPC nudges parameter 0 on every load. Declare a master volume first and '
+                  'call enableMpe() at the end of the constructor.' % names[0])
 
 
 # --------------------------------------------------------------------------------------------
@@ -978,6 +1011,15 @@ def check_covered_controls(rep, fname, page):
     found = []
     for comp_name, comp in defs.items():
         entries = [c for c in comp.get("componentsData") or [] if isinstance(c, dict)]
+        boxes = [b for b in (rect(c) for c in entries) if b]
+        extent = (max([b[0] + b[2] for b in boxes] or [0]), max([b[1] + b[3] for b in boxes] or [0]))
+
+        def modal(entry, r):
+            """A pop-up: a group shown for a selector state that covers (nearly) the whole component. Covering the
+            controls under it is its purpose (gui_builder.mpe_popup())."""
+            return bool(states(entry)) and extent[0] > 0 and extent[1] > 0 and \
+                max(0.0, min(r[0] + r[2], extent[0]) - max(r[0], 0)) * max(0.0, min(r[1] + r[3], extent[1]) - max(r[1], 0)) \
+                >= 0.9 * extent[0] * extent[1]
         for i, e in enumerate(entries):
             r = rect(e)
             t = (e.get("componentData") or {}).get("type")
@@ -991,7 +1033,7 @@ def check_covered_controls(rep, fname, page):
             for later in entries[i + 1:]:
                 lt = (later.get("componentData") or {}).get("type")
                 lr = rect(later)
-                if lt not in defs or lr is None or (defs[lt] or {}).get("ignoreMousePresses"):
+                if lt not in defs or lr is None or (defs[lt] or {}).get("ignoreMousePresses") or modal(later, lr):
                     continue
                 s2 = states(later)
                 if any(k in s2 and s2[k] != v for k, v in s1.items()):

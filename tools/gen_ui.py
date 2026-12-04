@@ -58,7 +58,7 @@ POLARITIES = ("auto", "unipolar", "bipolar")
 CONTROL_KEYS = ("param", "widget", "visibleWhen", "text", "overlay", "polarity")
 PAGE_KEYS = ("name", "controls", "background", "art")
 ART_KEYS = ("image", "x", "y", "w", "h", "param", "frames", "animated", "visibleWhen")
-UI_KEYS = ("pages", "style", "kit", "knobImage", "knobFrames", "qlinkGroups")
+UI_KEYS = ("pages", "style", "kit", "knobImage", "knobFrames", "qlinkGroups", "mpe")
 KIT_KEYS = ("theme", "accent")
 KIT_WIDGETS = ("knob", "fader", "switch")
 MAX_SWITCH_CHOICES = 4
@@ -130,8 +130,9 @@ def fail(where, msg, *hints):
 # params.json
 # --------------------------------------------------------------------------------------------
 class Param:
-    def __init__(self, index, name, kind, choices, default=None, display=""):
+    def __init__(self, index, name, kind, choices, default=None, display="", lo=None, hi=None):
         self.index = index
+        self.min, self.max = lo, hi  # whole-number range of an "int" parameter, when params.json has it
         self.name = name
         self.kind = kind
         self.choices = choices  # list of labels for choice/bool kinds, else None
@@ -185,11 +186,11 @@ def load_params(path):
         default = p.get("default")
         params.append(Param(index, str(p["name"]), kind, [str(c) for c in choices] if choices else None,
                             default if isinstance(default, (int, float)) and not isinstance(default, bool) else None,
-                            str(p.get("display", ""))))
+                            str(p.get("display", "")), p.get("min"), p.get("max")))
     if not params:
         fail(path, "the plugin reports no parameters; there is nothing to lay out.",
              "Add parameters with addParam() in the plugin source, or use --no-ui in build.py.")
-    return params
+    return params, data.get("mpe") is True
 
 
 class ParamTable:
@@ -477,7 +478,8 @@ def load_ui(path, table):
     if groups not in QLINK_GROUPS:
         fail(path, '"qlinkGroups" must be "columns" or "rows", got %s' % json.dumps(groups),
              "It says whether a Q-Link group of four is a column or a row of the 4 x 4 grid.")
-    return pages, style, knob_image, frames, kit, groups
+    mpe_cfg = parse_mpe_option(data.get("mpe"), pages, path)
+    return pages, style, knob_image, frames, kit, groups, mpe_cfg
 
 
 def parse_kit(spec, path, accent_in_style, style):
@@ -571,10 +573,10 @@ def button_data(on_image, off_image, button_id, group_size):
                ("numButtonsInGroup", group_size), ("handleName", "Data"), ("gestureBehaviour", "Instant"))
 
 
-def label_data(label_type, colour, height=30.0, justification="left", text=None):
+def label_data(label_type, colour, height=30.0, justification="left", text=None, weight="Regular"):
     pairs = [("version", 1),
              ("textStyle", obj(("version", 1),
-                               ("font", obj(("version", 1), ("name", FONT_NAME), ("style", "Regular"), ("height", float(height)))),
+                               ("font", obj(("version", 1), ("name", FONT_NAME), ("style", weight), ("height", float(height)))),
                                ("colour", colour), ("justification", justification), ("case", "Original"))),
              ("type", label_type), ("handleName", "Data")]
     if text is not None:
@@ -615,8 +617,9 @@ def slot_bounds_str():
     return "0 0 %d %d" % (SLOT_W, SLOT_H)
 
 
-def focus_child(style):
-    return entry("focus", "Focus", focus_data(style["accent"]), slot_bounds_str(), "No", "Show", "WhenFocussed")
+def focus_child(style, size=None):
+    bounds = "0 0 %d %d" % size if size else slot_bounds_str()
+    return entry("focus", "Focus", focus_data(style["accent"]), bounds, "No", "Show", "WhenFocussed")
 
 
 def slider_component(style, overlay_name):
@@ -681,6 +684,381 @@ def overlay_component(type_name, data, bg_colour):
 
 
 # --------------------------------------------------------------------------------------------
+# MPE settings page (plugins that call enableMpe(): params.json has "mpe": true)
+#
+# One sub-page, "MPE", on the function key of a host page (the first page unless ui.json "mpe" says otherwise), laid
+# out like the desktop MPE pop-up (gui_builder.mpe_popup()) and the MPC's own MPE synths: a header with Back, the MPE
+# switch and title; then MIDI Settings (Param Lock; Lower / Upper Zone boxed on the left, Channels and Bend Range +/-
+# on the right) and MPE Performance (Param Lock; Press and Slide side by side, or one row per expression for a synth
+# with an arpeggiator, then Arp Bend to Octave). Sub-tab 0 is the host page, 1 the MPE page; the host page's "MPE"
+# button and the Back button switch between them through the MPC's "CurrentSubTab" handle, and pressing the function
+# key again also does.
+# --------------------------------------------------------------------------------------------
+MPE_NAMES = {   # role -> the fixed parameter name enableMpe() gives it (framework/mpc_mpe.h)
+    "lock": "MPE Parameter Lock", "on": "MPE On", "zone": "MPE Zone", "channels": "MPE Channels",
+    "bend": "MPE Bend Range", "perfLock": "MPE Perf Param Lock",
+    "pressOn": "MPE Press On", "pressDest": "MPE Press Dest", "pressDepth": "MPE Press Depth",
+    "slideOn": "MPE Slide On", "slideDest": "MPE Slide Dest", "slideDepth": "MPE Slide Depth",
+    "arpBend": "MPE Arp Bend to Oct",
+    "arpPressOn": "MPE Arp Press On", "arpPressDest": "MPE Arp Press Dest", "arpPressDepth": "MPE Arp Press Depth",
+    "arpSlideOn": "MPE Arp Slide On", "arpSlideDest": "MPE Arp Slide Dest", "arpSlideDepth": "MPE Arp Slide Depth",
+}
+MPE_REQUIRED = ("lock", "on", "zone", "channels", "bend", "perfLock")
+MPE_ROWS = (("Press", "press", True), ("Slide", "slide", True), ("Arp Press", "arpPress", False),
+            ("Arp Slide", "arpSlide", False))      # title, role prefix, bipolar depth
+MPE_KEYS = ("page", "button")
+MPE_BUTTON_KEYS = ("x", "y")
+MPE_BUTTON_SIZE = (120, 32)
+MPE_BUTTON_POS = (1141, 2)      # top right, above the slot grid (which starts at y 45; Q-Link rectangles at 35)
+MPE_TAB_NAME = "MPE"
+MPE_SUBTABS = 2                 # the host page (sub-tab 0) and the MPE page (1)
+MPE_FIELD = {"blocks": (588, 58, "mpe_field.png"), "rows": (462, 46, "mpe_field_row.png")}   # Dest. / Depth boxes
+MPE_INT_RANGES = {"channels": (1, 15), "bend": (0, 96)}   # when params.json predates "min"/"max"
+MPE_MUTED = "ffa8a8ac"          # field captions ("Dest.", "Depth") on the lighter field boxes
+
+
+class MpeSpec:
+    """The MPE parameters a plugin has: role -> Param, and the Performance rows that exist."""
+    def __init__(self, by_role):
+        self.p = by_role
+        self.rows = []   # (title, on, dest or None, depth or None, bipolar)
+        for title, pre, bipolar in MPE_ROWS:
+            if pre + "On" in by_role:
+                self.rows.append((title, by_role[pre + "On"], by_role.get(pre + "Dest"), by_role.get(pre + "Depth"), bipolar))
+        self.arp_bend = by_role.get("arpBend")
+        # Press and Slide fit side by side as blocks (like the desktop pop-up); a synth with an arpeggiator has four
+        # expressions, which only fit the touch page as one row each.
+        self.layout = "rows" if len(self.rows) > 2 else "blocks"
+
+    @property
+    def params(self):
+        return list(self.p.values())
+
+
+def detect_mpe(params, flag):
+    """MpeSpec when the plugin has the standard MPE parameters (params.json "mpe": true), else None."""
+    by_name = {p.name: p for p in params}
+    by_role = {role: by_name[name] for role, name in MPE_NAMES.items() if name in by_name}
+    missing = [MPE_NAMES[r] for r in MPE_REQUIRED if r not in by_role]
+    if flag and missing:
+        print('gen_ui: WARNING: params.json says the plugin supports MPE but it lacks the standard MPE parameters %s; '
+              'no MPE settings page is generated. Call enableMpe() rather than declaring them by hand.'
+              % ", ".join('"%s"' % n for n in missing))
+        return None
+    if missing:
+        return None
+    return MpeSpec(by_role)
+
+
+def parse_mpe_option(spec, pages, path):
+    """ui.json "mpe": false, or {"page": <name or 0-based index>, "button": true | false | {"x": .., "y": ..}}.
+    Returns {"enabled", "page" (index), "button" (x, y) or None, "given"}."""
+    where = path + ' "mpe"'
+    cfg = {"enabled": True, "page": 0, "button": MPE_BUTTON_POS, "given": spec is not None}
+    if spec is None or spec is True:
+        return cfg
+    if spec is False:
+        cfg["enabled"] = False
+        return cfg
+    if not isinstance(spec, dict):
+        fail(where, 'must be false (no MPE settings page) or an object like {"page": "OSC", "button": {"x": 1141, "y": 2}}')
+    check_keys(where, spec, MPE_KEYS)
+    page = spec.get("page", 0)
+    names = [pg.name for pg in pages]
+    if isinstance(page, bool) or not isinstance(page, (int, str)):
+        fail(where, '"page" must be a page name or a 0-based page index')
+    if isinstance(page, int):
+        if not 0 <= page < len(pages):
+            fail(where, '"page" %d is out of range: there are %d pages (0..%d)' % (page, len(pages), len(pages) - 1))
+        cfg["page"] = page
+    elif page in names:
+        cfg["page"] = names.index(page)
+    else:
+        lowered = [n.lower() for n in names]
+        if page.lower() not in lowered:
+            close = difflib.get_close_matches(page, names, n=1)
+            fail(where, 'no page named "%s".' % page, "Pages: " + ", ".join('"%s"' % n for n in names),
+                 ('Did you mean "%s"?' % close[0]) if close else "")
+        cfg["page"] = lowered.index(page.lower())
+    button = spec.get("button", True)
+    if button is False:
+        cfg["button"] = None
+    elif isinstance(button, dict):
+        check_keys(where + ' "button"', button, MPE_BUTTON_KEYS)
+        pos = []
+        for k, d in zip(("x", "y"), MPE_BUTTON_POS):
+            v = button.get(k, d)
+            if not isinstance(v, (int, float)) or isinstance(v, bool):
+                fail(where + ' "button"', '"%s" must be a number (pixels on the 1280 x 628 page)' % k)
+            pos.append(v)
+        x, y = pos
+        w, h = MPE_BUTTON_SIZE
+        if x < 0 or y < 0 or x + w > SCREEN_W or y + h > SCREEN_H:
+            fail(where + ' "button"', "the %d x %d button at %g, %g must lie inside the %d x %d page" % (w, h, x, y, SCREEN_W, SCREEN_H))
+        cfg["button"] = (x, y)
+    elif button is not True:
+        fail(where, '"button" must be true (top right), false (no button: the function key still cycles to the MPE '
+                    'pages) or {"x": .., "y": ..}')
+    return cfg
+
+
+def mpe_stepped_strings(role, p):
+    """Value names for an MPE whole-number parameter shown as a menu (Channels, Bend Range)."""
+    lo, hi = MPE_INT_RANGES[role]
+    if p.kind == "int" and isinstance(p.min, int) and isinstance(p.max, int):
+        lo, hi = p.min, p.max
+    return [str(v) for v in range(lo, hi + 1)]
+
+
+def mpe_replacements(mpe):
+    """replacementStrings for the MPE parameters the pages show: choices, switches, and Channels / Bend Range as
+    numbered steps (so the menu overlay lists them and the Q-Link knob steps through them)."""
+    out = {}
+    for role, p in mpe.p.items():
+        if p.is_discrete:
+            out[p.index] = list(p.choices)
+        elif role in MPE_INT_RANGES:
+            out[p.index] = mpe_stepped_strings(role, p)
+    return out
+
+
+def mpe_definitions(style, mpe, overlays=""):
+    """The reusable components of the MPE page (those the plugin's MPE parameters need). overlays: a prefix for the
+    overlay definitions they open ("mpe " when added to a hand-written skin, whose own overlays may differ)."""
+    acc, text = style["accent"], style["text"]
+    q_link = action("Mouse Down", "Q-Link", "Data", "")
+    toggle = action("Enter Pressed", "Toggle Switch", "Data", "")
+
+    def menu_actions():
+        # A tap selects the control's Q-Link bank and opens the menu (several actions per event run in order).
+        return [q_link, action("Mouse Down", "Show Overlay", "Data", overlays + "menu overlay"),
+                action("Enter Pressed", "Show Overlay", "Data", overlays + "menu overlay")]
+
+    def show(name, type_, data, bounds, remap=()):
+        return entry(name, type_, data, bounds, "No", "Show", "Always", remap)
+
+    def caption(text_, bounds, height=26.0, colour=None, weight="Regular", just="horizontallyCentred verticallyCentred"):
+        return show(text_, "Label", label_data("Text", colour or text, height, just, text_, weight), bounds)
+
+    defs = []
+    defs.append(("mpeSwitch", component_definition(
+        [q_link, toggle],
+        [focus_child(style, (124, 74)),
+         show("switch", "Button", button_data("mpe_switch_on.png", "mpe_switch_off.png", 1, 1), "18 15 88 44")], "00000000")))
+    defs.append(("mpeToggle", component_definition(     # an expression's on/off: small enough for rows 50 px apart
+        [q_link, toggle],
+        [focus_child(style, (96, 46)),
+         show("switch", "Button", button_data("mpe_switch_on.png", "mpe_switch_off.png", 1, 1), "4 1 88 44")], "00000000")))
+    defs.append(("mpeLock", component_definition(
+        [toggle],
+        [focus_child(style, (213, 58)),
+         show("lock", "Button", button_data("mpe_lock_on.png", "mpe_lock_off.png", 1, 1), "4 2 205 54"),
+         caption("Param Lock", "24 2 130 54", 24.0, weight="SemiBold", just="left verticallyCentred")], "00000000")))
+    zone = [focus_child(style, (480, 124)),
+            show("box", "Image", obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", "mpe_zonebox.png")),
+                 "0 0 480 124")]
+    for i, y in enumerate((8, 62)):
+        zone.append(show("zone %d" % i, "Button", button_data("mpe_zonev_on.png", "mpe_zonev_off.png", i, 2), "8 %d 464 54" % y))
+    for label, y in (("Lower Zone", 8), ("Upper Zone", 62)):
+        zone.append(caption(label, "8 %d 464 54" % y, 26.0, weight="SemiBold"))
+    defs.append(("mpeZone", component_definition([q_link], zone, "00000000")))
+    octs = [focus_child(style, (814, 62))]
+    for i, x in enumerate((4, 275, 546)):
+        octs.append(show("oct %d" % i, "Button", button_data("mpe_oct_on.png", "mpe_oct_off.png", i, 3), "%d 4 264 54" % x))
+    for label, x in (("Off", 4), ("1 Oct Max", 275), ("2 Oct Max", 546)):
+        octs.append(caption(label, "%d 4 264 54" % x, 26.0, weight="SemiBold"))
+    if mpe.arp_bend is not None:
+        defs.append(("mpeOct", component_definition([], octs, "00000000")))
+
+    def chevron(x, h):
+        return show("chevron", "Image", obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", "mpe_chevron.png")),
+                    "%d %d 24 14" % (x, (h - 14) // 2))
+
+    def box(image, w, h):
+        return show("box", "Image", obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", image)),
+                    "0 0 %d %d" % (w, h))
+
+    # Channels / Bend Range +/-: a boxed row (its caption is a Label on the page), the value and a chevron at the right.
+    defs.append(("mpeMenuBox", component_definition(
+        menu_actions(),
+        [focus_child(style, (696, 58)), box("mpe_menubox.png", 696, 58),
+         show("value", "Label", label_data("Value", acc, 28.0, "right verticallyCentred"), "300 0 330 58"),
+         chevron(650, 58)], "00000000")))
+    fw, fh, field = MPE_FIELD[mpe.layout]
+    if any(r[2] is not None for r in mpe.rows):
+        defs.append(("mpeDest", component_definition(
+            menu_actions(),
+            [focus_child(style, (fw, fh)), box(field, fw, fh),
+             caption("Dest.", "20 0 100 %d" % fh, 26.0, MPE_MUTED, just="left verticallyCentred"),
+             show("value", "Label", label_data("Value", acc, 28.0, "right verticallyCentred"), "120 0 %d %d" % (fw - 176, fh)),
+             chevron(fw - 44, fh)], "00000000")))
+    depths = {("mpeDepthBi" if r[4] else "mpeDepthUni") for r in mpe.rows if r[3] is not None}
+    for name, strip, overlay in (("mpeDepthBi", "mpe_depth_bi.png", "knob overlay bipolar"),
+                                 ("mpeDepthUni", "mpe_depth_uni.png", "knob overlay")):
+        if name not in depths:
+            continue
+        defs.append((name, component_definition(
+            control_actions(overlays + overlay),
+            [focus_child(style, (fw, fh)), box(field, fw, fh),
+             caption("Depth", "20 0 100 %d" % fh, 26.0, MPE_MUTED, just="left verticallyCentred"),
+             show("depth", "Knob", knob_filmstrip_data(strip, 127, "Horizontal"), "120 %d 180 28" % ((fh - 28) // 2)),
+             show("value", "Label", label_data("Value", text, 26.0, "right verticallyCentred"), "310 0 %d %d" % (fw - 330, fh))],
+            "00000000")))
+    return defs
+
+
+def mpe_text(text, bounds, height, colour, weight="Regular", just="left verticallyCentred"):
+    """Fixed text on an MPE page (a Label at the tab root, bound to Parameter 0 so it draws)."""
+    return entry("text " + text, "Label", label_data("Text", colour, height, just, text, weight), bounds, "No", "Show",
+                 "Always", remap=[("Data", "Parameter 0")])
+
+
+def mpe_image(name, image, bounds):
+    return entry(name, "Image", obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", image)), bounds,
+                 "No", "Show", "Always")
+
+
+def mpe_control(name, definition, param, bounds):
+    return entry(name, definition, obj(("version", 1), ("handleName", "Data")), bounds, "Yes", "Hide", "Always",
+                 remap=[("Data", param.handle)])
+
+
+def mpe_dimmer(name, image, on_param, bounds):
+    """A translucent cover shown while a switch is off; tapping it turns the switch on (as on the AIR synths)."""
+    return entry(name, "Button", button_data(image, image, 1, 1), bounds, "No", "Show", "Always",
+                 remap=[("Data", on_param.handle)], invalidating=["IndexedEnabling/0/2/%s" % on_param.handle])
+
+
+def mpe_nav(n_subtabs=MPE_SUBTABS):
+    """The MPE page's way back: a Back button to the host page (sub-tab 0 of n_subtabs on its function key)."""
+    return [entry("Back", "Button", button_data("mpe_back.png", "mpe_back.png", 0, n_subtabs), "7 0 76 76", "No",
+                  "Show", "Always", remap=[("Data", "CurrentSubTab")])]
+
+
+def mpe_button_entries(mpe, style, pos, sub=1, n_subtabs=MPE_SUBTABS):
+    """The "MPE" button on the host page: opens the MPE sub-page (sub-tab `sub` of n_subtabs); its lamp shows
+    whether MPE is on."""
+    x, y = pos
+    w, h = MPE_BUTTON_SIZE
+    return [entry("MPE button", "Button", button_data("mpe_open_on.png", "mpe_open_off.png", sub, n_subtabs),
+                  "%g %g %d %d" % (x, y, w, h), "No", "Show", "Always", remap=[("Data", "CurrentSubTab")]),
+            entry("MPE lamp", "Image", obj(("version", 2), ("imageType", "FilmStrip"), ("colour", "0"), ("image", "mpe_led.png"),
+                                           ("numFrames", 2), ("handleName", "Data")),
+                  "%g %g 16 16" % (x + 16, y + (h - 16) / 2.0), "No", "Show", "Always", remap=[("Data", mpe.p["on"].handle)]),
+            mpe_text("MPE", "%g %g 70 %d" % (x + 42, y, h), 22.0, style["text"], "Bold")]
+
+
+def warn_mpe_button(page, pos, groups):
+    """The MPE button must not cover a control slot or cut into a Q-Link rectangle of its page."""
+    x, y = pos
+    w, h = MPE_BUTTON_SIZE
+    for r in qlink_rects(page, groups):
+        rx, ry, rw, rh = [float(v) for v in r.split()]
+        if min(x + w, rx + rw) - max(x, rx) > 0 and min(y + h, ry + rh) - max(y, ry) > 0:
+            print('gen_ui: WARNING: the MPE button at %g, %g (%d x %d) overlaps a Q-Link rectangle (%s) on page "%s"; '
+                  'move it with "mpe": {"button": {"x": .., "y": ..}} (above the grid: y 2 fits)' % (x, y, w, h, r, page.name))
+            return
+
+
+def rect_around(bounds_list, pad=QLINK_PAD):
+    """A Q-Link rectangle enclosing the given "x y w h" strings with the same gap on every side."""
+    boxes = [[float(v) for v in b.split()] for b in bounds_list]
+    x0, y0 = min(b[0] for b in boxes) - pad, min(b[1] for b in boxes) - pad
+    x1, y1 = max(b[0] + b[2] for b in boxes) + pad, max(b[1] + b[3] for b in boxes) + pad
+    x0, y0, x1, y1 = max(x0, 2), max(y0, 2), min(x1, SCREEN_W - 2), min(y1, SCREEN_H - 2)
+    return "%d %d %d %d" % (x0, y0, x1 - x0, y1 - y0)
+
+
+def bounds_of(e):
+    return dict(dict(e)["bounds"])["bounds"]
+
+
+def mpe_tab(mpe, style, n_subtabs=MPE_SUBTABS):
+    """The MPE page, laid out like the desktop pop-up (all y values on the 1280 x 628 page):
+        0..76     Back, the MPE switch, "MPE"
+        80..618   panel: MIDI Settings (heading and Param Lock; zone box left, Channels / Bend Range right),
+                  a rule, MPE Performance (heading and Param Lock; the expressions; Arp Bend to Octave)
+    Everything in the panel is dimmed while MPE is off (a tap on the cover turns it on), and an expression's Dest. /
+    Depth while its switch is off. Returns (children, Q-Link rectangles, {Q-Link number: Param})."""
+    p, text = mpe.p, style["text"]
+    L, R = 40, 1240                                  # content edges inside the panel
+    head = [mpe_control("MPE On", "mpeSwitch", p["on"], "92 1 124 74"),
+            mpe_text("MPE", "216 0 300 76", 40.0, text, "Bold")]
+    midi = [mpe_control("MPE Zone", "mpeZone", p["zone"], "%d 148 480 124" % L),
+            mpe_control("MPE Channels", "mpeMenuBox", p["channels"], "544 148 696 58"),
+            mpe_control("MPE Bend Range", "mpeMenuBox", p["bend"], "544 214 696 58")]
+    body = [mpe_text("MIDI Settings", "%d 86 500 50" % L, 30.0, text, "Bold"),
+            mpe_control("MPE Parameter Lock", "mpeLock", p["lock"], "%d 82 213 58" % (R + 4 - 213))] + midi
+    body += [mpe_text("Channels", "564 148 260 58", 28.0, text),
+             mpe_text("Bend Range +/-", "564 214 260 58", 28.0, text),
+             mpe_image("rule", "mpe_rule.png", "%d 281 %d 2" % (L, R - L)),
+             mpe_text("MPE Performance", "%d 286 500 50" % L, 30.0, text, "Bold"),
+             mpe_control("MPE Perf Param Lock", "mpeLock", p["perfLock"], "%d 282 213 58" % (R + 4 - 213))]
+    # Q-Link rectangles enclose the knob-controlled parts only (not the headings and Param Locks), evenly.
+    rects = [rect_around([bounds_of(e) for e in midi], pad=6)]
+    qlinks = {13: p["on"], 9: p["zone"], 5: p["channels"], 1: p["bend"]}
+
+    def switch(param, x, y):
+        # mpeToggle draws its switch 4, 1 into a 96 x 46 control: the switch itself lands at x, y (88 x 44).
+        return mpe_control(param.name, "mpeToggle", param, "%d %d 96 46" % (x - 4, y - 1))
+
+    y0 = 348
+    groups = []                                      # the controls of each expression, for its Q-Link rectangle
+    if mpe.layout == "blocks":
+        bw = (R - L - 24) // 2                       # 588: Press and Slide side by side
+        for i, (title, on, dest, depth, bipolar) in enumerate(mpe.rows):
+            bx = L + i * (bw + 24)
+            block = [switch(on, bx, y0 + 2), mpe_text(title, "%d %d 300 48" % (bx + 104, y0), 28.0, text, "SemiBold")]
+            fy = y0 + 54
+            if dest is not None:
+                block.append(mpe_control(dest.name, "mpeDest", dest, "%d %d %d 58" % (bx, fy, bw)))
+                fy += 64
+            if depth is not None:
+                block.append(mpe_control(depth.name, "mpeDepthBi" if bipolar else "mpeDepthUni", depth,
+                                         "%d %d %d 58" % (bx, fy, bw)))
+            groups.append([(on, dest, depth)])
+            rects.append(rect_around([bounds_of(e) for e in block], pad=8))
+            if dest is not None or depth is not None:
+                block.append(mpe_dimmer(title + " off", "mpe_dim_block.png", on, "%d %d %d 122" % (bx, y0 + 54, bw)))
+            body += block
+    else:
+        fw = MPE_FIELD["rows"][0]                    # 462: Dest. at 300, Depth at 778
+        for i, (title, on, dest, depth, bipolar) in enumerate(mpe.rows):
+            y = y0 + i * 50
+            row = [switch(on, L, y + 1), mpe_text(title, "%d %d 160 46" % (L + 96, y), 28.0, text, "SemiBold")]
+            if dest is not None:
+                row.append(mpe_control(dest.name, "mpeDest", dest, "300 %d %d 46" % (y, fw)))
+            if depth is not None:
+                row.append(mpe_control(depth.name, "mpeDepthBi" if bipolar else "mpeDepthUni", depth,
+                                       "%d %d %d 46" % (R - fw, y, fw)))
+            if i < 2 or len(groups) < 3:             # the arpeggiator's two rows share the last Q-Link column
+                groups.append([])
+                group_bounds = []
+            groups[-1].append((on, dest, depth))
+            group_bounds += [bounds_of(e) for e in row]
+            if i < 2 or i == len(mpe.rows) - 1:
+                rects.append(rect_around(group_bounds, pad=2))   # rows are 4 px apart: rectangles must not overlap
+            if dest is not None or depth is not None:
+                row.append(mpe_dimmer(title + " off", "mpe_dim_rowfields.png", on, "300 %d %d 46" % (y, R - 300)))
+            body += row
+        if mpe.arp_bend is not None:
+            y = y0 + len(mpe.rows) * 50 + 4
+            body += [mpe_text("Arp Bend to Octave", "%d %d 360 54" % (L, y), 28.0, text),
+                     mpe_control(mpe.arp_bend.name, "mpeOct", mpe.arp_bend, "%d %d 814 62" % (R + 4 - 818, y - 4))]
+    # Q-Links: column 1 MPE On / Zone / Channels / Bend Range; then a column per expression (On, Dest., Depth
+    # top-down); the arpeggiator's two rows share column 4 (On and Depth of each; their Dest. is on the screen only).
+    for col, members in enumerate(groups[:3]):
+        knobs = [p_ for on, dest, depth in members for p_ in (on, dest, depth) if p_ is not None]
+        if len(knobs) > 4:
+            knobs = [p_ for on, dest, depth in members for p_ in (on, depth) if p_ is not None]
+        for r, p_ in enumerate(knobs[:4]):
+            qlinks[(14 + col) - 4 * r] = p_
+    children = ([mpe_image("panel", "mpe_panel.png", "10 80 1260 538")] + mpe_nav(n_subtabs) + head + body +
+                [mpe_dimmer("MPE off", "mpe_dim_perf.png", p["on"], "11 81 1258 536")])
+    return children, rects, qlinks
+
+
+# --------------------------------------------------------------------------------------------
 # Assembling the two files
 # --------------------------------------------------------------------------------------------
 def qlink_rects(page, groups="columns"):
@@ -734,7 +1112,8 @@ def art_entry(i, art):
                  remap=remap, invalidating=invalidating)
 
 
-def tab_component(page, style):
+def tab_component(page, style, extra=()):
+    """extra: entries drawn over the page's controls (the MPE button)."""
     children = [art_entry(i, a) for i, a in enumerate(page.art)]
     for i, ctl in enumerate(page.controls):
         row, col = divmod(i, 4)
@@ -763,11 +1142,13 @@ def tab_component(page, style):
                                       "%d %d %d 40" % (SLOT_X[col] + x, SLOT_Y[row] + 54, width),
                                       "No", "Hide", "Always", remap=[("Data", ctl.param.handle)],
                                       invalidating=invalidating))
+    children += list(extra)
     return component_definition([], children, style["background"], bg_image=page.background)
 
 
-def build_tui(pages, params, style, knob_image, frames, kit_assets, groups="columns"):
-    """kit_assets: dict asset name -> (file, frames, (w, h)) for the kit files available, or {} without a kit."""
+def build_tui(pages, params, style, knob_image, frames, kit_assets, groups="columns", mpe=None):
+    """kit_assets: dict asset name -> (file, frames, (w, h)) for the kit files available, or {} without a kit.
+    mpe: None, or {"spec": MpeSpec, "page": host page index, "button": (x, y) or None} for the MPE sub-page."""
     used = []
     for page in pages:
         for ctl in page.controls:
@@ -809,6 +1190,10 @@ def build_tui(pages, params, style, knob_image, frames, kit_assets, groups="colu
         else:
             fail(None, "internal error: no builder for component %s" % name)
         defs.append((name, comp))
+    if mpe:
+        for name in make_ui_kit_mpe_assets():
+            kit(name)
+        defs += mpe_definitions(style, mpe["spec"])
     defs.append(("knob overlay", overlay_component("KnobOverlay", knob_overlay_data(False), style["background"])))
     defs.append(("knob overlay bipolar", overlay_component("KnobOverlay", knob_overlay_data(True), style["background"])))
     defs.append(("menu overlay", overlay_component("MenuOverlay", menu_overlay_data(), style["background"])))
@@ -821,14 +1206,23 @@ def build_tui(pages, params, style, knob_image, frames, kit_assets, groups="colu
                 referenced[ctl.param.index] = ctl.param
             if ctl.visible:
                 referenced[ctl.visible[0].index] = ctl.visible[0]
-    replacements = [obj(("key", p.handle), ("value", list(p.choices)))
-                    for _, p in sorted(referenced.items()) if p.is_discrete]
+    strings = {i: list(p.choices) for i, p in referenced.items() if p.is_discrete}
+    if mpe:
+        strings.update(mpe_replacements(mpe["spec"]))
+    replacements = [obj(("key", "Parameter %d" % i), ("value", v)) for i, v in sorted(strings.items())]
 
     tabs = []
     for ti, page in enumerate(pages):
+        host = mpe is not None and mpe["page"] == ti
+        extra = mpe_button_entries(mpe["spec"], style, mpe["button"]) if host and mpe["button"] else ()
         tabs.append(obj(("version", 1), ("tabName", page.name), ("fnKeyIndex", ti), ("fnKeySubIndex", 0),
-                        ("componentDefinition", tab_component(page, style)),
+                        ("componentDefinition", tab_component(page, style, extra)),
                         ("qlinkBoundsData", qlink_rects(page, groups))))
+        if host:
+            children, rects, _q = mpe_tab(mpe["spec"], style)
+            tabs.append(obj(("version", 1), ("tabName", MPE_TAB_NAME), ("fnKeyIndex", ti), ("fnKeySubIndex", 1),
+                            ("componentDefinition", component_definition([], children, style["background"])),
+                            ("qlinkBoundsData", rects)))
 
     page_data = obj(
         ("version", 1),
@@ -840,7 +1234,7 @@ def build_tui(pages, params, style, knob_image, frames, kit_assets, groups="colu
     return obj(("pageData", page_data))
 
 
-def build_qlinks(pages, params, groups="columns"):
+def build_qlinks(pages, params, groups="columns", mpe=None):
     entries = []
     for ti, page in enumerate(pages):
         assigned = {}
@@ -850,6 +1244,12 @@ def build_qlinks(pages, params, groups="columns"):
                 assigned[slot_qlink(row, col)] = ctl.param.index
         qmap = Obj(("Q-Link %d" % q, assigned.get(q, -1)) for q in range(1, 17))
         entries.append(obj(("Tab", ti + 1), ("SubTab", 1), ("Bank Direction", "RowTopDown" if groups == "rows" else "Column"), ("Q-Links", qmap)))
+        if mpe is not None and mpe["page"] == ti:
+            # The MPE sub-page: a column of knobs per group (MIDI Settings: On, Zone, Channels, Bend Range top-down;
+            # then one column per expression: On, Dest., Depth top-down).
+            _c, _r, q = mpe_tab(mpe["spec"], {"accent": "0", "text": "0", "background": "0", "muted": "0"})
+            qmap = Obj(("Q-Link %d" % n, q[n].index if n in q else -1) for n in range(1, 17))
+            entries.append(obj(("Tab", ti + 1), ("SubTab", 2), ("Bank Direction", "Column"), ("Q-Links", qmap)))
     by_index = {p.index: p for p in params}
     first16 = sorted(by_index)[:16]
     program = Obj(("Q-Link %d" % (q + 1), first16[q] if q < len(first16) else -1) for q in range(16))
@@ -859,8 +1259,14 @@ def build_qlinks(pages, params, groups="columns"):
                ("Program Mode Q-Links", program))
 
 
-def kit_dir_for(kit, cache_dir, out_dir):
-    """Render (or reuse) the kit and return (directory holding the PNGs, assets dict from kit.json)."""
+def make_ui_kit_mpe_assets():
+    import make_ui_kit
+    return make_ui_kit.MPE_ASSETS
+
+
+def kit_dir_for(kit, cache_dir, out_dir, extra=()):
+    """Render (or reuse) the kit and return (directory holding the PNGs, assets dict from kit.json).
+    extra: optional kit assets needed as well (the MPE pieces), rendered on demand."""
     import make_ui_kit
     tag = "ui-kit-%s%s" % (kit["theme"], ("-" + kit["accent"]) if kit["accent"] else "")
     target = os.path.join(cache_dir, tag) if cache_dir else out_dir
@@ -880,6 +1286,11 @@ def kit_dir_for(kit, cache_dir, out_dir):
         make_ui_kit.render_kit(target, kit["theme"], kit["accent"], quiet=True)
     with open(manifest_path, "r", encoding="utf-8") as f:
         m = json.load(f)
+    missing = [n for n in extra if n not in m.get("assets", {}) or not os.path.isfile(os.path.join(target, n + ".png"))]
+    if missing:
+        make_ui_kit.render_kit(target, kit["theme"], kit["accent"], only=missing, quiet=True, keep_listed=True)
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            m = json.load(f)
     assets = {name: (a["file"], a["frames"], (a["width"], a["height"])) for name, a in m["assets"].items()}
     return target, assets
 
@@ -897,13 +1308,61 @@ def referenced_images(value, acc):
     return acc
 
 
+def desktop_images(assets_dir):
+    """Image file names the project's desktop layouts (assets/GUI*.json) use: kit images among them are shipped too,
+    so a desktop layout can draw with kit pieces the touch pages do not use (the MPE pop-up's zone buttons)."""
+    acc = set()
+    if not assets_dir or not os.path.isdir(assets_dir):
+        return acc
+
+    def walk(v):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if k in ("filmStrip", "onImage", "offImage", "image") and isinstance(x, str) and x:
+                    acc.add(x)
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    for name in sorted(os.listdir(assets_dir)):
+        if name.startswith("GUI") and name.endswith(".json"):
+            try:
+                with open(os.path.join(assets_dir, name), "r", encoding="utf-8") as f:
+                    walk(json.load(f))
+            except (OSError, ValueError):
+                pass
+    return acc
+
+
 def generate(params_path, ui_path, out_dir, assets_dir=None, quiet=False, kit_cache=None):
-    params = load_params(params_path)
+    params, mpe_flag = load_params(params_path)
     table = ParamTable(params)
+    spec = detect_mpe(params, mpe_flag)
     if ui_path:
-        pages, style, knob_image, frames, kit, groups = load_ui(ui_path, table)
+        pages, style, knob_image, frames, kit, groups, mpe_cfg = load_ui(ui_path, table)
     else:
-        pages, style, knob_image, frames, kit, groups = auto_pages(params), dict(DEFAULT_STYLE), None, 127, None, "columns"
+        # The MPE parameters have their own pages, so the automatic pages leave them out.
+        shown = [p for p in params if spec is None or p not in spec.params] or params
+        pages, style, knob_image, frames, kit, groups = auto_pages(shown), dict(DEFAULT_STYLE), None, 127, None, "columns"
+        mpe_cfg = parse_mpe_option(None, pages, "ui.json")
+    mpe = None
+    if spec is not None and mpe_cfg["enabled"]:
+        if len(pages) + 1 > MAX_PAGES:
+            fail(ui_path, "%d pages and the MPE settings page make %d tabs; the MPC supports at most %d."
+                 % (len(pages), len(pages) + 1, MAX_PAGES))
+        mpe = {"spec": spec, "page": mpe_cfg["page"], "button": mpe_cfg["button"]}
+        if mpe["button"]:
+            warn_mpe_button(pages[mpe["page"]], mpe["button"], groups)
+        if kit is None:
+            # The MPE pages are drawn with the kit's art; follow the page's accent colour.
+            kit = {"theme": "mpc-red", "accent": style["accent"] if style["accent"] != DEFAULT_STYLE["accent"] else None}
+    elif spec is not None:
+        print('gen_ui: WARNING: ui.json has "mpe": false, so this MPE plugin gets no MPE settings page: its users cannot '
+              'turn MPE on or set its zone, channels and bend range on the MPC. Remove "mpe": false unless the plugin '
+              'shows those settings on its own pages.')
+    elif mpe_cfg["given"] and mpe_cfg["enabled"] and not quiet:
+        print('gen_ui: NOTE: ui.json has "mpe", but the plugin has no MPE parameters (it does not call enableMpe()), '
+              'so there is no MPE settings page; "mpe" is ignored.')
     if knob_image:
         knob_image = os.path.basename(knob_image)
         if assets_dir and not os.path.isfile(os.path.join(assets_dir, knob_image)):
@@ -922,17 +1381,19 @@ def generate(params_path, ui_path, out_dir, assets_dir=None, quiet=False, kit_ca
         print("gen_ui: NOTE: %d pages; the MPC screen has six function keys, so tabs beyond the sixth are untested." % len(pages))
 
     os.makedirs(out_dir, exist_ok=True)
-    kit_dir, kit_assets = (kit_dir_for(kit, kit_cache, out_dir) if kit else (None, {}))
-    tui = build_tui(pages, params, style, knob_image, frames, kit_assets, groups)
-    qlinks = build_qlinks(pages, params, groups)
+    kit_dir, kit_assets = (kit_dir_for(kit, kit_cache, out_dir, make_ui_kit_mpe_assets() if mpe else ())
+                           if kit else (None, {}))
+    tui = build_tui(pages, params, style, knob_image, frames, kit_assets, groups, mpe)
+    qlinks = build_qlinks(pages, params, groups, mpe)
+    shipped = referenced_images(tui, set()) | desktop_images(assets_dir)
     if kit_dir and os.path.abspath(kit_dir) != os.path.abspath(out_dir):
-        for img in sorted(referenced_images(tui, set())):
+        for img in sorted(shipped):
             src = os.path.join(kit_dir, img)
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(out_dir, img))
     elif kit_dir:
         # Rendered straight into the output: drop the files no control uses.
-        keep = referenced_images(tui, set())
+        keep = shipped
         for name in list(kit_assets):
             f = kit_assets[name][0]
             if f not in keep and os.path.isfile(os.path.join(out_dir, f)):
@@ -952,6 +1413,10 @@ def generate(params_path, ui_path, out_dir, assets_dir=None, quiet=False, kit_ca
                  n_controls, "" if n_controls == 1 else "s",
                  "layout from " + ui_path if ui_path else "auto layout",
                  ", kit " + kit["theme"] + (" accent " + kit["accent"] if kit["accent"] else "") if kit else ""))
+        if mpe:
+            print('gen_ui: MPE settings page "MPE" on the function key of page "%s"%s'
+                  % (pages[mpe["page"]].name, " (its MPE button opens it)" if mpe["button"] else
+                     " (no MPE button: press the function key again to reach it)"))
         bip = [c.param.name for pg in pages for c in pg.controls if c.widget in ("knob", "fader") and c.polarity == "auto" and c.bipolar]
         if bip:
             print('gen_ui: NOTE: drawn bipolar (centre-zero) by auto-detection: %s. Set "polarity" to override.'
@@ -959,16 +1424,151 @@ def generate(params_path, ui_path, out_dir, assets_dir=None, quiet=False, kit_ca
     return tui_path, q_path
 
 
+# --------------------------------------------------------------------------------------------
+# The MPE page for a hand-written skin (a project with skins/): tools/build.py calls this on the copied
+# Plugin Skins, so the convention stays the same whoever drew the plugin's own pages.
+# --------------------------------------------------------------------------------------------
+MPE_SKIN_KEYS = ("page", "button", "kit")
+
+
+class _TabName:
+    def __init__(self, name):
+        self.name = name
+
+
+def add_mpe_to_skins(skins_dir, params_path, config_path=None, kit_cache=None, quiet=False, assets_dir=None):
+    """Add the standard MPE page (and the MPE button on its host page) to a hand-written TUI.json / Q-Links.json in
+    skins_dir, for a plugin that calls enableMpe(). config_path: optional JSON {"page": <main page name or index>,
+    "button": true | false | {"x": .., "y": ..}, "kit": <as in ui.json>}, or false for no MPE page. Leaves a skin
+    that already has a tab named "MPE" alone. Returns True when it added the page."""
+    params, flag = load_params(params_path)
+    spec = detect_mpe(params, flag)
+    tui_path, q_path = os.path.join(skins_dir, "TUI.json"), os.path.join(skins_dir, "Q-Links.json")
+    if spec is None or not os.path.isfile(tui_path):
+        return False
+    cfg_spec, where = None, config_path or "mpe_ui.json"
+    if config_path and os.path.isfile(config_path):
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                cfg_spec = json.load(f)
+        except ValueError as e:
+            fail(config_path, "is not valid JSON: %s" % e)
+        if isinstance(cfg_spec, dict):
+            check_keys(where, cfg_spec, MPE_SKIN_KEYS)
+    with open(tui_path, "r", encoding="utf-8") as f:
+        tui = json.load(f)
+    pd = tui["pageData"]
+    tabs = pd["tabs"]
+    if any(t.get("tabName") == MPE_TAB_NAME for t in tabs):
+        if not quiet:
+            print('gen_ui: the hand-written skin has its own "MPE" tab; no MPE page added')
+        return False
+    mains = sorted((t for t in tabs if t.get("fnKeySubIndex", 0) == 0), key=lambda t: t["fnKeyIndex"])
+    opt = parse_mpe_option({k: v for k, v in cfg_spec.items() if k != "kit"} if isinstance(cfg_spec, dict) else cfg_spec,
+                           [_TabName(t["tabName"]) for t in mains], where)
+    if not opt["enabled"]:
+        print('gen_ui: WARNING: %s is false, so this MPE plugin gets no MPE settings page: its users cannot turn MPE '
+              'on or set its zone, channels and bend range on the MPC.' % where)
+        return False
+    if len(tabs) + 1 > MAX_PAGES:
+        fail(tui_path, "%d tabs and the MPE settings page make %d; the MPC supports at most %d." % (len(tabs), len(tabs) + 1, MAX_PAGES))
+    host = mains[opt["page"]]
+    fn = host["fnKeyIndex"]
+    sub = max(t["fnKeySubIndex"] for t in tabs if t["fnKeyIndex"] == fn) + 1
+    n_subtabs = sub + 1
+    style = dict(DEFAULT_STYLE)
+    kit = parse_kit(cfg_spec.get("kit") if isinstance(cfg_spec, dict) else None, where, False, style) or \
+        {"theme": "mpc-red", "accent": None}
+    if kit_cache is None:
+        import tempfile
+        kit_cache = tempfile.mkdtemp(prefix="mpe-kit-")
+    kit_dir, kit_assets = kit_dir_for(kit, kit_cache, skins_dir, make_ui_kit_mpe_assets())
+    for name in make_ui_kit_mpe_assets():
+        if name not in kit_assets:
+            fail(None, "the UI kit has no asset %s" % name)
+
+    # Definitions: the MPE components and overlays of their own (the skin's overlays may be drawn differently).
+    defs = mpe_definitions(style, spec, "mpe ")
+    defs += [("mpe knob overlay", overlay_component("KnobOverlay", knob_overlay_data(False), style["background"])),
+             ("mpe knob overlay bipolar", overlay_component("KnobOverlay", knob_overlay_data(True), style["background"])),
+             ("mpe menu overlay", overlay_component("MenuOverlay", menu_overlay_data(), style["background"]))]
+    local = pd["componentDefinitions"]["localComponentDefinitions"]
+    taken = {d["key"] for d in local}
+    clash = [k for k, _v in defs if k in taken]
+    if clash:
+        fail(tui_path, "already defines %s; the MPE page needs these names for its own components."
+             % ", ".join('"%s"' % k for k in clash))
+    local += [obj(("key", k), ("value", v)) for k, v in defs]
+
+    strings = mpe_replacements(spec)
+    keep = [r for r in pd.get("replacementStrings", []) if r.get("key") not in {"Parameter %d" % i for i in strings}]
+    pd["replacementStrings"] = keep + [obj(("key", "Parameter %d" % i), ("value", v)) for i, v in sorted(strings.items())]
+
+    children, rects, q = mpe_tab(spec, style, n_subtabs)
+    new_tab = obj(("version", 1), ("tabName", MPE_TAB_NAME), ("fnKeyIndex", fn), ("fnKeySubIndex", sub),
+                  ("componentDefinition", component_definition([], children, style["background"])),
+                  ("qlinkBoundsData", rects))
+    last = max(i for i, t in enumerate(tabs) if t["fnKeyIndex"] == fn)
+    tabs.insert(last + 1, new_tab)
+    if opt["button"]:
+        x, y = opt["button"]
+        w, h = MPE_BUTTON_SIZE
+        for r in host.get("qlinkBoundsData", []):
+            rx, ry, rw, rh = [float(v) for v in str(r).split()]
+            if min(x + w, rx + rw) - max(x, rx) > 0 and min(y + h, ry + rh) - max(y, ry) > 0:
+                print('gen_ui: WARNING: the MPE button at %g, %g (%d x %d) overlaps a Q-Link rectangle (%s) on page "%s"; '
+                      'move it with "button": {"x": .., "y": ..} in %s' % (x, y, w, h, r, host["tabName"], where))
+                break
+        host["componentDefinition"]["componentsData"] += mpe_button_entries(spec, style, opt["button"], sub, n_subtabs)
+
+    if os.path.isfile(q_path):
+        with open(q_path, "r", encoding="utf-8") as f:
+            qlinks = json.load(f)
+        entries = qlinks["Screen Mode Q-Links"]["map"]
+        qmap = Obj(("Q-Link %d" % k, q[k].index if k in q else -1) for k in range(1, 17))
+        new = obj(("Tab", fn + 1), ("SubTab", sub + 1), ("Bank Direction", "Column"), ("Q-Links", qmap))
+        at = max([i for i, e in enumerate(entries) if e.get("Tab") == fn + 1] or [len(entries) - 1]) + 1
+        entries.insert(at, new)
+        with open(q_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(dump_json(qlinks) + "\n")
+
+    used = referenced_images(Obj([("tabs", [new_tab]), ("defs", [v for _k, v in defs])]), set())
+    if opt["button"]:
+        used |= {"mpe_open_on.png", "mpe_open_off.png", "mpe_led.png"}
+    # Kit images the desktop layouts use (the MPE pop-up's), wherever those layouts live.
+    used |= {i for i in desktop_images(skins_dir) | desktop_images(assets_dir)
+             if os.path.isfile(os.path.join(kit_dir, i)) and not os.path.isfile(os.path.join(skins_dir, i))}
+    for img in sorted(used):
+        src = os.path.join(kit_dir, img)
+        if os.path.isfile(src) and os.path.abspath(kit_dir) != os.path.abspath(skins_dir):
+            shutil.copy2(src, os.path.join(skins_dir, img))
+    with open(tui_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(dump_json(tui) + "\n")
+    if not quiet:
+        print('gen_ui: added the MPE settings page to the hand-written skin: sub-page %d of page "%s"%s'
+              % (sub, host["tabName"], " (its MPE button opens it)" if opt["button"] else ""))
+    return True
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Generate MPC Plugin Skins (TUI.json + Q-Links.json) from params.json and an optional ui.json.")
     ap.add_argument("--params", required=True, help="build/params.json written by host_sim dump")
+    ap.add_argument("--add-mpe-to", metavar="SKINS_DIR",
+                    help="add the standard MPE page to the hand-written skin in SKINS_DIR (TUI.json, Q-Links.json) "
+                         "instead of generating a skin; with --mpe-config for its placement")
+    ap.add_argument("--mpe-config", help="with --add-mpe-to: the project's mpe_ui.json (optional)")
     ap.add_argument("--ui", help="ui.json layout spec (omit for an automatic layout of all parameters)")
-    ap.add_argument("--out", required=True, help='output directory, normally "<plugin folder>/Plugin Skins"')
+    ap.add_argument("--out", help='output directory, normally "<plugin folder>/Plugin Skins"')
     ap.add_argument("--assets-dir", help="folder holding knobImage (only used to warn when the file is missing)")
     ap.add_argument("--kit-cache", help="directory to cache the rendered UI kit between builds (e.g. the project's build/)")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
     try:
+        if args.add_mpe_to:
+            add_mpe_to_skins(args.add_mpe_to, args.params, args.mpe_config, args.kit_cache, args.quiet, args.assets_dir)
+            return 0
+        if not args.out:
+            ap.error("--out is required")
         generate(args.params, args.ui, args.out, args.assets_dir, args.quiet, args.kit_cache)
     except UiError as e:
         print("gen_ui: " + str(e), file=sys.stderr)

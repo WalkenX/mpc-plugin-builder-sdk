@@ -100,6 +100,67 @@
             "minimum": 2,
             "default": 127,
             "description": "Number of frames in knobImage."
+        },
+        "mpe": {
+            "description": "Only for plugins that call enableMpe(). The generator adds a page, \"MPE\" (MIDI Settings and MPE Performance), as a sub-page of one of your pages, with an \"MPE\" button at the top right of that page to open it. Leave this out for the defaults (the first page, button at x 1141, y 2). false: no MPE page (the build warns, since the MPE settings can then only be reached from the MPC's own menus). Ignored, with a note, for a plugin without MPE.",
+            "oneOf": [
+                {
+                    "const": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "page": {
+                            "description": "The page that holds the MPE page: its name or 0-based index. Default: the first page.",
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                }
+                            ]
+                        },
+                        "button": {
+                            "description": "Where the 120 x 32 \"MPE\" button sits on that page: true (default, top right), false (no button: only for a full skin that opens the page some other way) or the button's top-left corner in pixels on the 1280 x 628 page.",
+                            "oneOf": [
+                                {
+                                    "type": "boolean"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "x": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1160
+                                        },
+                                        "y": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 596
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            ],
+            "examples": [
+                {
+                    "page": "OSC",
+                    "button": {
+                        "x": 1141,
+                        "y": 2
+                    }
+                },
+                false
+            ]
         }
     },
     "additionalProperties": false,

@@ -6,6 +6,10 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### New
 
+- **MPE instruments.** An instrument can play MPE: every note with its own pitch bend, pressure and slide,
+  from the pads or an MPE controller. One line in the code adds the MPE settings, with the same names and layout as
+  the MPC's own MPE synths, and the MPC can set the zone and bend range itself. Simple Synth now plays MPE.
+  See `docs/mpe.md`.
 - **Plugins for the MPC desktop software.** Plugins can also be built for MPC 3 on Mac and Windows, and
   installed on your own computer to try them. This needs MPC 3.10.2 or later.
 - **Desktop plugin windows.** A plugin can have its own window in the MPC desktop software, and its own panel in
