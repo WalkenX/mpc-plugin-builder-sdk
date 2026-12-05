@@ -4,6 +4,8 @@ Without any UI files, the MPC already gives your plugin a working screen: pages 
 
 For full control over the look (images, custom widgets, envelopes), read `ui-reference.md` and write the skin files yourself in `plugins/MyPlugin/skins/`; the build copies them verbatim and skips the generator.
 
+How a UI should look and behave (touch target sizes, text sizes, contrast, the desktop's 12 pt text, how to get from a short description to a layout) is in `ui-design.md`. Read it before designing a new UI; the generator already follows it.
+
 ## The screen
 
 - Pages are function keys along the bottom of the screen; the page name is the key label (keep it short, 8 characters or fewer).
@@ -12,6 +14,7 @@ For full control over the look (images, custom widgets, envelopes), read `ui-ref
 - Controls are listed in reading order: left to right, top to bottom. Leave a slot empty with `"empty"`.
 - **Do not cram a page.** Each page is one task (oscillators, filter, an envelope, effects), so users find a control by knowing where it belongs. Eight to twelve controls is typical and 16 the maximum; an empty slot is better than an unrelated control. Split a crowded page into two by task, and put settings used rarely on a `MORE` page.
 - Each control shows the parameter's name and current value text from your code. Double-tap or Enter opens a large edit overlay.
+- Every control is a comfortable size for a finger: knobs are 90 px, choice buttons at least 56 × 56 px with 8 px between them, faders 48 px tall around the track (`ui-design.md` 2.3: 48 px is the minimum, 64 px the comfortable size).
 
 ## ui.json
 
@@ -70,7 +73,7 @@ For full control over the look (images, custom widgets, envelopes), read `ui-ref
 | `overlay` | What double-tap / Enter opens: `"knob"` (big knob editor, default) or `"menu"` (a list; the default for `switch`, and the right choice for any long choice list). |
 | `visibleWhen` | Show this control only while another parameter has a given value: `{"param": "Wave", "choice": "Square"}` or `{"param": "Sync", "index": 1}`. Works with choice and bool parameters. |
 | `kit` | The film-strip theme for `knob` / `fader` / `switch`: `"mpc-red"` (assumed when absent), `"amber"`, `"cyan"`, `"lime"`, `"violet"`, `"mono"`, or `{ "theme": "...", "accent": "AARRGGBB" }`. See `ui-kit/README.md` and `ui-kit/preview.png`. |
-| `style` | Optional ARGB colours: `background`, `accent` (focus ring; follows the kit colour unless set), `text`, `muted`. |
+| `style` | Optional ARGB colours: `background`, `accent` (focus ring; follows the kit colour unless set), `text`, `muted` (control names, default `ff9a9a9e`). `text` and `muted` need at least 4.5:1 contrast against `background`; the generator warns otherwise (`ui-design.md` 2.6). |
 | `qlinkGroups` | `"columns"` (default) or `"rows"`: whether a Q-Link group of four (and its on-screen rectangle) is a column or a row of the 4 × 4 grid. One setting for the whole plugin. |
 | `knobImage`, `knobFrames` | Optional: your own film-strip PNG from the project's `assets/` folder for `"knob"` widgets instead of the kit's. `tools/make_knob.py` can generate a plain one. |
 | `mpe` | Only for MPE instruments: where the generated MPE settings page goes. Leave it out for the defaults, or see "MPE settings page" below. |

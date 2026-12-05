@@ -57,7 +57,7 @@ not part of the chord stop computing.
   (`chord_strip.png`), vibrating strings (`strings_anim.png`, animated) and the chords of each Progression in Roman
   numerals (`changes_strip.png`).
 - `art.py` - draws them with `tools/skin_art.py`. Needs Pillow; the PNGs are committed.
-- `gui_layout.py` - writes the desktop plugin window (`assets/GUI-Popout.json`, 860 x 420): CHORD, STRINGS and
+- `gui_layout.py` - writes the desktop plugin window (`assets/GUI-Popout.json`, 1200 x 542): CHORD, STRINGS and
   CHANGES sections with the same pictures, switches for Voicing, Type and Change, 14 controls in view (the input
   controls are behind STRINGS' "...").
 - `plugin.json` - including the MPC Sample Knob FX mapping (`knobs`, `shiftKnobs`).

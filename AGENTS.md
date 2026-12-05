@@ -70,6 +70,7 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 | Writing DSP | `docs/dsp-cookbook.md`, `framework/mpc_plugin.h`, `framework/dsp/` |
 | MPE instruments: settings, per-note expression, the MPC's MPE extension, the MPE settings page | `docs/mpe.md`, `framework/mpc_mpe.h`, `framework/dsp/mpe.h`, `examples/SimpleSynth` |
 | Samples, wavetables, any file in the plugin folder | `framework/mpc_resources.h`, `framework/dsp/wav.h`, cookbook §11b, `docs/plugin-folder-format.md` |
+| How a UI should look and behave: touch target and text sizes, contrast, desktop 12 pt text, designing from a short description | `docs/ui-design.md` |
 | Simple UI | `docs/ui-guide.md`, `schemas/ui.schema.json` |
 | Knob / fader / switch graphics | `ui-kit/README.md`, `ui-kit/preview.png`, `tools/make_ui_kit.py` |
 | Pictures on a page (illustrations that follow a parameter, animations) and drawing them | `docs/ui-guide.md` "Pictures on a page", `tools/skin_art.py`, the showcase examples' `art.py` |
@@ -93,5 +94,6 @@ Commands here say `python`; on macOS and some Linux systems only `python3` exist
 - Comment the signal flow at the top of the file and each parameter's purpose. The user will read it.
 - Short, unit-bearing parameter names and sensible defaults; a master volume parameter first; 3–8 built-in programs (`addProgram`), unless the plugin ships MPC preset files (`.xpl`); then no `addProgram` at all, as the two must never be combined.
 - A `ui.json` that uses the UI kit: `knob`, `fader` and `switch` widgets (heuristics in the `mpc-plugin-ui` skill), not pages of generic sliders: never use the plain `slider` widget or a bare parameter name in a themed UI (long choice lists use `knob` with `"overlay": "menu"`), and treat the build's "generic slider" WARNING as a bug to fix. Arrange controls in blocks of four, one related set each, all in the plugin's single `"qlinkGroups"` orientation (columns by default, or rows; never mixed), so the Q-Link rectangle encloses each set cleanly.
+- Follow `docs/ui-design.md`: touch controls at least 48 px (64 preferred) with 8 px gaps, touch text at least 22 px, desktop text at 12 pt (a font height of 32 at 2×), text at 4.5:1 contrast. Treat the build's design warnings (small text, small touch controls, low contrast) as bugs to fix.
 - For an instrument, a Sounds mode tile and Track Edit icon in `browser_images/` (skill `mpc-plugin-images`): colourful, in the plugin's own colours, based on its main page, with the name big, bold and centred.
 - Keep the project README honest: what works, what is not implemented, CPU expectations.

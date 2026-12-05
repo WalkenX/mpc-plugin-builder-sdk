@@ -49,8 +49,9 @@ DEFAULT_STYLE = {
     "background": "ff1e1d1e",
     "accent": "ffd31145",
     "text": "ffffffff",
-    "muted": "ff6a6a6c",
+    "muted": "ff9a9a9e",     # names: 6:1 on the background (text needs 4.5:1, docs/ui-design.md)
 }
+MIN_CONTRAST = 4.5               # text against the page background (docs/ui-design.md)
 
 WIDGETS = ("slider", "knob", "fader", "switch", "empty", "text")
 OVERLAYS = ("knob", "menu")
@@ -64,8 +65,21 @@ KIT_WIDGETS = ("knob", "fader", "switch")
 MAX_SWITCH_CHOICES = 4
 BIPOLAR_ZERO_RE = re.compile(r"^[+-]?0*(\.0+)?\s*[^0-9.]*$")
 
-# Segment buttons for choice switches: (asset width, x positions in the slot) per choice count.
-SEGMENTS = {2: (122, [15, 141]), 3: (80, [15, 99, 183]), 4: (58, [15, 77, 139, 201])}
+# Segment buttons for choice switches: (asset width, x positions in the slot) per choice count. They fill the slot's
+# width with 8 px between neighbours and are SEGMENT_H tall (the kit's seg<n>_on/off.png, tools/make_ui_kit.py), so
+# every segment is at least 56 x 56: above the 48 px minimum touch target (docs/ui-design.md).
+SEGMENTS = {2: (120, [15, 143]), 3: (77, [15, 100, 185]), 4: (56, [15, 79, 143, 207])}
+SEGMENT_Y, SEGMENT_H = 44, 56
+
+
+def contrast_ratio(a, b):
+    """WCAG contrast ratio of two AARRGGBB colours (alpha ignored): 1 (same) to 21 (black on white)."""
+    def lum(c):
+        ch = [int(c[i:i + 2], 16) / 255.0 for i in (2, 4, 6)]
+        ch = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
 
 
 def slot_qlink(row, col):
@@ -434,6 +448,12 @@ def load_ui(path, table):
             if not (isinstance(v, str) and len(v) == 8 and all(ch in "0123456789abcdefABCDEF" for ch in v)):
                 fail(path + ' "style"', '"%s" must be an 8-digit ARGB hex string like "ff1e1d1e", got %s' % (k, json.dumps(v)))
             style[k] = v.lower()
+        for k in ("text", "muted"):
+            ratio = contrast_ratio(style[k], style["background"])
+            if ratio < MIN_CONTRAST:
+                print('gen_ui: WARNING: %s "style": "%s" %s is %.1f:1 against the background %s; text needs at least '
+                      '%.1f:1 to be read at arm\'s length and at an angle (docs/ui-design.md). Make it lighter.'
+                      % (path, k, style[k], ratio, style["background"], MIN_CONTRAST))
 
     kit = parse_kit(data.get("kit"), path, "accent" in data.get("style", {}), style)
 
@@ -667,11 +687,12 @@ def knob_component(style, overlay_name, knob_image, frames, bipolar=False):
 
 
 def fader_component(style, overlay_name, image, frames):
-    """A horizontal film-strip fader (248 x 36) under a name / value header. Drawn by the Knob widget with a horizontal drag."""
+    """A horizontal film-strip fader (248 x 48: the track and cap with room round them, so it is a 48 px touch target)
+    under a name / value header. Drawn by the Knob widget with a horizontal drag."""
     children = [focus_child(style),
-                entry("name", "Label", label_data("Name", style["muted"], 24.0), "15 8 135 34", "No", "Show", "Always"),
-                entry("value", "Label", label_data("Value", style["text"], 26.0, "right"), "150 8 113 34", "No", "Show", "Always"),
-                entry("fader", "Knob", knob_filmstrip_data(image, frames, "Horizontal"), "15 54 248 36", "No", "Show", "Always")]
+                entry("name", "Label", label_data("Name", style["muted"], 24.0), "15 6 135 34", "No", "Show", "Always"),
+                entry("value", "Label", label_data("Value", style["text"], 26.0, "right"), "150 6 113 34", "No", "Show", "Always"),
+                entry("fader", "Knob", knob_filmstrip_data(image, frames, "Horizontal"), "15 50 248 48", "No", "Show", "Always")]
     return component_definition(control_actions(overlay_name), children, "00000000")
 
 
@@ -688,10 +709,10 @@ def radio_component(style, overlay_name, n):
     """An n-way choice switch: name on top, n segment buttons below (their captions are added by the tab)."""
     width, xs = SEGMENTS[n]
     children = [focus_child(style),
-                entry("name", "Label", label_data("Name", style["muted"], 24.0), "15 8 248 34", "No", "Show", "Always")]
+                entry("name", "Label", label_data("Name", style["muted"], 24.0), "15 4 248 34", "No", "Show", "Always")]
     for i, x in enumerate(xs):
         children.append(entry("seg %d" % i, "Button", button_data("seg%d_on.png" % n, "seg%d_off.png" % n, i, n),
-                              "%d 54 %d 40" % (x, width), "No", "Show", "Always"))
+                              "%d %d %d %d" % (x, SEGMENT_Y, width, SEGMENT_H), "No", "Show", "Always"))
     return component_definition(control_actions(overlay_name, double_click=False), children, "00000000")
 
 
@@ -729,7 +750,7 @@ MPE_BUTTON_SIZE = (120, 32)
 MPE_BUTTON_POS = (1141, 2)      # top right, above the slot grid (which starts at y 45; Q-Link rectangles at 35)
 MPE_TAB_NAME = "MPE"
 MPE_SUBTABS = 2                 # the host page (sub-tab 0) and the MPE page (1)
-MPE_FIELD = {"blocks": (588, 58, "mpe_field.png"), "rows": (462, 46, "mpe_field_row.png")}   # Dest. / Depth boxes
+MPE_FIELD = {"blocks": (588, 58, "mpe_field.png"), "rows": (462, 48, "mpe_field_row.png")}   # Dest. / Depth boxes
 MPE_INT_RANGES = {"channels": (1, 15), "bend": (0, 96)}   # when params.json predates "min"/"max"
 MPE_MUTED = "ffa8a8ac"          # field captions ("Dest.", "Depth") on the lighter field boxes
 
@@ -858,10 +879,11 @@ def mpe_definitions(style, mpe, overlays=""):
         return show(text_, "Label", label_data("Text", colour or text, height, just, text_, weight), bounds)
 
     defs = []
-    defs.append(("mpeToggle", component_definition(     # MPE On and each expression's on/off (rows are 50 px apart)
+    defs.append(("mpeToggle", component_definition(     # MPE On and each expression's on/off (rows are 52 px apart)
         [q_link, toggle],
-        [focus_child(style, (96, 46)),
-         show("switch", "Button", button_data("mpe_switch_on.png", "mpe_switch_off.png", 1, 1), "4 1 88 44")], "00000000")))
+        [focus_child(style, (96, 48)),
+         show("switch", "Button", button_data("mpe_switch_on.png", "mpe_switch_off.png", 1, 1), "4 2 88 44"),
+         hit_button("switch tap", 1, 1, "0 0 96 48")], "00000000")))     # a 96 x 48 tap area round the 88 x 44 picture
     # Buttons with a caption: the button (it shows the state), the caption over it, then an invisible button over
     # both that takes the taps (a caption on top would otherwise swallow them: hit_button()).
     defs.append(("mpeLock", component_definition(
@@ -902,7 +924,7 @@ def mpe_definitions(style, mpe, overlays=""):
     defs.append(("mpeMenuBox", component_definition(
         menu_actions(),
         [focus_child(style, (696, 58)), box("mpe_menubox.png", 696, 58),
-         show("value", "Label", label_data("Value", acc, 28.0, "right verticallyCentred"), "300 0 330 58"),
+         show("value", "Label", label_data("Value", text, 28.0, "right verticallyCentred"), "300 0 330 58"),
          chevron(650, 58)], "00000000")))
     fw, fh, field = MPE_FIELD[mpe.layout]
     if any(r[2] is not None for r in mpe.rows):
@@ -910,7 +932,7 @@ def mpe_definitions(style, mpe, overlays=""):
             menu_actions(),
             [focus_child(style, (fw, fh)), box(field, fw, fh),
              caption("Dest.", "20 0 100 %d" % fh, 26.0, MPE_MUTED, just="left verticallyCentred"),
-             show("value", "Label", label_data("Value", acc, 28.0, "right verticallyCentred"), "120 0 %d %d" % (fw - 176, fh)),
+             show("value", "Label", label_data("Value", text, 28.0, "right verticallyCentred"), "120 0 %d %d" % (fw - 176, fh)),
              chevron(fw - 44, fh)], "00000000")))
     depths = {("mpeDepthBi" if r[4] else "mpeDepthUni") for r in mpe.rows if r[3] is not None}
     for name, strip, overlay in (("mpeDepthBi", "mpe_depth_bi.png", "knob overlay bipolar"),
@@ -921,7 +943,7 @@ def mpe_definitions(style, mpe, overlays=""):
             control_actions(overlays + overlay),
             [focus_child(style, (fw, fh)), box(field, fw, fh),
              caption("Depth", "20 0 100 %d" % fh, 26.0, MPE_MUTED, just="left verticallyCentred"),
-             show("depth", "Knob", knob_filmstrip_data(strip, 127, "Horizontal"), "120 %d 180 28" % ((fh - 28) // 2)),
+             show("depth", "Knob", knob_filmstrip_data(strip, 127, "Horizontal"), "120 %d 180 48" % ((fh - 48) // 2)),
              show("value", "Label", label_data("Value", text, 26.0, "right verticallyCentred"), "310 0 %d %d" % (fw - 330, fh))],
             "00000000")))
     return defs
@@ -970,12 +992,15 @@ def mpe_button_entries(mpe, style, pos, sub=1, n_subtabs=MPE_SUBTABS, obstacles=
             hit_button("MPE button tap", sub, n_subtabs, "%g %g %g %g" % (hx, hy, hw, hh), remap=[("Data", "CurrentSubTab")])]
 
 
-MPE_BUTTON_PAD = (10, 4, 10, 10)    # left, top, right, bottom: the MPE button takes taps a little beyond its picture
+# left, top, right, bottom: the MPE button takes taps beyond its picture, down to the slot grid, so its tap area is at
+# least 48 px tall (the minimum touch target, docs/ui-design.md) though the 32 px picture fits above the grid.
+MPE_BUTTON_PAD = (10, 4, 10, 16)
+FOCUS_INSET = 4                     # a slot's outer 4 px: inside its focus ring, nothing there to tap
 
 
 def mpe_button_hit_area(pos, obstacles=()):
     """The MPE button's tap area: its picture plus up to MPE_BUTTON_PAD, kept on the screen and, side by side, clear
-    of the page's controls and Q-Link rectangles (obstacles: "x y w h" strings or tuples)."""
+    of the page's controls (obstacles: "x y w h" strings or tuples)."""
     x, y = pos
     w, h = MPE_BUTTON_SIZE
     boxes = [tuple(float(v) for v in (o.split() if isinstance(o, str) else o)) for o in obstacles]
@@ -1037,7 +1062,7 @@ def mpe_tab(mpe, style, n_subtabs=MPE_SUBTABS):
     on_x = lock_x - 28 - 88                          # the switch (88 x 44) ends 28 px before the Param Lock
     body = [mpe_text("MIDI Settings", "%d 86 400 50" % L, 30.0, text, "Bold"),
             mpe_text("MPE On", "%d 82 170 58" % (on_x - 182), 28.0, text, "SemiBold", "right verticallyCentred"),
-            mpe_control("MPE On", "mpeToggle", p["on"], "%d 88 96 46" % (on_x - 4)),
+            mpe_control("MPE On", "mpeToggle", p["on"], "%d 87 96 48" % (on_x - 4)),
             mpe_control("MPE Parameter Lock", "mpeLock", p["lock"], "%d 82 213 58" % lock_x)] + midi
     body += [mpe_text("Channels", "564 148 260 58", 28.0, text),
              mpe_text("Bend Range +/-", "564 214 260 58", 28.0, text),
@@ -1049,8 +1074,8 @@ def mpe_tab(mpe, style, n_subtabs=MPE_SUBTABS):
     qlinks = {13: p["on"], 9: p["zone"], 5: p["channels"], 1: p["bend"]}
 
     def switch(param, x, y):
-        # mpeToggle draws its switch 4, 1 into a 96 x 46 control: the switch itself lands at x, y (88 x 44).
-        return mpe_control(param.name, "mpeToggle", param, "%d %d 96 46" % (x - 4, y - 1))
+        # mpeToggle draws its switch 4, 2 into a 96 x 48 control: the switch itself lands at x, y (88 x 44).
+        return mpe_control(param.name, "mpeToggle", param, "%d %d 96 48" % (x - 4, y - 2))
 
     y0 = 348
     groups = []                                      # the controls of each expression, for its Q-Link rectangle
@@ -1072,15 +1097,15 @@ def mpe_tab(mpe, style, n_subtabs=MPE_SUBTABS):
                 block.append(mpe_dimmer(title + " off", "mpe_dim_block.png", on, "%d %d %d 122" % (bx, y0 + 54, bw)))
             body += block
     else:
-        fw = MPE_FIELD["rows"][0]                    # 462: Dest. at 300, Depth at 778
+        fw, fh = MPE_FIELD["rows"][:2]               # 462 x 48: Dest. at 300, Depth at 778
         for i, (title, on, dest, depth, bipolar) in enumerate(mpe.rows):
-            y = y0 + i * 50
-            row = [switch(on, L, y + 1), mpe_text(title, "%d %d 160 46" % (L + 96, y), 28.0, text, "SemiBold")]
+            y = y0 + i * (fh + 4)
+            row = [switch(on, L, y + 2), mpe_text(title, "%d %d 160 %d" % (L + 96, y, fh), 28.0, text, "SemiBold")]
             if dest is not None:
-                row.append(mpe_control(dest.name, "mpeDest", dest, "300 %d %d 46" % (y, fw)))
+                row.append(mpe_control(dest.name, "mpeDest", dest, "300 %d %d %d" % (y, fw, fh)))
             if depth is not None:
                 row.append(mpe_control(depth.name, "mpeDepthBi" if bipolar else "mpeDepthUni", depth,
-                                       "%d %d %d 46" % (R - fw, y, fw)))
+                                       "%d %d %d %d" % (R - fw, y, fw, fh)))
             if i < 2 or len(groups) < 3:             # the arpeggiator's two rows share the last Q-Link column
                 groups.append([])
                 group_bounds = []
@@ -1089,10 +1114,10 @@ def mpe_tab(mpe, style, n_subtabs=MPE_SUBTABS):
             if i < 2 or i == len(mpe.rows) - 1:
                 rects.append(rect_around(group_bounds, pad=2))   # rows are 4 px apart: rectangles must not overlap
             if dest is not None or depth is not None:
-                row.append(mpe_dimmer(title + " off", "mpe_dim_rowfields.png", on, "300 %d %d 46" % (y, R - 300)))
+                row.append(mpe_dimmer(title + " off", "mpe_dim_rowfields.png", on, "300 %d %d %d" % (y, R - 300, fh)))
             body += row
         if mpe.arp_bend is not None:
-            y = y0 + len(mpe.rows) * 50 + 4
+            y = y0 + len(mpe.rows) * (fh + 4) + 4
             body += [mpe_text("Arp Bend to Octave", "%d %d 360 54" % (L, y), 28.0, text),
                      mpe_control(mpe.arp_bend.name, "mpeOct", mpe.arp_bend, "%d %d 814 62" % (R + 4 - 818, y - 4))]
     # Q-Links: column 1 MPE On / Zone / Channels / Bend Range; then a column per expression (On, Dest., Depth
@@ -1189,7 +1214,7 @@ def tab_component(page, style, extra=()):
             # A caption on top of a segment button would take its taps, so invisible buttons go over the captions.
             n = len(ctl.param.choices)
             width, xs = SEGMENTS[n]
-            segs = ["%d %d %d 40" % (SLOT_X[col] + x, SLOT_Y[row] + 54, width) for x in xs]
+            segs = ["%d %d %d %d" % (SLOT_X[col] + x, SLOT_Y[row] + SEGMENT_Y, width, SEGMENT_H) for x in xs]
             for ci, choice in enumerate(ctl.param.choices):
                 children.append(entry("%s seg %d" % (ctl.param.name, ci), "Label",
                                       label_data("Text", style["text"], 22.0, "horizontallyCentred verticallyCentred", choice),
@@ -1273,8 +1298,10 @@ def build_tui(pages, params, style, knob_image, frames, kit_assets, groups="colu
         host = mpe is not None and mpe["page"] == ti
         extra = ()
         if host and mpe["button"]:
-            slots = [(SLOT_X[i % 4], SLOT_Y[i // 4], SLOT_W, SLOT_H) for i, c in enumerate(page.controls)
-                     if c.widget != "empty"] + list(qlink_rects(page, groups))
+            # Q-Link rectangles are outlines that take no taps, and a slot's outer FOCUS_INSET px hold nothing to
+            # tap, so the tap area may reach into both.
+            slots = [(SLOT_X[i % 4] + FOCUS_INSET, SLOT_Y[i // 4] + FOCUS_INSET, SLOT_W - 2 * FOCUS_INSET,
+                      SLOT_H - 2 * FOCUS_INSET) for i, c in enumerate(page.controls) if c.widget != "empty"]
             extra = mpe_button_entries(mpe["spec"], style, mpe["button"], obstacles=slots)
         tabs.append(obj(("version", 1), ("tabName", page.name), ("fnKeyIndex", ti), ("fnKeySubIndex", 0),
                         ("componentDefinition", tab_component(page, style, extra) if extra else tab_component(page, style)),
@@ -1593,7 +1620,6 @@ def add_mpe_to_skins(skins_dir, params_path, config_path=None, kit_cache=None, q
             if t in ("Label", "Image", "Path") or bw * bh > 0.5 * SCREEN_W * SCREEN_H:
                 continue
             obstacles.append((bx, by, bw, bh))
-        obstacles += [str(r) for r in host.get("qlinkBoundsData", [])]
         host["componentDefinition"]["componentsData"] += mpe_button_entries(spec, style, opt["button"], sub, n_subtabs,
                                                                             obstacles)
 

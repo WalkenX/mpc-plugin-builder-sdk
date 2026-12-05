@@ -44,7 +44,7 @@
                 },
                 "muted": {
                     "$ref": "#/definitions/argb",
-                    "description": "Parameter name colour. Default ff6a6a6c."
+                    "description": "Parameter name colour. Default ff9a9a9e. Text needs 4.5:1 contrast against the background (docs/ui-design.md)."
                 }
             },
             "additionalProperties": false

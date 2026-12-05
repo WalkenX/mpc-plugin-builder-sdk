@@ -52,7 +52,7 @@ Cortex-A17 core per 8 overlapping grains (an estimate from desktop measurements:
   whose petals are the current Harmony's intervals (`harmony_strip.png`, follows Harmony) and Freeze's state
   (`freeze_strip.png`: flowing streams or an ice crystal).
 - `art.py` - draws the page backgrounds and pictures with `tools/skin_art.py`. Needs Pillow; the PNGs are committed.
-- `gui_layout.py` - writes the desktop software's plugin window (`assets/GUI-Popout.json`, 860 x 420): a FLOW |
+- `gui_layout.py` - writes the desktop software's plugin window (`assets/GUI-Popout.json`, 1168 x 490): a FLOW |
   FREEZE switch, the animated cloud, the harmony flower and every control but two (Drift and Width are behind
   the CLOUD section's "..." button).
 - `plugin.json` - including the MPC Sample Knob FX mapping (`knobs`, `shiftKnobs`).

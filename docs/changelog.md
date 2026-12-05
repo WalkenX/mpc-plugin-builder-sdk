@@ -41,9 +41,18 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 - **Works with more AI agents.** As well as Claude Code and Codex, the instructions now work with GitHub
   Copilot, Cursor, Gemini CLI and OpenCode.
 - **A version number for the SDK.** Every build shows it, and each new plugin records the version it was made with.
+- **UI design guidance.** A new guide, `docs/ui-design.md`, covers how plugin screens should look and behave on
+  the MPC and in the desktop software: touch target sizes, text sizes, contrast, states, and how to turn a short
+  description into a layout. The build now warns about text that is too small to read, touch controls that are
+  too small to hit, and colours with too little contrast.
 
 ### Changed
 
+- **Easier to read and to touch.** Generated touch screens have larger choice buttons (at least 56 × 56 px) and
+  easier-to-grab faders, control names are a lighter grey, and the MPE settings are easier to hit. Desktop
+  plugin windows use 12 pt text with controls in proportion, so they stay readable when scaled down; the
+  examples' windows are larger to match, and Drum Synth now has a desktop window and Program Edit panel of its
+  own. Rebuild a plugin to get the new touch screen; run its `gui_layout.py` again for the new desktop window.
 - Your AI agent still asks before installing, updating or removing anything, on your computer, an MPC or an MPC
   Sample.
 - Shared zip files leave out desktop builds that are not properly signed, because those would not load on other

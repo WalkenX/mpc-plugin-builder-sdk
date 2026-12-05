@@ -609,8 +609,11 @@ def check_qlink_rects(rep, tabs):
                     continue
                 box = parse_box(b["bounds"])
                 label = ch["componentData"]["name"]
+                data = ch["componentData"].get("data") or {}
             except (KeyError, TypeError, AttributeError):
                 continue
+            if isinstance(data, dict) and data.get("onImage") == data.get("offImage") == "hit_area.png":
+                continue        # an invisible tap area (draws nothing, so a rectangle cannot be seen to cut it)
             if box and (box[2] - box[0]) * (box[3] - box[1]) < 0.5 * 1280 * 628:   # not a full-tab background image
                 boxes.append((label, box))
         for ri, r in enumerate(rects):
@@ -670,6 +673,7 @@ def check_skins(rep, skins_dir, nparams):
                     check_text_styles(rep, "TUI.json", tui)
                     check_text_over_buttons(rep, "TUI.json", page, "touch")
                     check_imageless_buttons(rep, "TUI.json", page)
+                    check_design_rules(rep, "TUI.json", page, "touch")
                     check_desktop_image_sizes(rep, "TUI.json", page, skins_dir, "touch")
                     check_pictures(rep, "TUI.json", page, skins_dir, "touch")
                     if len(tabs) > MAX_TABS:
@@ -1110,6 +1114,72 @@ def _buttons_inside(defs, type_, x, y, seen=()):
     return out
 
 
+MIN_TOUCH_TEXT = 22          # px on the MPC's screen: the smallest text readable at arm's length (docs/ui-design.md)
+MIN_DESKTOP_TEXT = 16        # px on the computer's screen at 100 %: 12 pt, still readable scaled to 80 %
+MIN_TOUCH_TARGET = 48        # px: the smallest control a finger can hit reliably; 64 is the comfortable size
+TOUCH_TARGET_TYPES = ("Button", "Knob", "Slider", "XYPad")
+
+
+def check_design_rules(rep, fname, page, device):
+    """The design rules of docs/ui-design.md that a file can show: text that is too small to read, and (touch)
+    controls too small to hit. Warnings: the file works, it is just hard to use."""
+    scale = 1.0
+    if device == "desktop":
+        scales = [t.get("scale") for t in page.get("tabs") or [] if isinstance(t, dict)]
+        scales = [float(v) for v in scales if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0]
+        scale = min(scales) if scales else 1.0
+    floor = MIN_TOUCH_TEXT if device == "touch" else MIN_DESKTOP_TEXT
+    small = {}
+
+    def walk_text(value):
+        if isinstance(value, dict):
+            ts = value.get("textStyle")
+            if isinstance(ts, dict) and isinstance(ts.get("font"), dict):
+                h = ts["font"].get("height")
+                if isinstance(h, (int, float)) and not isinstance(h, bool) and 0 < h * scale < floor - 0.01:
+                    small[h] = small.get(h, 0) + 1
+            for v in value.values():
+                walk_text(v)
+        elif isinstance(value, list):
+            for v in value:
+                walk_text(v)
+    walk_text(page)
+    if small:
+        sizes = ", ".join("%g" % h for h in sorted(small))
+        if device == "touch":
+            rep.warn("%s: %d label%s with text smaller than %d px (%s): too small to read on the MPC at arm's length; "
+                     "use %d px or more (docs/ui-design.md)" % (fname, sum(small.values()),
+                                                                "" if sum(small.values()) == 1 else "s", floor, sizes, floor))
+        else:
+            rep.warn("%s: %d label%s with text smaller than %d px on screen (font height %s at scale %g): the desktop "
+                     "rule is 12 pt (%d px) at 100 %%, so the text stays readable when the window is scaled to 80 %%; "
+                     "at scale %g that is a font height of %g or more (docs/ui-design.md)"
+                     % (fname, sum(small.values()), "" if sum(small.values()) == 1 else "s", floor, sizes, scale,
+                        floor, scale, floor / scale))
+    if device != "touch":
+        return
+    found = []
+    for entries in _component_lists(page):
+        entries = [e for e in entries if isinstance(e, dict)]
+        boxes = [((e.get("componentData") or {}).get("type"), _entry_box(e), e) for e in entries]
+        targets = [(t, r, e) for t, r, e in boxes if t in TOUCH_TARGET_TYPES and r is not None]
+        big = [r for t, r, e in targets if r[2] >= MIN_TOUCH_TARGET and r[3] >= MIN_TOUCH_TARGET]
+        for t, r, e in targets:
+            if r[2] >= MIN_TOUCH_TARGET and r[3] >= MIN_TOUCH_TARGET:
+                continue
+            cx, cy = r[0] + r[2] / 2.0, r[1] + r[3] / 2.0
+            if any(b[0] <= cx <= b[0] + b[2] and b[1] <= cy <= b[1] + b[3] for b in big):
+                continue            # a larger tap area (an invisible button) lies over it
+            found.append("%s %s (%g x %g)" % (t, (e.get("componentData") or {}).get("name") or "", r[2], r[3]))
+    if found:
+        found = sorted(set(found))
+        rep.warn("%s: %d control%s smaller than %d x %d px, too small to hit reliably with a finger: %s%s. Make each "
+                 "control (or an invisible button over it) at least %d px each way; 64 px is the comfortable size "
+                 "(docs/ui-design.md)" % (fname, len(found), "" if len(found) == 1 else "s", MIN_TOUCH_TARGET,
+                                         MIN_TOUCH_TARGET, "; ".join(found[:8]),
+                                         "; and %d more" % (len(found) - 8) if len(found) > 8 else "", MIN_TOUCH_TARGET))
+
+
 def check_imageless_buttons(rep, fname, page):
     """On the MPC's touch screen a Button with no image draws a default outlined box with its entry name in it,
     so an "invisible" button must use a transparent picture (the kit's hit_area.png), not an empty name."""
@@ -1341,6 +1411,7 @@ def check_gui_skins(rep, skins_dir, nparams, kind):
         check_selectors(rep, name, data)
         check_covered_controls(rep, name, page)
         check_text_over_buttons(rep, name, page, "desktop")
+        check_design_rules(rep, name, page, "desktop")
         check_desktop_image_sizes(rep, name, page, skins_dir)
         check_pictures(rep, name, page, skins_dir, "desktop")
         known, missing, images = load_component_defs(path)

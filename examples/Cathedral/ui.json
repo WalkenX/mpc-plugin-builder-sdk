@@ -7,7 +7,7 @@
       "name": "HALL",
       "background": "page_hall.png",
       "art": [
-        { "image": "nave_strip.png", "x": 663, "y": 45, "w": 598, "h": 559, "param": "Size", "frames": 16 }
+        { "image": "nave_strip.png", "x": 663, "y": 45, "w": 598, "h": 559, "param": "Size", "frames": 8 }
       ],
       "controls": [
         { "param": "Size",      "widget": "knob" },

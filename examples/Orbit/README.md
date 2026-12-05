@@ -65,9 +65,10 @@ follow only one parameter.
   length against the bar, `steps_strip.png`, following its Steps), SOUND (`echo_strip.png`, `space_strip.png`).
 - `art.py` - draws all of these and the Sounds mode tile and Track Edit icon (`browser_images/`) with
   `tools/skin_art.py`. Needs Pillow; the PNGs are committed.
-- `gui_layout.py` - writes the desktop layouts: the plugin window (`assets/GUI-Popout.json`, 860 x 420) with ORBIT,
-  RING A | B | C | D tabs in the rings' colours and SOUND sections, 21 controls in view; and the Program Edit panel
-  (`assets/GUI-ProgramEdit.json`) with the 16 controls that shape the sound.
+- `gui_layout.py` - writes the desktop layouts: the plugin window (`assets/GUI-Popout.json`, 1152 x 596 on screen) with
+  ORBIT, RING A | B | C | D tabs in the rings' colours and SOUND sections, 21 controls in view; and the Program Edit
+  panel (`assets/GUI-ProgramEdit.json`, 896 x 359) with the 12 controls that shape the sound most (Root, Scale, each
+  ring's Voice and Hits, Decay, Volume).
 
 ## Build, test, listen
 

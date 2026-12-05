@@ -47,7 +47,8 @@ replacement.
 Every SDK plugin has a `TUI.json` (the build generates one from `ui.json`), so with no GUI files the desktop
 shows the touch UI at 0.57 of its size, in both places:
 
-- Each 1280 × 628 touch page becomes a **730 × 358** panel. Text drawn 26 px high on the MPC becomes 15 px.
+- Each 1280 × 628 touch page becomes a **730 × 358** panel. Text drawn 22 to 30 px high on the MPC becomes 13 to
+  17 px: mostly under the 16 px (12 pt) the desktop design rules ask for (`ui-design.md` 3.2).
 - There are no function keys on the desktop, so **all pages are laid side by side, left to right**, as one
   long strip. A four-page plugin is a 2920 px strip.
 - The plugin window opens at the width of the **first** page with a horizontal scroll bar for the rest, and can
@@ -63,8 +64,8 @@ shows the touch UI at 0.57 of its size, in both places:
   since every sub-page is already on screen. (Read from the
   software's source; not yet checked in the desktop software.)
 
-That is usable for a one- or two-page plugin, and it costs nothing. A desktop layout is worth making when it is
-not good enough (section 6 says when).
+That is usable for trying a one- or two-page plugin, and it costs nothing. A plugin people will use in the desktop
+software should have a layout of its own, with 12 pt text (section 6 says when it matters most).
 
 ## 2. Structure first: a window people can find their way around
 
@@ -184,27 +185,35 @@ pages. Players live on the front panel; sound designers go deeper.
 
 ### 2.5 Other rules
 
-1. **Size to the content**, not to the MPC screen: shipping windows are about 450 × 250 to 1500 × 900 on
-   screen; stay within about 1200 × 750 so the window fits a laptop at 100 %.
-2. **Edit in place.** Knobs drag vertically, faders along their length, buttons click, choices drop down,
+1. **Size to the content**, not to the MPC screen: one fixed frame, no variants for other window sizes (the Scale
+   menu scales it as a whole). Stay within about 1200 × 750 on screen so the window fits comfortably on a 13"
+   1920 × 1080 laptop at 100 %, with the host's toolbar and the system's menus.
+2. **Size from the text**: body text at 12 pt, 16 px on screen (a font height of 32 at 2×), never smaller, so the
+   window stays readable when it is scaled to 80 %; controls, spacing and pictures in proportion to it
+   (`ui-design.md` section 3; `gui_builder.py` does this).
+3. **Edit in place.** Knobs drag vertically, faders along their length, buttons click, choices drop down,
    numbers can be typed (`EditNumberSlider`). Nothing needs an overlay.
-3. **Show values** under or beside every control.
-4. **Draw at 2×** and set `"scale": 0.5` (section 3).
-5. **Keep the plugin's look**: the touch UI's colours, kit and fonts, by sharing its images (section 5).
-6. **No Q-Link behaviour**: no `Q-Link` actions or `Focus` rings; they do nothing on the desktop.
-7. **Hide and show the same things as the touch UI** (conditional controls, `ui-reference.md` 7.4).
+4. **Show values** under or beside every control.
+5. **Draw at 2×** and set `"scale": 0.5` (section 3).
+6. **Keep the plugin's look**: the touch UI's colours, kit and fonts, the same groups of controls, names and value
+   formats (section 5).
+7. **No Q-Link behaviour**: no `Q-Link` actions or `Focus` rings; they do nothing on the desktop.
+8. **Hide and show the same things as the touch UI** (conditional controls, `ui-reference.md` 7.4).
+9. **Write names in full** where they fit: there is no hover text for a name, so an abbreviation stays
+   unexplained. Keep to conventional ones (ATT, DEC, SUS, REL; LFO).
 
 ### 2.6 Making it look finished
 
 A desktop window is looked at closely, on a large screen, next to commercial plugins. What separates a
 finished-looking layout from a page of controls:
 
-- **A grid.** Pick one cell size and gutter (for example 160 × 200 cells, 16 px gutters, at 2×) and put every
+- **A grid.** Pick one cell size and gutter (for example 200 × 224 cells, 16 px gutters, at 2×) and put every
   control on it. Equal spacing between sections, equal margins round the window.
-- **Hierarchy.** A title (36 to 44 px at 2×, bold), section headings (24 px, accent colour), control names
-  (24 px, a muted grey, upper case), values (24 px, bright text). Use the accent for headings, the selected tab
-  or segment and the kit's arcs, not for running text: accent-coloured values are hard to read. Never more
-  than three text sizes plus the title.
+- **Hierarchy.** A title (48 px at 2×, bold), then one size, 32 px at 2× (12 pt on screen), for everything else:
+  section headings (SemiBold, in the accent when it has 4.5:1 contrast against the panel, else the text colour),
+  control names (a muted grey, upper case), values (bright text). Use the accent for the selected tab or segment
+  and the kit's arcs, not for running text: a dark accent such as MPC red is too dark to read as text. Never more
+  than three text sizes plus the title, and none under 32 at 2×.
 - **Sections as panels.** A slightly lighter rectangle behind each section (an `Image` with only a `colour`),
   its heading inside the panel's top edge, a hairline rule under the heading. Panels make groups obvious
   without any artwork.
@@ -216,7 +225,7 @@ finished-looking layout from a page of controls:
   lifts a layout from tidy to polished; draw it in an image editor at exactly `initialSize` and put it first
   in the root's `componentsData`. Keep text that changes (values) as Labels, not in the image.
 - **Check it at 100 % and 200 %** with `tools/preview_ui.py` (section 8). Nothing clipped, nothing touching a
-  panel edge, text readable at 100 %.
+  panel edge, text readable at 100 % (and so at 80 %).
 
 ## 3. Size and scale
 
@@ -257,7 +266,8 @@ A desktop layout's tab is a version 3 tab (`ui-reference.md` 3.5) with a named r
 
 For a Program Edit panel use `"0 0 <w> 718"` at `0.5` (or `"0 0 <w> 359"` at `1.0`).
 
-Text sizes at 2×: 24 to 28 for labels and values (12 to 14 on screen), 36 to 44 for a title. The fonts are the
+Text sizes at 2×: 32 for names, values, captions and headings (16 px, 12 pt on screen), never less; 48 for a
+title. `validate.py` warns about text under 16 px on screen. The fonts are the
 same two as on the MPC: `Titillium Web` and `Roboto` (`ui-reference.md` 1.5).
 
 ## 4. Widgets
@@ -370,8 +380,11 @@ A small arrow, usually beside a value that opens a menu. Hidden when its handle 
 All skin files sit side by side in `Plugin Skins/`, so a desktop layout can use anything the touch UI uses.
 
 **Images.** Refer to the same file names. The touch UI draws kit images at 1:1 on the MPC's screen, so a desktop
-layout drawn at 2× (`scale` 0.5) can use exactly the same PNGs at their pixel size and they come out sharp at
-half size: the kit's 90 px knob shows as a 45 px knob. This is the simplest and most useful kind of sharing.
+layout drawn at 2× (`scale` 0.5) can use the same PNGs at their pixel size and they come out sharp at half size.
+Share pictures that suit the desktop's proportions: illustrations, film-strip displays, backgrounds. The touch
+kit's controls are sized for touch text, so its 90 px knob shows as a 45 px knob, small beside 12 pt text;
+`gui_builder.py` draws the kit's knobs, faders and switches again at desktop sizes (120 px knobs, section 7), in
+the same colours.
 
 **Component definitions.** Put components both files need in their own file, for example
 `Plugin Skins/Components.json`, shaped like `componentDefinitions` itself:
@@ -400,10 +413,11 @@ That is the quickest custom Program Edit panel: the page you want, not the whole
 | `ui.json` (generated touch UI) | `assets/` (copied into `Plugin Skins/` by the build) | the kit PNGs the touch UI uses (see `build/<folder>/Plugin Skins/`), plus anything you put in `assets/` |
 | `skins/` (hand-written) | `skins/`, beside `TUI.json` | everything in `skins/` |
 
-The build copies only the kit PNGs that the generated touch UI uses. For other kit pieces (vertical faders, small
-knobs, LED buttons, and the desktop's `tab_on` / `tab_off` tab buttons and `more_on` / `more_off` "…" buttons)
-render a kit into `assets/` with `python tools/make_ui_kit.py --out plugins/<Name>/assets
---theme <theme>` and delete what you do not use.
+The build copies the kit PNGs that the generated touch UI uses, and every kit PNG a `GUI*.json` in `assets/`
+names. A layout made with `gui_builder.py` needs nothing more: `save()` draws the kit pictures it places (knobs,
+faders, switches, tabs, "…" buttons, the MPE pieces) at their size into `assets/`. For a hand-written layout,
+render kit pieces with `python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only ...` and
+delete what you do not use.
 
 ## 6. Program Edit layouts: when one is worth making
 
@@ -412,8 +426,9 @@ panel at the bottom of the window, and for a plugin it comes from `GUI-ProgramEd
 the touch UI at 0.57 with every page side by side (section 1.1). Effects are not programs and have no panel:
 an effect only needs `GUI-Popout.json` (or `GUI.json`).
 
-**Leave it to the touch UI** when the instrument has one or two pages, their controls are readable at 0.57, and
-nothing important needs an overlay. Most small instruments are in this group.
+**Leave it to the touch UI** only while trying a plugin: at 0.57 the touch UI's text is 13 to 17 px, under the
+desktop's 12 pt (`ui-design.md` 3.2). A plugin shared for the desktop should have a layout of its own, even a
+small one; the reasons below make it more pressing.
 
 **Make one** when any of these hold:
 
@@ -437,7 +452,8 @@ nothing important needs an overlay. Most small instruments are in this group.
 
 `examples/SimpleSynth/assets/GUI-ProgramEdit.json` is an example: the 13 controls that shape the sound (wave,
 detune, oscillator 2 level, glide, volume, cutoff, resonance, envelope amount, LFO to filter, and the amp
-envelope), in three panels, 604 × 359 on screen.
+envelope), in three panels, 864 × 359 on screen. `examples/DrumSynth` has one too: its eight levels, Master and
+Routing, 656 × 359.
 
 If one design suits both places (a short plugin window), write it once as `GUI.json`. Otherwise write
 `GUI-Popout.json` and `GUI-ProgramEdit.json`, and no `GUI.json`.
@@ -450,7 +466,9 @@ Hand-written layout JSON runs to thousands of lines, and that effort pushes layo
 | Function | Makes |
 | --- | --- |
 | `panel(x, y, w, h, "TITLE")` | a section: lighter rectangle, heading, hairline rule |
-| `knob_cell`, `small_knob_cell`, `large_knob_cell`, `fader_cell`, `toggle_cell`, `combo_cell` | a control with its name above and value below; `label="ATTACK"` replaces the parameter's name. `large_knob_cell` uses the kit's 140 px knob, for a front panel |
+| `knob_cell`, `small_knob_cell`, `large_knob_cell`, `fader_cell`, `toggle_cell`, `combo_cell` | a control with its name above and value below; `label="ATTACK"` replaces the parameter's name. A knob cell is 200 × 224 with a 120 px knob; `small_knob_cell` 150 × 176 (72 px); `large_knob_cell` a 150 px knob, for a front panel; `cell_height(h)` is a cell's height round a control `h` tall |
+| `L.TEXT`, `L.TITLE`, `L.ROW`, `L.GAP`, `L.PANEL_TOP` | the sizes everything is built from: 32 px text (12 pt on screen), 48 px titles, 44 px text rows, 8 px gaps, panel content 80 below the panel's top. `text()`, `name()` and `value()` use `L.TEXT` unless given a size |
+| `kit_strip("knob_96", "knob_uni", 96, 96)` | a kit knob or fader at a size of its own, used as a kind: `knob_cell(..., kind="knob_96")` |
 | `add_strip("dial", "dial.png", 180, 180)` then `knob_cell(..., kind="dial")` | your own knob or fader film strip at any size (`tools/make_knob.py --size 180`); it is drawn at its own size |
 | `segmented(param, ...)` | a 2- to 5-way choice as a row of clickable segments; `columns=1` stacks them, `columns=2` or more makes a grid of up to 12 (a waveform picker); `gap=` spaces them; `on_image=`/`off_image=` for your own segment art |
 | `tabs(id, ["A", "B"], ...)` + `group(content, ..., when=L.on_tab(id, i))` | tab buttons and the content of each tab (tabbed sections, pages); `vertical=True` stacks them, `on_image=`/`off_image=` use your own tab art, a label of `None` draws no caption (for tab images with their own text or icon) |
@@ -464,22 +482,20 @@ Hand-written layout JSON runs to thousands of lines, and that effort pushes layo
 
 Every function returns a list of pieces; combine them with `+`. Parameters are named as in `params.json`.
 Text labels are bound so that they draw (4.0). Put the script in the project (for example
-`plugins/<Name>/gui_layout.py`), write into `assets/`, and render the kit pieces it needs (the build only
-copies the ones the touch UI uses) into `assets/` with
-`python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only tab_on,tab_off,more_on,more_off,...`
-(the large knobs, `knob_large_uni` and `knob_large_bi`, are rendered only when named there). Images of your
-own (a background, tab art, a dial) go in `assets/` too; like every image they are drawn at their own size,
-so make each one at the size it is placed at. The kit's tab, "…" and button art is made for you at each size it is
-placed at, in the project's kit colours (its `ui.json` `"kit"`; `Layout(..., kit=...)` to choose): `save()` writes
-`tab_on_120x48.png` and the like next to the layout file (keep them with it). A script that writes the JSON
+`plugins/<Name>/gui_layout.py`) and write into `assets/`. Images of your own (a background, tab art, a dial) go
+in `assets/` too; like every image they are drawn at their own size, so make each one at the size it is placed
+at. The kit's pictures (knobs, faders, switches, tabs, "…" and button art, the MPE pieces) are made for you at
+each size they are placed at, in the project's kit colours (its `ui.json` `"kit"`; `Layout(..., kit=...)` to
+choose): `save()` writes `knob_uni_120x120.png`, `tab_on_160x56.png` and the like next to the layout file (keep
+them with it, and delete ones a changed layout no longer names). A script that writes the JSON
 itself and only borrows pieces (an MPE button and pop-up added to a hand-written layout) calls
 `L.write_art(<folder>)` instead.
 The builder's last line lists the images the layout uses.
 
 ### 7.1 SimpleSynth: 42 parameters, at most 23 in view
 
-`examples/SimpleSynth/gui_layout.py` writes `assets/GUI-Popout.json` (830 × 430 on screen) and
-`assets/GUI-ProgramEdit.json` (604 × 359). The plugin window is planned as in 2.2:
+`examples/SimpleSynth/gui_layout.py` writes `assets/GUI-Popout.json` (1120 × 496 on screen) and
+`assets/GUI-ProgramEdit.json` (864 × 359). The plugin window is planned as in 2.2:
 
 | Section | Always visible | Behind a selector |
 | --- | --- | --- |
@@ -496,58 +512,51 @@ without it, the desktop would show the six touch pages (four, plus the MPE page)
 
 ### 7.2 Stereo Delay: a small effect on one canvas
 
-`examples/StereoDelay/assets/GUI-Popout.json` is a complete desktop window for the example effect. Its touch UI
-comes from `ui.json`, so the window reuses the kit PNGs the build already copies (`knob_uni.png`,
-`fader_h_uni.png`, `toggle_on.png`, `toggle_off.png`) at their pixel size, on a 1400 × 400 design drawn at
-`scale` 0.5: a 700 × 200 window with a title, three sections (TIME, TONE, OUTPUT) and one row of controls.
+`examples/StereoDelay/gui_layout.py` writes `assets/GUI-Popout.json`, a complete desktop window for the
+example effect: a 1840 × 472 design drawn at `scale` 0.5, so a 920 × 236 window. It has a title and three
+sections in one row: TIME (Sync, Division or Time, Feedback, Ping Pong), TONE (Low Cut, High Cut) and OUTPUT
+(Mix). Eight parameters is few enough to show at once, so it needs no tabs.
 
-It is drawn as three panels (an `Image` with only a `colour`), each with a heading and a rule, on the kit's
-dark background, with the title above. The title and headings are Text labels remapped to `Parameter 0` so
-they draw (4.0), and `pageData` has `replacementStrings` for Sync, Division and Ping Pong, copied from the
-touch UI, so the Division drop-down lists its choices and the switches step on and off.
-
-It defines four cell components (name on top, control in the middle, value below), each bound to `"Data"`:
-
-```json
-{"key": "knobCell", "value": {"version": 2, "actions": [],
-  "backgroundData": {"version": 1, "focussed": {"version": 1, "colour": "0", "image": ""},
-                     "unfocussed": {"version": 1, "colour": "0", "image": ""}},
-  "ignoreMousePresses": false, "disableCoarseDataWheel": false,
-  "componentsData": [
-    {"version": 2, "componentData": {"version": 1, "name": "name", "type": "Label", "data": {"version": 1,
-       "textStyle": {...}, "type": "Name", "handleName": "Data"}},
-     "handle remapping": {"version": 1, "map": []},
-     "bounds": {"version": 1, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Show", "whenVisible": "Always",
-                "boundsType": "Absolute", "bounds": "0 0 160 36"}},
-    {"version": 2, "componentData": {"version": 1, "name": "knob", "type": "GuiKnob", "data": {"version": 3,
-       "sliderStyle": "Vertical", "sensitivityScale": 1, "filmStrip": "knob_uni.png", "numFrames": 127,
-       "showsTooltip": false, "handleName": "Data"}},
-     "handle remapping": {"version": 1, "map": []},
-     "bounds": {"version": 1, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Show", "whenVisible": "Always",
-                "boundsType": "Absolute", "bounds": "35 46 90 90"}},
-    {"version": 2, "componentData": {"version": 1, "name": "value", "type": "Label", "data": {"version": 1,
-       "textStyle": {...}, "type": "Value", "handleName": "Data"}},
-     "handle remapping": {"version": 1, "map": []},
-     "bounds": {"version": 1, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Show", "whenVisible": "Always",
-                "boundsType": "Absolute", "bounds": "0 150 160 36"}}]}}
+```python
+L = Layout("examples/StereoDelay/build/params.json", accent="ff19c6e0")
+root = L.text("STEREO DELAY", 40, 24, 700, 64, L.TITLE, weight="Bold")
+root += L.panel(32, 112, 936, 328, "TIME")
+root += L.group(L.toggle_cell("Sync", 0, 0) +
+                L.combo_cell("Division", 216, 0, 240, when=L.when("Sync", "On")) +
+                L.knob_cell("Time", 216, 0, when=L.when("Sync", "Off")) +
+                L.knob_cell("Feedback", 472, 0) + L.toggle_cell("Ping Pong", 688, 0),
+                56, 112 + L.PANEL_TOP, 888, 232)
+...
+L.save("examples/StereoDelay/assets/GUI-Popout.json", "Stereo Delay", root, 1840, 472, scale=0.5)
 ```
 
-`toggleCell` has a `GuiButton` in the middle, `menuCell` a `GuiComboBox` (no value label: the box shows the
-value), and `faderCell` a horizontal `GuiKnob` on the fader strip. The root component places one cell per
-parameter, remapping `Data` to the parameter, and shows Division or Time depending on Sync with the same
-`IndexedEnabling` handles the generated touch UI uses:
+What the builder writes:
+
+- Each panel is an `Image` with only a `colour`, with a heading and a rule. The title and headings are Text
+  labels remapped to `Parameter 0` so they draw (4.0).
+- `pageData` has `replacementStrings` for Sync, Division and Ping Pong, so the Division drop-down lists its
+  choices and the switches step on and off.
+- Each section's content is a group, a component definition placed once. Each cell inside it is a name
+  `Label`, a mouse widget and a value `Label`, all bound to the parameter.
+- Division and Time share a place, and the same `IndexedEnabling` handles the generated touch UI uses decide
+  which shows. The Time knob:
 
 ```json
-{"version": 2, "componentData": {"version": 1, "name": "p1", "type": "menuCell", "data": {"version": 1, "handleName": "Data"}},
- "handle remapping": {"version": 1, "map": [{"key": "Data", "value": "Parameter 1"}]},
+{"version": 2, "componentData": {"version": 1, "name": "knob", "type": "GuiKnob", "data": {"version": 3,
+   "sliderStyle": "Vertical", "sensitivityScale": 1, "filmStrip": "knob_uni_120x120.png", "numFrames": 127,
+   "showsTooltip": false, "handleName": "Data"}},
+ "handle remapping": {"version": 1, "map": [{"key": "Data", "value": "Parameter 2"}]},
  "bounds": {"version": 2, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Hide", "whenVisible": "Always",
-            "boundsType": "Absolute", "bounds": "200 160 160 200",
-            "additionalInvalidatingHandles": ["IndexedEnabling/1/2/Parameter 0"]}}
+            "boundsType": "Absolute", "bounds": "256 52 120 120",
+            "additionalInvalidatingHandles": ["IndexedEnabling/0/2/Parameter 0"]}}
 ```
 
-The build copies `assets/GUI-Popout.json` into `Plugin Skins/`, and `validate.py` reports it as
-`GUI-Popout.json: 1 tab, 700 x 200 px on screen (plugin window)`. Stereo Delay is an effect, so it
-has no Program Edit panel and needs no other file.
+The 120 px knob film strip (`knob_uni_120x120.png`), the 80 × 40 switch and the 280 × 48 fader are drawn by
+`save()` in the kit's cyan, next to the layout. All text is 32 at 2×, which is 12 pt on screen.
+
+The build copies `assets/` into `Plugin Skins/`. `validate.py` reports the layout as
+`GUI-Popout.json: 1 tab, 920 x 236 px on screen (plugin window)`. Stereo Delay is an effect, so it has no
+Program Edit panel and needs no other file.
 
 ### 7.3 MPE settings as a pop-up
 
@@ -561,11 +570,11 @@ root += L.mpe_popup(W, H)            # last, so it is drawn over everything
 L.save(path, "Simple Synth", root, W, H)
 ```
 
-- `mpe_button(x, y, selector="mpe", w=120, h=40)` sets the selector `Local/2/mpe` to 1. `mpe_popup` is shown while
+- `mpe_button(x, y, selector="mpe", w=160, h=56)` sets the selector `Local/2/mpe` to 1. `mpe_popup` is shown while
   it is 1, and its X button sets it back to 0. Call `mpe_button` first; give both the same `selector` if you
   change it.
 - The pop-up is a group the size of the whole window with a translucent black background, holding a centred panel
-  (880 design px wide by default, `width=` to change it). The full-window group takes every click, so the controls
+  (1176 design px wide by default, `width=` to change it). The full-window group takes every click, so the controls
   under it cannot be reached until it is closed. `preview_ui.py` and `validate.py` treat such a group as a view of its
   own, and do not report the controls under it as covered.
 - It holds MIDI Settings (MPE On and Param Lock in its heading row: the lock keeps MPE On as well as the rest of
@@ -574,10 +583,9 @@ L.save(path, "Simple Synth", root, W, H)
   Octave in a plugin with an arpeggiator). Everything under the MIDI Settings heading row is dimmed while MPE is
   off; a click on the dimmed area turns it on. Its height follows from what the plugin has; it raises an error if
   it does not fit the window.
-- Images: the pop-up uses the kit's MPE images; the build ships every kit image a `GUI*.json` in `assets/` names,
-  so only `mpe_close.png`, which is not in the kit, needs adding:
-  `python tools/make_ui_kit.py --out plugins/<Name>/assets --theme <theme> --only mpe_close`. `--only mpe` renders
-  every MPE image. As always, the builder's last line lists every image the layout needs.
+- Images: `save()` draws the pop-up's pictures (switches, lamp, Param Lock, zone and octave buttons, close button,
+  depth faders) at the sizes it places them, with text at 12 pt like the rest of the window. As always, the
+  builder's last line lists every image the layout needs.
 - Check it with `python tools/preview_ui.py plugins/<Name>`, which draws it as `GUI-Popout@mpe=1.png` (MPE is off by
   default, so dimmed); add `--set "MPE On=On"` to see it switched on.
 
@@ -613,7 +621,10 @@ L.save(path, "Simple Synth", root, W, H)
       `initialSize` and `scale`; the key order of `ui-reference.md`.
 - [ ] A structure planned first (2.2): at most about 24 parameters per view, 8 per section, every parameter
       within two clicks; the first view is the most used one.
-- [ ] Plugin window: one file tab, designed at 2× with `scale` 0.5, under about 1200 × 750 on screen.
+- [ ] Plugin window: one file tab, designed at 2× with `scale` 0.5, under about 1200 × 750 on screen (fits a 13"
+      1080p laptop with its toolbar).
+- [ ] Text at 12 pt: font height 32 or more at 2× (`validate.py` warns below 16 px on screen); controls and
+      pictures in proportion to it (`ui-design.md` section 3).
 - [ ] Program Edit (instruments only, when worth it): 718 design pixels tall at 0.5.
 - [ ] Navigation with selectors (tabs, "…", pages), no overlays, no Q-Link actions or focus rings; every value visible.
 - [ ] Every Text label (title, headings) remapped to `Parameter 0`; `replacementStrings` for every choice and

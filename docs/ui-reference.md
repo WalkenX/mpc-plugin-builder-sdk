@@ -135,7 +135,8 @@ Q-Link columns are.
 
 ### 1.5 Fonts
 
-Two font families are available. There is no way to ship a custom font.
+Two font families are available. There is no way to ship a custom font. For the sizes to use (22 px at least on
+the touch screen, 12 pt on the desktop) see `ui-design.md`.
 
 | Font `name` | Notes |
 | --- | --- |

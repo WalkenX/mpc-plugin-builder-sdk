@@ -41,7 +41,7 @@ voices stop computing as soon as they have died away). Bowed notes cost a little
 - `art.py` - draws all of that artwork, plus the Sounds mode tile and Track Edit icon in `browser_images/`, with
   `tools/skin_art.py`. Needs Pillow; the PNGs are committed, so building does not.
 - `gui_layout.py` - writes the desktop software's layouts with `tools/gui_builder.py`: `assets/GUI-Popout.json`
-  (an 860 x 420 window: OBJECT and STRIKE sections with their pictures and "..." detail panels, PITCH | SPACE tabs;
+  (a 1184 x 536 window at 100 %, text at 12 pt: OBJECT and STRIKE sections with their pictures and "..." detail panels, PITCH | SPACE tabs;
   at most 16 of the 24 parameters in view) and `assets/GUI-ProgramEdit.json` (a 13-control front panel).
 
 ## Build, test, listen

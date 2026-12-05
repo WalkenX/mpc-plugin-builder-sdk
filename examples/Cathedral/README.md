@@ -51,11 +51,11 @@ computer, which suggests a few percent of an MPC's Cortex-A17 core.
 
 - `src/Cathedral.cpp` - the whole plugin (DSP, parameters, programs).
 - `ui.json` - three touch pages, HALL, SHIMMER and OUTPUT, in Q-Link columns of four, each with a picture (page
-  `art`): a gothic nave whose arches recede further as Size grows (`nave_strip.png`, 16 frames, also says
+  `art`): a gothic nave whose arches recede further as Size grows (`nave_strip.png`, 8 frames, also says
   "chapel" .. "basilica"), a stained-glass rose window that lights up and casts coloured rays with Shimmer
   (`rose_strip.png`), and a candle or a frosted infinity for Freeze (`freeze_strip.png`).
 - `art.py` - draws the backgrounds and pictures with `tools/skin_art.py`. Needs Pillow; the PNGs are committed.
-- `gui_layout.py` - writes the desktop plugin window (`assets/GUI-Popout.json`, 860 x 420): RING | FREEZE switch,
+- `gui_layout.py` - writes the desktop plugin window (`assets/GUI-Popout.json`, 1150 x 480 on screen): RING | FREEZE switch,
   nave, rose window, Freeze picture and 14 controls in view (Bass, Lo Cut and Hi Cut behind HALL's "...").
 - `plugin.json` - including the MPC Sample Knob FX mapping (`knobs`, `shiftKnobs`).
 

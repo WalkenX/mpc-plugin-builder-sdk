@@ -16,11 +16,11 @@ Assets written to <dir> (see ui-kit/README.md for pictures and how to use each o
     knob_small_uni.png / knob_small_bi.png  56 x 56, 127 frames   the same, for dense hand-written layouts
     knob_large_uni.png / knob_large_bi.png  140 x 140, 127 frames the same, for a desktop front panel; only
                                                                   rendered when named in --only
-    fader_h_uni.png / fader_h_bi.png        248 x 36, 127 frames  horizontal fader with cap, fill from left / centre
-    fader_v_uni.png / fader_v_bi.png        36 x 160, 127 frames  vertical fader (hand-written skins)
+    fader_h_uni.png / fader_h_bi.png        248 x 48, 127 frames  horizontal fader with cap, fill from left / centre
+    fader_v_uni.png / fader_v_bi.png        48 x 160, 127 frames  vertical fader (hand-written skins)
     toggle_on.png / toggle_off.png          64 x 32               pill switch for bool parameters (Button widget)
     button_on.png / button_off.png          120 x 44              push button with LED (Button widget + Label)
-    seg2_on/off, seg3_on/off, seg4_on/off   122/80/58 x 40        radio segments for 2-, 3- and 4-way choices
+    seg2_on/off, seg3_on/off, seg4_on/off   120/77/56 x 56        radio segments for 2-, 3- and 4-way choices
     tab_on.png / tab_off.png                160 x 56              desktop tab / page button: put a Text Label under it;
                                                                   on = accent tint + underline, off = transparent
     more_on.png / more_off.png              48 x 32               "..." button that opens a section's detail panel
@@ -34,9 +34,9 @@ Assets written to <dir> (see ui-kit/README.md for pictures and how to use each o
     mpe_back 76 x 76, mpe_panel 1260 x 538, mpe_rule 1200 x 2, mpe_switch_on/off 88 x 44,
     mpe_lock_on/off 205 x 54 (Param Lock, padlock), mpe_zone_on/off 356 x 54 (desktop), mpe_zonev_on/off 464 x 54,
     mpe_oct_on/off 264 x 54, mpe_octd_on/off 168 x 52 (desktop) (segments), mpe_zonebox 480 x 124,
-    mpe_menubox 696 x 58, mpe_field 588 x 58, mpe_field_row 462 x 46 (field boxes), mpe_chevron 24 x 14,
-    mpe_close 48 x 48, mpe_depth_uni/bi 180 x 28 x 127 frames, mpe_dim_settings 1258 x 474, mpe_dim_block 588 x 122,
-    mpe_dim_rowfields 940 x 46 (translucent covers for switched-off sections); mpe_dim_perf 1258 x 536 and
+    mpe_menubox 696 x 58, mpe_field 588 x 58, mpe_field_row 462 x 48 (field boxes), mpe_chevron 24 x 14,
+    mpe_close 48 x 48, mpe_depth_uni/bi 180 x 48 x 127 frames, mpe_dim_settings 1258 x 474, mpe_dim_block 588 x 122,
+    mpe_dim_rowfields 940 x 48 (translucent covers for switched-off sections); mpe_dim_perf 1258 x 536 and
     mpe_dim_row 806 x 74 are kept for older layouts.
   Every image is made at the exact size it is drawn at: the desktop draws button images and pictures at their own
   size, not scaled to their bounds.
@@ -54,7 +54,7 @@ import struct
 import sys
 import zlib
 
-KIT_VERSION = 7
+KIT_VERSION = 8
 
 # --------------------------------------------------------------------------------------------
 # Colours
@@ -347,7 +347,9 @@ def render_knob(size, frames, th, bipolar):
 # Fader (horizontal; the vertical one is the same geometry transposed)
 # --------------------------------------------------------------------------------------------
 def fader_geometry(length, thickness):
-    cap_len, cap_th = 22, thickness - 6
+    # The cap is at most 30 px across the track: a thicker frame (48 px, the smallest comfortable touch target) only
+    # adds transparent room round the same cap, so the fader is easier to grab without looking heavier.
+    cap_len, cap_th = 22, min(thickness - 6, 30)
     travel_from = cap_len / 2.0
     travel_to = length - cap_len / 2.0
     return {"len": length, "th": thickness, "cap_len": cap_len, "cap_th": cap_th,
@@ -538,7 +540,7 @@ def render_mpe_lock(th, on, w=205, h=54):
             r, g, b, a = rows[y][x * 4:x * 4 + 4]
             c.px[y * w + x] = (float(r), float(g), float(b), a / 255.0)
     col = th["textOn"] if on else th["pointer"]
-    bx, by = w - 42.0, 22.0                        # body top-left
+    bx, by = w - 42.0, h / 2.0 - 5.0               # body top-left (22 in the 54 px button)
     rrect(c, bx, by, 20, 16, 3.0, col)
     circle(c, bx + 10, by + 7, 2.2, th["accentDark"] if on else th["body"])
     capsule(c, bx + 10, by + 8, bx + 10, by + 11, 2.2, th["accentDark"] if on else th["body"])
@@ -606,12 +608,12 @@ def mpe_assets():
         t["mpe_%s_on" % name] = (lambda th, w=w, h=h: render_button(th, True, w, h, led=False)[0], (w, h), 1)
         t["mpe_%s_off" % name] = (lambda th, w=w, h=h: render_button(th, False, w, h, led=False)[0], (w, h), 1)
     # Field boxes and covers at the exact sizes the touch MPE page draws them (gen_ui.MPE_LAYOUT), so corners stay round.
-    for name, (w, h) in (("zonebox", (480, 124)), ("menubox", (696, 58)), ("field", (588, 58)), ("field_row", (462, 46))):
+    for name, (w, h) in (("zonebox", (480, 124)), ("menubox", (696, 58)), ("field", (588, 58)), ("field_row", (462, 48))):
         t["mpe_%s" % name] = (lambda th, w=w, h=h: flat_rrect_rows(w, h, 12.0, mc(th)["box"]), (w, h), 1)
     t["mpe_chevron"] = (lambda th: render_mpe_chevron(th)[0], (24, 14), 1)
     t["mpe_close"] = (lambda th: render_mpe_close(th)[0], (48, 48), 1)
-    t["mpe_depth_uni"] = (lambda th: render_fader(180, 28, FRAMES, th, False, False), (180, 28), FRAMES)
-    t["mpe_depth_bi"] = (lambda th: render_fader(180, 28, FRAMES, th, True, False), (180, 28), FRAMES)
+    t["mpe_depth_uni"] = (lambda th: render_fader(180, 48, FRAMES, th, False, False), (180, 48), FRAMES)
+    t["mpe_depth_bi"] = (lambda th: render_fader(180, 48, FRAMES, th, True, False), (180, 48), FRAMES)
     # The touch page's cover under the MIDI Settings heading row (MPE On and its Param Lock stay uncovered).
     t["mpe_dim_settings"] = (lambda th: flat_rrect_rows(1258, 474, 13.0, mc(th)["dim"], corners=(False, False, True, True)),
                              (1258, 474), 1)
@@ -619,7 +621,7 @@ def mpe_assets():
     # scale); kept so layouts made before still find them.
     t["mpe_dim_perf"] = (lambda th: flat_rrect_rows(1258, 536, 13.0, mc(th)["dim"]), (1258, 536), 1)
     t["mpe_dim_row"] = (lambda th: flat_rrect_rows(806, 74, 12.0, mc(th)["dim"]), (806, 74), 1)
-    for name, (w, h) in (("dim_block", (588, 122)), ("dim_rowfields", (940, 46))):
+    for name, (w, h) in (("dim_block", (588, 122)), ("dim_rowfields", (940, 48))):
         t["mpe_%s" % name] = (lambda th, w=w, h=h: flat_rrect_rows(w, h, 12.0, mc(th)["dim"]), (w, h), 1)
     return t
 
@@ -628,6 +630,10 @@ def mpe_assets():
 # Kit assembly
 # --------------------------------------------------------------------------------------------
 FRAMES = 127
+# Radio segments for 2-, 3- and 4-way choices: as wide as a slot allows with 8 px between them (gen_ui.SEGMENTS),
+# 56 px tall, which is above the 48 px minimum touch target (docs/ui-design.md) and fits a 107 px slot under its name.
+SEGMENT_WIDTHS = {2: 120, 3: 77, 4: 56}
+SEGMENT_H = 56
 
 
 def asset_table():
@@ -639,17 +645,17 @@ def asset_table():
     t["knob_small_bi"] = (lambda th: render_knob(56, FRAMES, th, True), (56, 56), FRAMES)
     t["knob_large_uni"] = (lambda th: render_knob(140, FRAMES, th, False), (140, 140), FRAMES)
     t["knob_large_bi"] = (lambda th: render_knob(140, FRAMES, th, True), (140, 140), FRAMES)
-    t["fader_h_uni"] = (lambda th: render_fader(248, 36, FRAMES, th, False, False), (248, 36), FRAMES)
-    t["fader_h_bi"] = (lambda th: render_fader(248, 36, FRAMES, th, True, False), (248, 36), FRAMES)
-    t["fader_v_uni"] = (lambda th: render_fader(160, 36, FRAMES, th, False, True), (36, 160), FRAMES)
-    t["fader_v_bi"] = (lambda th: render_fader(160, 36, FRAMES, th, True, True), (36, 160), FRAMES)
+    t["fader_h_uni"] = (lambda th: render_fader(248, 48, FRAMES, th, False, False), (248, 48), FRAMES)
+    t["fader_h_bi"] = (lambda th: render_fader(248, 48, FRAMES, th, True, False), (248, 48), FRAMES)
+    t["fader_v_uni"] = (lambda th: render_fader(160, 48, FRAMES, th, False, True), (48, 160), FRAMES)
+    t["fader_v_bi"] = (lambda th: render_fader(160, 48, FRAMES, th, True, True), (48, 160), FRAMES)
     t["toggle_on"] = (lambda th: render_toggle(th, True)[0], (64, 32), 1)
     t["toggle_off"] = (lambda th: render_toggle(th, False)[0], (64, 32), 1)
     t["button_on"] = (lambda th: render_button(th, True)[0], (120, 44), 1)
     t["button_off"] = (lambda th: render_button(th, False)[0], (120, 44), 1)
-    for n, w in ((2, 122), (3, 80), (4, 58)):
-        t["seg%d_on" % n] = (lambda th, w=w: render_button(th, True, w, 40, led=False)[0], (w, 40), 1)
-        t["seg%d_off" % n] = (lambda th, w=w: render_button(th, False, w, 40, led=False)[0], (w, 40), 1)
+    for n, w in SEGMENT_WIDTHS.items():
+        t["seg%d_on" % n] = (lambda th, w=w: render_button(th, True, w, SEGMENT_H, led=False)[0], (w, SEGMENT_H), 1)
+        t["seg%d_off" % n] = (lambda th, w=w: render_button(th, False, w, SEGMENT_H, led=False)[0], (w, SEGMENT_H), 1)
     t["tab_on"] = (lambda th: render_tab(th, True)[0], (160, 56), 1)
     t["tab_off"] = (lambda th: render_tab(th, False)[0], (160, 56), 1)
     t["more_on"] = (lambda th: render_more(th, True)[0], (48, 32), 1)

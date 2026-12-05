@@ -40,7 +40,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -65,7 +65,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 0 160 34"
+         "bounds": "0 0 200 44"
         }
        },
        {
@@ -78,7 +78,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -99,7 +99,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "35 40 90 90"
+         "bounds": "40 52 120 120"
         }
        },
        {
@@ -116,7 +116,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -141,7 +141,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 136 160 32"
+         "bounds": "0 180 200 44"
         }
        },
        {
@@ -158,7 +158,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -183,7 +183,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "154 0 160 34"
+         "bounds": "216 0 200 44"
         }
        },
        {
@@ -196,7 +196,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -217,7 +217,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "189 40 90 90"
+         "bounds": "256 52 120 120"
         }
        },
        {
@@ -234,7 +234,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -259,7 +259,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "154 136 160 32"
+         "bounds": "216 180 200 44"
         }
        },
        {
@@ -276,7 +276,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -301,7 +301,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "308 0 160 34"
+         "bounds": "432 0 200 44"
         }
        },
        {
@@ -314,7 +314,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -335,7 +335,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "343 40 90 90"
+         "bounds": "472 52 120 120"
         }
        },
        {
@@ -352,7 +352,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -377,7 +377,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "308 136 160 32"
+         "bounds": "432 180 200 44"
         }
        },
        {
@@ -394,7 +394,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -419,7 +419,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "462 0 160 34"
+         "bounds": "648 0 200 44"
         }
        },
        {
@@ -432,7 +432,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -453,7 +453,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "497 40 90 90"
+         "bounds": "688 52 120 120"
         }
        },
        {
@@ -470,7 +470,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -495,7 +495,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "462 136 160 32"
+         "bounds": "648 180 200 44"
         }
        },
        {
@@ -512,7 +512,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -537,7 +537,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "616 0 160 34"
+         "bounds": "864 0 200 44"
         }
        },
        {
@@ -550,7 +550,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -571,7 +571,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "651 40 90 90"
+         "bounds": "904 52 120 120"
         }
        },
        {
@@ -588,7 +588,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -613,7 +613,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "616 136 160 32"
+         "bounds": "864 180 200 44"
         }
        }
       ]
@@ -654,7 +654,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -679,7 +679,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 0 160 34"
+         "bounds": "0 0 200 44"
         }
        },
        {
@@ -692,7 +692,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -713,7 +713,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "35 40 90 90"
+         "bounds": "40 52 120 120"
         }
        },
        {
@@ -730,7 +730,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -755,7 +755,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 136 160 32"
+         "bounds": "0 180 200 44"
         }
        },
        {
@@ -772,7 +772,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -797,7 +797,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "154 0 160 34"
+         "bounds": "216 0 200 44"
         }
        },
        {
@@ -810,7 +810,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -831,7 +831,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "189 40 90 90"
+         "bounds": "256 52 120 120"
         }
        },
        {
@@ -848,7 +848,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -873,7 +873,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "154 136 160 32"
+         "bounds": "216 180 200 44"
         }
        },
        {
@@ -890,7 +890,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -915,7 +915,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "308 0 160 34"
+         "bounds": "432 0 200 44"
         }
        },
        {
@@ -928,7 +928,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -949,7 +949,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "343 40 90 90"
+         "bounds": "472 52 120 120"
         }
        },
        {
@@ -966,7 +966,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -991,7 +991,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "308 136 160 32"
+         "bounds": "432 180 200 44"
         }
        },
        {
@@ -1008,7 +1008,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 22.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "left verticallyCentred",
@@ -1034,7 +1034,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "490 70 300 40"
+         "bounds": "664 90 400 44"
         }
        }
       ]
@@ -1075,7 +1075,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1100,7 +1100,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 0 160 34"
+         "bounds": "0 0 200 44"
         }
        },
        {
@@ -1113,7 +1113,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -1134,7 +1134,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "35 40 90 90"
+         "bounds": "40 52 120 120"
         }
        },
        {
@@ -1151,7 +1151,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1176,7 +1176,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 136 160 32"
+         "bounds": "0 180 200 44"
         }
        },
        {
@@ -1193,7 +1193,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1219,7 +1219,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "170 14 110 34"
+         "bounds": "216 24 170 44"
         }
        },
        {
@@ -1232,7 +1232,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_small_uni.png",
+          "filmStrip": "knob_uni_72x72.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -1253,7 +1253,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "197 54 56 56"
+         "bounds": "265 76 72 72"
         }
        },
        {
@@ -1270,7 +1270,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1295,7 +1295,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "170 116 110 32"
+         "bounds": "216 156 170 44"
         }
        },
        {
@@ -1312,7 +1312,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1338,7 +1338,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "282 14 110 34"
+         "bounds": "394 24 170 44"
         }
        },
        {
@@ -1351,7 +1351,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_small_uni.png",
+          "filmStrip": "knob_uni_72x72.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -1372,7 +1372,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "309 54 56 56"
+         "bounds": "443 76 72 72"
         }
        },
        {
@@ -1389,7 +1389,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1414,7 +1414,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "282 116 110 32"
+         "bounds": "394 156 170 44"
         }
        }
       ]
@@ -1455,7 +1455,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1480,7 +1480,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 0 160 34"
+         "bounds": "0 0 200 44"
         }
        },
        {
@@ -1493,7 +1493,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -1514,7 +1514,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "35 40 90 90"
+         "bounds": "40 52 120 120"
         }
        },
        {
@@ -1531,7 +1531,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1556,7 +1556,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 136 160 32"
+         "bounds": "0 180 200 44"
         }
        },
        {
@@ -1573,7 +1573,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1598,7 +1598,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "160 0 160 34"
+         "bounds": "216 0 200 44"
         }
        },
        {
@@ -1611,7 +1611,7 @@
           "version": 3,
           "sliderStyle": "Vertical",
           "sensitivityScale": 1,
-          "filmStrip": "knob_uni.png",
+          "filmStrip": "knob_uni_120x120.png",
           "numFrames": 127,
           "showsTooltip": false,
           "handleName": "Data"
@@ -1632,7 +1632,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "195 40 90 90"
+         "bounds": "256 52 120 120"
         }
        },
        {
@@ -1649,7 +1649,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1674,7 +1674,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "160 136 160 32"
+         "bounds": "216 180 200 44"
         }
        }
       ]
@@ -1724,7 +1724,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "0 0 1720 840"
+         "bounds": "0 0 2300 960"
         }
        },
        {
@@ -1741,7 +1741,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Bold",
-            "height": 52.0
+            "height": 48.0
            },
            "colour": "ff9fd4ff",
            "justification": "left verticallyCentred",
@@ -1767,7 +1767,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "40 18 420 64"
+         "bounds": "40 26 320 68"
         }
        },
        {
@@ -1784,7 +1784,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "left verticallyCentred",
@@ -1810,7 +1810,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "360 34 420 40"
+         "bounds": "370 34 460 52"
         }
        },
        {
@@ -1836,7 +1836,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "830 28 300 48"
+         "bounds": "1000 32 360 56"
         }
        },
        {
@@ -1853,7 +1853,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 22.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1879,7 +1879,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "830 28 150 48"
+         "bounds": "1000 32 180 56"
         }
        },
        {
@@ -1890,8 +1890,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on_150x48.png",
-          "offImage": "tab_off_150x48.png",
+          "onImage": "tab_on_180x56.png",
+          "offImage": "tab_off_180x56.png",
           "buttonId": 0,
           "numButtonsInGroup": 2,
           "handleName": "Data",
@@ -1913,7 +1913,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "830 28 150 48"
+         "bounds": "1000 32 180 56"
         }
        },
        {
@@ -1930,7 +1930,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 22.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -1956,7 +1956,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "980 28 150 48"
+         "bounds": "1180 32 180 56"
         }
        },
        {
@@ -1967,8 +1967,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "tab_on_150x48.png",
-          "offImage": "tab_off_150x48.png",
+          "onImage": "tab_on_180x56.png",
+          "offImage": "tab_off_180x56.png",
           "buttonId": 1,
           "numButtonsInGroup": 2,
           "handleName": "Data",
@@ -1990,84 +1990,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "980 28 150 48"
-        }
-       },
-       {
-        "version": 2,
-        "componentData": {
-         "version": 1,
-         "name": "text MIX",
-         "type": "Label",
-         "data": {
-          "version": 1,
-          "textStyle": {
-           "version": 1,
-           "font": {
-            "version": 1,
-            "name": "Titillium Web",
-            "style": "SemiBold",
-            "height": 22.0
-           },
-           "colour": "ff8a96ac",
-           "justification": "right verticallyCentred",
-           "case": "Original"
-          },
-          "type": "Text",
-          "handleName": "Data",
-          "text": "MIX"
-         }
-        },
-        "handle remapping": {
-         "version": 1,
-         "map": [
-          {
-           "key": "Data",
-           "value": "Parameter 0"
-          }
-         ]
-        },
-        "bounds": {
-         "version": 1,
-         "acceptsHWFocus": "No",
-         "showWhenDataModelInvalid": "Show",
-         "whenVisible": "Always",
-         "boundsType": "Absolute",
-         "bounds": "1170 30 70 40"
-        }
-       },
-       {
-        "version": 2,
-        "componentData": {
-         "version": 1,
-         "name": "knob",
-         "type": "GuiKnob",
-         "data": {
-          "version": 3,
-          "sliderStyle": "Vertical",
-          "sensitivityScale": 1,
-          "filmStrip": "knob_small_uni.png",
-          "numFrames": 127,
-          "showsTooltip": false,
-          "handleName": "Data"
-         }
-        },
-        "handle remapping": {
-         "version": 1,
-         "map": [
-          {
-           "key": "Data",
-           "value": "Parameter 1"
-          }
-         ]
-        },
-        "bounds": {
-         "version": 1,
-         "acceptsHWFocus": "No",
-         "showWhenDataModelInvalid": "Hide",
-         "whenVisible": "Always",
-         "boundsType": "Absolute",
-         "bounds": "1250 20 56 56"
+         "bounds": "1180 32 180 56"
         }
        },
        {
@@ -2084,7 +2007,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "left verticallyCentred",
@@ -2099,7 +2022,7 @@
          "map": [
           {
            "key": "Data",
-           "value": "Parameter 1"
+           "value": "Parameter 0"
           }
          ]
         },
@@ -2109,7 +2032,41 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "1312 30 90 40"
+         "bounds": "2128 38 140 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_uni_72x72.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "2044 24 72 72"
         }
        },
        {
@@ -2126,7 +2083,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 22.0
+            "height": 32.0
            },
            "colour": "ff8a96ac",
            "justification": "right verticallyCentred",
@@ -2152,41 +2109,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "1410 30 110 40"
-        }
-       },
-       {
-        "version": 2,
-        "componentData": {
-         "version": 1,
-         "name": "knob",
-         "type": "GuiKnob",
-         "data": {
-          "version": 3,
-          "sliderStyle": "Vertical",
-          "sensitivityScale": 1,
-          "filmStrip": "knob_small_uni.png",
-          "numFrames": 127,
-          "showsTooltip": false,
-          "handleName": "Data"
-         }
-        },
-        "handle remapping": {
-         "version": 1,
-         "map": [
-          {
-           "key": "Data",
-           "value": "Parameter 0"
-          }
-         ]
-        },
-        "bounds": {
-         "version": 1,
-         "acceptsHWFocus": "No",
-         "showWhenDataModelInvalid": "Hide",
-         "whenVisible": "Always",
-         "boundsType": "Absolute",
-         "bounds": "1530 20 56 56"
+         "bounds": "1892 38 140 44"
         }
        },
        {
@@ -2203,7 +2126,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "left verticallyCentred",
@@ -2218,7 +2141,7 @@
          "map": [
           {
            "key": "Data",
-           "value": "Parameter 0"
+           "value": "Parameter 1"
           }
          ]
         },
@@ -2228,7 +2151,84 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "1592 30 110 40"
+         "bounds": "1732 38 120 44"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "knob",
+         "type": "GuiKnob",
+         "data": {
+          "version": 3,
+          "sliderStyle": "Vertical",
+          "sensitivityScale": 1,
+          "filmStrip": "knob_uni_72x72.png",
+          "numFrames": 127,
+          "showsTooltip": false,
+          "handleName": "Data"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 1"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Hide",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1648 24 72 72"
+        }
+       },
+       {
+        "version": 2,
+        "componentData": {
+         "version": 1,
+         "name": "text MIX",
+         "type": "Label",
+         "data": {
+          "version": 1,
+          "textStyle": {
+           "version": 1,
+           "font": {
+            "version": 1,
+            "name": "Titillium Web",
+            "style": "SemiBold",
+            "height": 32.0
+           },
+           "colour": "ff8a96ac",
+           "justification": "right verticallyCentred",
+           "case": "Original"
+          },
+          "type": "Text",
+          "handleName": "Data",
+          "text": "MIX"
+         }
+        },
+        "handle remapping": {
+         "version": 1,
+         "map": [
+          {
+           "key": "Data",
+           "value": "Parameter 0"
+          }
+         ]
+        },
+        "bounds": {
+         "version": 1,
+         "acceptsHWFocus": "No",
+         "showWhenDataModelInvalid": "Show",
+         "whenVisible": "Always",
+         "boundsType": "Absolute",
+         "bounds": "1556 38 80 44"
         }
        },
        {
@@ -2245,7 +2245,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff9fd4ff",
            "justification": "left verticallyCentred",
@@ -2271,7 +2271,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "48 118 200 40"
+         "bounds": "56 132 300 44"
         }
        },
        {
@@ -2282,8 +2282,8 @@
          "type": "GuiButton",
          "data": {
           "version": 2,
-          "onImage": "more_on.png",
-          "offImage": "more_off.png",
+          "onImage": "more_on_64x44.png",
+          "offImage": "more_off_64x44.png",
           "buttonId": 1,
           "numButtonsInGroup": 1,
           "handleName": "Local/2/hallMore",
@@ -2300,7 +2300,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "772 122 48 32"
+         "bounds": "1056 132 64 44"
         }
        },
        {
@@ -2314,7 +2314,7 @@
           "imageType": "FilmStrip",
           "colour": "0",
           "image": "nave_strip.png",
-          "numFrames": 16,
+          "numFrames": 8,
           "handleName": "Data"
          }
         },
@@ -2333,7 +2333,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "250 182 368 344"
+         "bounds": "351 208 474 444"
         }
        },
        {
@@ -2357,7 +2357,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "46 574 776 220",
+         "bounds": "56 684 1064 224",
          "additionalInvalidatingHandles": [
           "IndexedEnabling/0/2/Local/2/hallMore"
          ]
@@ -2384,7 +2384,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "46 574 776 220",
+         "bounds": "56 684 1064 224",
          "additionalInvalidatingHandles": [
           "IndexedEnabling/1/2/Local/2/hallMore"
          ]
@@ -2404,7 +2404,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff9fd4ff",
            "justification": "left verticallyCentred",
@@ -2430,7 +2430,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "892 118 200 40"
+         "bounds": "1192 132 260 44"
         }
        },
        {
@@ -2447,7 +2447,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "Regular",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ffe8eef8",
            "justification": "horizontallyCentred verticallyCentred",
@@ -2474,7 +2474,7 @@
          "showWhenDataModelInvalid": "Hide",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "1094 116 190 44"
+         "bounds": "1516 130 240 56"
         }
        },
        {
@@ -2507,7 +2507,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "904 182 368 344"
+         "bounds": "1237 208 474 444"
         }
        },
        {
@@ -2531,7 +2531,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "888 574 400 220"
+         "bounds": "1192 684 564 224"
         }
        },
        {
@@ -2548,7 +2548,7 @@
             "version": 1,
             "name": "Titillium Web",
             "style": "SemiBold",
-            "height": 24.0
+            "height": 32.0
            },
            "colour": "ff9fd4ff",
            "justification": "left verticallyCentred",
@@ -2574,7 +2574,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "1356 118 200 40"
+         "bounds": "1828 132 260 44"
         }
        },
        {
@@ -2607,7 +2607,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "1362.5 182 303 284"
+         "bounds": "1799 208 474 444"
         }
        },
        {
@@ -2631,7 +2631,7 @@
          "showWhenDataModelInvalid": "Show",
          "whenVisible": "Always",
          "boundsType": "Absolute",
-         "bounds": "1354 574 320 220"
+         "bounds": "1828 684 416 224"
         }
        }
       ]
@@ -2671,7 +2671,7 @@
     "fnKeySubIndex": 0,
     "qlinkBoundsData": [],
     "componentName": "Cathedral",
-    "initialSize": "0 0 1720 840",
+    "initialSize": "0 0 2300 960",
     "scale": 0.5
    }
   ]

@@ -6,7 +6,8 @@
 Look: night-blue stone, pale ice-blue line work and jewel-coloured stained glass.
   page_hall.png / page_light.png / page_out.png   1280 x 628 touch page backgrounds: a panel under each Q-Link
                                                     column and a framed display for the pictures
-  nave_strip.png    16 frames: a gothic nave in perspective whose arches recede further as "Size" grows
+  nave_strip.png    8 frames: a gothic nave in perspective whose arches recede further as "Size" grows (8, not
+                    more: the MPC keeps a picture decoded, and 8 frames of 598 x 559 are 10.7 MB, under the 12 MB limit)
   rose_strip.png    8 frames: a stained-glass rose window that lights up, and casts rays, as "Shimmer" rises
   freeze_strip.png  2 frames: a candle (the hall breathing) and a frosted infinity (Freeze On)
 """
@@ -113,7 +114,7 @@ def glows(c, dots, blur=5.0):
 
 
 # ---- the nave ----------------------------------------------------------------------------------------------------
-def nave_frames(n=16):
+def nave_frames(n=8):
     frames = []
     W, H = DW, DH
     vx, vy = W / 2, 290          # vanishing point
@@ -156,8 +157,7 @@ def nave_frames(n=16):
         rnd = random.Random(f)
         glows(c, [(vx + rnd.gauss(0, 60), vy + rnd.gauss(0, 70), rnd.uniform(0.6, 1.6),
                    (255, 236, 200, rnd.randint(60, 160))) for _ in range(40)], blur=3)
-        label = ["CHAPEL", "CHAPEL", "CHAPEL", "HALL", "HALL", "HALL", "HALL", "CHURCH", "CHURCH", "CHURCH",
-                 "CATHEDRAL", "CATHEDRAL", "CATHEDRAL", "CATHEDRAL", "BASILICA", "BASILICA"][f]
+        label = ["CHAPEL", "CHAPEL", "HALL", "HALL", "CHURCH", "CATHEDRAL", "CATHEDRAL", "BASILICA"][f * 8 // n]
         c.text(label, W / 2, H - 52, 32, INK, "Bold", "mm", spacing=5, glow=5)
         frames.append(c)
     A.film_strip(frames, os.path.join(OUT, "nave_strip.png"))
