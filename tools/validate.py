@@ -1516,6 +1516,38 @@ def image_size(path):
         return None
 
 
+def check_icon_look(rep, path, f):
+    """The MPC's Track Edit icons are a circle on a transparent background, coloured to match the Sounds mode tile,
+    with a white arrow pointing right in the middle; the Main mode panel behind them is grey. Warnings only, and
+    only with Pillow installed (the rest of the validator does not need it)."""
+    try:
+        from PIL import Image  # noqa: F401
+        import skin_art
+    except (ImportError, SystemExit):
+        return
+    try:
+        img = Image.open(path).convert("RGBA")
+    except OSError:
+        return
+    px = img.load()
+    w, h = img.size
+    # Points on the diagonals just outside the circle (a rounded square is still opaque there).
+    i, j = int(w * 0.1), int(h * 0.1)
+    corners = [px[x, y][3] for x, y in ((i, j), (w - 1 - i, j), (i, h - 1 - j), (w - 1 - i, h - 1 - j))]
+    if f.endswith(".jpg") or max(corners) > 32:
+        rep.warn("browser_images/%s is not round: the MPC's Track Edit icons are a circle on a transparent "
+                 "background (a PNG, transparent outside the circle; docs/plugin-images.md)" % f)
+    elif not skin_art.icon_edge_ok(img):
+        rep.warn("browser_images/%s is grey round its edge, so it merges into the grey Main mode panel; give it "
+                 "the tile's colours (docs/plugin-images.md)" % f)
+    mask = skin_art.arrow_mask(w)
+    on = [px[x, y] for x in range(w) for y in range(h) if mask.getpixel((x, y)) > 200]
+    white = sum(1 for p in on if p[3] > 200 and min(p[:3]) > 220)
+    if not on or white < 0.6 * len(on):
+        rep.warn("browser_images/%s has no white arrow in the middle: the MPC's Track Edit icons show one, "
+                 "pointing right, on top of the picture (docs/plugin-images.md)" % f)
+
+
 def check_browser_images(rep, skins_dir, kind):
     folder = os.path.join(skins_dir, "browser_images")
     if not os.path.isdir(folder):
@@ -1572,6 +1604,7 @@ def check_browser_images(rep, skins_dir, kind):
         else:
             if (w, h) == ICON_SIZE:
                 rep.ok("browser_images/%s: %dx%d Track Edit icon" % (f, w, h))
+                check_icon_look(rep, path, f)
             elif w > ICON_BOX[0] or h > ICON_BOX[1]:
                 rep.warn("browser_images/%s is %dx%d; the TRACK EDIT button is %dx%d and does not scale the icon, "
                          "so it will be cut off. Make it %dx%d" % (f, w, h, ICON_BOX[0], ICON_BOX[1], ICON_SIZE[0], ICON_SIZE[1]))

@@ -298,3 +298,115 @@ def arc_points(cx, cy, rx, ry, a0, a1, n=64):
     """Points along an elliptical arc, angles in degrees (0 = right, 90 = down)."""
     return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
              cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+# ---- Track Edit icon --------------------------------------------------------------------------------------------
+# The TRACK EDIT button on the Main mode panel shows browser_images/trackedit.png unscaled (docs/plugin-images.md).
+# Like the MPC's own icons it is 64 x 64, a circle on a transparent background, with a picture that matches the
+# plugin's Sounds mode tile and a white arrow pointing right on top. The panel behind it is a neutral dark grey, so
+# the circle must be colourful or bright enough not to merge into it. tools/make_tile.py and tools/validate.py use
+# the same rules, from here.
+ICON_SIZE = 64
+MAIN_MODE_GREY = (58, 58, 58)              # about the Main mode panel's neutral dark grey (an estimate)
+ICON_MIN_CHROMA = 40                       # colourful enough: mean (max - min) of R, G, B round the edge ...
+ICON_MIN_EDGE_CONTRAST = 1.8               # ... or this much lighter or darker than the grey
+ARROW_MIN_CONTRAST = 3.0                   # below this, the white arrow gets a black outer glow
+
+
+def luminance(c):
+    """WCAG relative luminance of (r, g, b[, a])."""
+    def lin(v):
+        v /= 255.0
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
+
+
+def contrast(a, b):
+    la, lb = luminance(a), luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def arrow_mask(n):
+    """The white arrow, pointing right, centred in an n x n square (an L image)."""
+    u = n / 64.0
+    m = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(m)
+    d.rounded_rectangle((19 * u, 29.5 * u, 41 * u, 34.5 * u), radius=2.5 * u, fill=255)
+    d.line([(33 * u, 21.5 * u), (43.5 * u, 32 * u), (33 * u, 42.5 * u)], fill=255, width=int(5 * u), joint="curve")
+    return m
+
+
+def icon_edge(img):
+    """How an icon's rim stands against the Main mode grey: (chroma, contrast) of its opaque outer band
+    (radius 24-31 of a 64 x 64 icon). Fine when chroma >= ICON_MIN_CHROMA or contrast >= ICON_MIN_EDGE_CONTRAST."""
+    img = img.convert("RGBA")
+    w, h = img.size
+    cx, cy, r = w / 2.0, h / 2.0, min(w, h) / 2.0
+    px = img.load()
+    n = 0
+    chroma = 0.0
+    acc = [0.0, 0.0, 0.0]
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r
+            p = px[x, y]
+            if 0.75 <= d <= 0.97 and p[3] > 200:
+                n += 1
+                chroma += max(p[:3]) - min(p[:3])
+                for i in range(3):
+                    acc[i] += p[i]
+    if not n:
+        return 0.0, 1.0
+    mean = tuple(v / n for v in acc)
+    return chroma / n, contrast(mean, MAIN_MODE_GREY)
+
+
+def icon_edge_ok(img):
+    chroma, con = icon_edge(img)
+    return chroma >= ICON_MIN_CHROMA or con >= ICON_MIN_EDGE_CONTRAST
+
+
+def track_edit_icon(picture, path=None, focus=(0.5, 0.5), zoom=1.0, glow="auto"):
+    """Make a Track Edit icon from a picture that matches the plugin's Sounds mode tile (its background without the
+    name, or a detail drawn in the same colours and motif): a square cut around `focus` (fractions of the picture;
+    `zoom` > 1 goes closer), cut to a circle, with the white arrow on top. glow="auto" gives the arrow a black
+    outer glow only when the picture behind it is light enough to swallow white (contrast below
+    ARROW_MIN_CONTRAST); True or False forces it. Saves to `path` if given. Returns (image, info), info a dict:
+    glow (bool), arrow_contrast, edge_chroma, edge_contrast, edge_ok."""
+    if isinstance(picture, Canvas):
+        picture = picture.image()
+    picture = picture.convert("RGBA")
+    n = ICON_SIZE * 4
+    side = min(picture.width, picture.height) / max(zoom, 1e-3)
+    fx = min(max(focus[0] * picture.width, side / 2), picture.width - side / 2)
+    fy = min(max(focus[1] * picture.height, side / 2), picture.height - side / 2)
+    box = tuple(int(round(v)) for v in (fx - side / 2, fy - side / 2, fx + side / 2, fy + side / 2))
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 255))
+    img.alpha_composite(picture.crop(box).resize((n, n), Image.LANCZOS))
+    arrow = arrow_mask(n)
+    # The picture under and right round the arrow: if its brightest tenth is too close to white (a light area, or
+    # bright detail the arrow crosses), the arrow needs the glow to keep its outline.
+    around = arrow.filter(ImageFilter.MaxFilter(13))
+    lums = sorted(luminance(p) for p, a in zip(img.getdata(), around.getdata()) if a > 128)
+    light = lums[int(len(lums) * 0.9)] if lums else 0.0
+    arrow_con = 1.05 / (light + 0.05)
+    use_glow = (arrow_con < ARROW_MIN_CONTRAST) if glow == "auto" else bool(glow)
+    if use_glow:
+        halo = arrow.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(6)).point(lambda v: min(255, int(v * 1.1)))
+        shadow = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+        shadow.putalpha(halo)
+        img.alpha_composite(shadow)
+    white = Image.new("RGBA", (n, n), (255, 255, 255, 0))
+    white.putalpha(arrow)
+    img.alpha_composite(white)
+    circle = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(circle).ellipse((1, 1, n - 2, n - 2), fill=255)
+    img.putalpha(circle)
+    icon = img.resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
+    chroma, con = icon_edge(icon)
+    info = {"glow": use_glow, "arrow_contrast": arrow_con, "edge_chroma": chroma, "edge_contrast": con,
+            "edge_ok": chroma >= ICON_MIN_CHROMA or con >= ICON_MIN_EDGE_CONTRAST}
+    if path:
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        icon.save(path, optimize=True)
+    return icon, info

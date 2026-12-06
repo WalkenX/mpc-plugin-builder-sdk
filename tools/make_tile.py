@@ -17,6 +17,9 @@ browser_images/ folder (tools/build.py copies that folder into Plugin Skins/):
     plugin's page, artwork, a photo you have the rights to;
   - the plugin name is drawn bold and centred, with a faint black glow so it reads on any background;
   - the corners are rounded like the MPC's own tiles;
+  - the Track Edit icon is the tile's picture (without the name) in a 64 x 64 circle on a transparent background,
+    with a white arrow pointing right, given a black outer glow when the picture is light behind it; an icon too
+    grey to stand out from the Main mode panel is lit with the accent colour (skin_art.track_edit_icon());
   - for an MPE instrument (plugin.json "supportsMPE": true, or enableMpe() in src/), the name keeps clear of
     the top-right corner, where the MPC draws its MPE badge over the tile; --preview draws the badge too.
 
@@ -50,6 +53,7 @@ except ImportError:  # pragma: no cover - depends on the user's Python
     sys.exit(2)
 
 import make_ui_kit  # noqa: E402  (theme colours and the film-strip kit)
+import skin_art  # noqa: E402  (the Track Edit icon: track_edit_icon(), shared with the examples' art scripts)
 
 TILE_W, TILE_H = 270, 110          # Sounds mode tile (TouchSoundSelectPage pluginImageWidth/Height)
 ICON = 64                          # Track Edit icon (the MPC's own are 64 x 64)
@@ -346,17 +350,7 @@ def bg_controls(project, kit, accent, page_bg, zoom):
     img = Image.new("RGBA", (w, h), shade(base_c, 0.6)[:3] + (255,))
     img.alpha_composite(page.crop((x0, y0, x0 + w, y0 + h)))
     img = Image.alpha_composite(img, radial_glow(w, h, accent, w * 0.5, h * 0.5, w * 0.7, h * 1.2, 0.95))
-    # The Track Edit icon's picture: a square of the page around its first knob, in the same light.
-    icon_src = None
-    if knobs:
-        kx, ky = knobs[0]
-        side = int(3.2 * 45 * s)
-        sq = Image.new("RGBA", (side, side), shade(base_c, 0.6)[:3] + (255,))
-        sq.alpha_composite(page.crop((int(kx - side / 2), int(ky - side / 2),
-                                      int(kx - side / 2) + side, int(ky - side / 2) + side)))
-        icon_src = Image.alpha_composite(sq, radial_glow(side, side, accent, side / 2, side / 2,
-                                                          side * 0.6, side * 0.6, 0.8))
-    return img, icon_src
+    return img
 
 
 def bg_gradient(accent, page_bg):
@@ -502,33 +496,6 @@ def round_corners(img, radius):
     return out
 
 
-def make_icon(source):
-    """64 x 64 round icon: a square picture (the middle of it is used), darkened, with a white arrow,
-    like the MPC's own."""
-    n = ICON * 4
-    side = min(source.width, source.height)
-    x, y = (source.width - side) // 2, (source.height - side) // 2
-    crop = source.crop((x, y, x + side, y + side)).resize((n, n), Image.LANCZOS)
-    crop.alpha_composite(Image.new("RGBA", (n, n), (0, 0, 0, 90)))
-    mask = Image.new("L", (n, n), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, n - 1, n - 1), fill=255)
-    # Arrow pointing right, centred: shaft and head, white with a soft shadow.
-    arrow = Image.new("L", (n, n), 0)
-    d = ImageDraw.Draw(arrow)
-    u = n / 64.0
-    d.rounded_rectangle((20 * u, 30 * u, 40 * u, 34 * u), radius=2 * u, fill=255)
-    d.line([(33 * u, 23 * u), (43 * u, 32 * u), (33 * u, 41 * u)], fill=255, width=int(4.4 * u), joint="curve")
-    shadow = arrow.filter(ImageFilter.GaussianBlur(3 * u)).point(lambda v: int(v * 0.7))
-    sh = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    sh.putalpha(shadow)
-    crop.alpha_composite(sh)
-    white = Image.new("RGBA", (n, n), (255, 255, 255, 0))
-    white.putalpha(arrow)
-    crop.alpha_composite(white)
-    crop.putalpha(ImageChops.multiply(crop.getchannel("A"), mask))
-    return crop.resize((ICON, ICON), Image.LANCZOS)
-
-
 # --------------------------------------------------------------------------------------------
 # Preview: the tile in a mock Sounds mode grid
 # --------------------------------------------------------------------------------------------
@@ -607,6 +574,9 @@ def main(argv=None):
                          "the name clear of it and draw it in --preview (default: plugin.json \"supportsMPE\", or "
                          "enableMpe() in src/)")
     ap.add_argument("--no-icon", action="store_true", help="do not write trackedit.png")
+    ap.add_argument("--icon-zoom", type=float, default=1.0,
+                    help="how close the Track Edit icon's circle is cut from the tile's picture (default 1: the "
+                         "tile's full height)")
     ap.add_argument("--preview", metavar="PNG", help="also write the tile in a mock 4 x 4 Sounds mode grid, to judge it in context")
     args = ap.parse_args(argv)
 
@@ -637,11 +607,9 @@ def main(argv=None):
     if style == "image" and not args.background:
         fail("--style image needs --background <picture>")
     focus = parse_pair(args.focus, "--focus")
-    icon_src = None
-
     if style == "controls":
         kit = Kit(project, theme, args.accent or project.accent)
-        bg, icon_src = bg_controls(project, kit, accent, page_bg, args.zoom)
+        bg = bg_controls(project, kit, accent, page_bg, args.zoom)
         dim = 0.15 if args.dim is None else args.dim
         blur = 0.8 if args.blur is None else args.blur
     elif style == "gradient":
@@ -663,6 +631,7 @@ def main(argv=None):
         x, y, bw, bh = MPE_BADGE
         keep_clear = tuple(v * SS for v in (x - MPE_CLEAR, y - MPE_CLEAR, bw + 2 * MPE_CLEAR, bh + 2 * MPE_CLEAR))
     tile = dim_and_soften(bg, dim, blur)
+    tile_picture = tile.copy()          # the tile without its name: the Track Edit icon's picture
     size, (cov_w, cov_h), nlines, ink = draw_title(tile, name, font_path, text_colour, args.glow, args.glow_radius,
                                                    keep_clear)
     tile = round_corners(tile.resize((TILE_W, TILE_H), Image.LANCZOS), CORNER)
@@ -688,10 +657,23 @@ def main(argv=None):
         note("NOTE: a short name: it is as tall as fits but spans only %d%% of the width (60-80%% is the guide); "
              "a wider or bolder --font fills more" % round(cov_w * 100))
     if not args.no_icon:
-        icon = make_icon(icon_src or bg)
         icon_path = os.path.join(out, "trackedit.png")
-        icon.save(icon_path, optimize=True)
-        note("wrote %s (%dx%d)" % (icon_path, ICON, ICON))
+        icon, info = skin_art.track_edit_icon(tile_picture, icon_path, zoom=args.icon_zoom)
+        boosted = False
+        if not info["edge_ok"]:
+            # Too grey round the edge: it would merge into the Main mode panel. Light it with the accent.
+            w, h = tile_picture.size
+            lit = Image.alpha_composite(tile_picture, radial_glow(w, h, shade(accent, 1.2), w / 2, h / 2,
+                                                                  h * 0.9, h * 0.9, 0.9))
+            icon, info = skin_art.track_edit_icon(lit, icon_path, zoom=args.icon_zoom)
+            boosted = True
+        note("wrote %s (%dx%d, the tile's picture in a circle%s; arrow %s)"
+             % (icon_path, ICON, ICON, ", lit with the accent so it stands out from the grey Main mode panel"
+                if boosted else "", "with a black glow (the picture is light behind it)" if info["glow"]
+                else "plain white"))
+        if not info["edge_ok"]:
+            note("WARNING: trackedit.png is grey round its edge and will merge into the grey Main mode panel; "
+                 "use a brighter --accent or a more colourful tile background")
     if args.preview:
         make_preview(tile, args.preview, find_font(None, REGULAR_FONTS), mpe=mpe)
         note("wrote %s (the tile in a mock Sounds mode grid)" % args.preview)

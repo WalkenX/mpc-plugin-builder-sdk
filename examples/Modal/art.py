@@ -345,13 +345,16 @@ def browser_images():
     os.makedirs(out, exist_ok=True)
     tile.save(os.path.join(out, "soundsmode.png"), optimize=True)
 
-    c = A.Canvas(64, 64)
-    c.panel((1, 1, 62, 62), radius=12, fill="ff1d3f8f", outline="80e9b44c", width=1.0)
-    c.glow(20, 14, 50, "ff5a8ae0", 0.8)
-    for i, (x, h) in enumerate(((14, 36), (23, 22), (31, 30), (40, 14), (48, 20))):
-        c.line([(x, 50), (x, 50 - h)], "ffe9b44c", 3.0, glow=2.0)
-        c.dot(x, 50 - h, 2.0, "fffff1cf")
-    c.save(os.path.join(out, "trackedit.png"))
+    # Track Edit icon: the tile's blue field and amber partials, close up, cut to a circle with the white arrow
+    # (skin_art.track_edit_icon; docs/plugin-images.md).
+    c = A.Canvas(128, 128)
+    c.gradient("ff2450b0", "ff0b1534")
+    c.glow(36, 20, 100, "ff5a8ae0", 0.8)
+    c.glow(110, 128, 80, "ff6a4a10", 0.9)
+    for i, (x, h) in enumerate(((20, 70), (38, 44), (56, 84), (74, 30), (92, 60), (110, 40))):
+        c.line([(x, 112), (x, 112 - h)], "ffe9b44c", 5.0, glow=4.0)
+        c.dot(x, 112 - h, 4.0, "fffff1cf")
+    A.track_edit_icon(c, os.path.join(out, "trackedit.png"))
 
 
 if __name__ == "__main__":

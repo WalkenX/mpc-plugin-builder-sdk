@@ -94,12 +94,17 @@ In Main mode, when the current track plays a plugin, the panel at the top shows 
 
 ### How the MPC draws it
 
-The image is centred in the button, which is 194 × 70 pixels, and **not scaled**. The MPC's own icons are 64 × 64: a circle cut from a close-up of the instrument's screen, with a white arrow pointing right in the middle (the arrow is part of the image). Anything larger than the button is cut off.
+The image is centred in the button, which is 194 × 70 pixels, and **not scaled**; anything larger than the button is cut off. The panel behind it is a neutral dark grey.
+
+The MPC's own icons, and those of most plugins made for the MPC so far, all follow one pattern: 64 × 64, a **circle on a transparent background**, filled with a picture that matches the instrument's Sounds mode tile, with a **white arrow pointing right** on top, in the middle. Where the picture is light enough to swallow the white, the arrow has a black outer glow. The arrow is part of the image; the MPC draws nothing over it.
 
 ### Designing it
 
-- 64 × 64 PNG, a circle (transparent outside), cut from the same picture as the tile: usually one characteristic control or detail of the plugin's page, close up, in its colours. The tile and the icon should obviously belong together.
-- Darken the picture a little and put a white arrow pointing right in the centre, with a soft shadow, so it reads as a button that goes somewhere, like the MPC's own icons.
+- **64 × 64 PNG, a circle, transparent outside it.** Not a square or a rounded square.
+- **It matches the tile.** The same colours and the same motif, so the icon and the tile obviously belong together. It does not have to be the same picture: the tile's background without the name, cut to a circle, works, and so does a close-up of the tile's main motif (the orbits, the bars, the knob) redrawn to fill the circle.
+- **It stands out from the grey panel.** A colourful or bright circle, not a dark grey or muddy one, which disappears into the Main mode background. Do not darken the picture. `tools/validate.py` warns when the rim of the circle is too grey.
+- **A white arrow pointing right, in the middle, on top of the picture**, about 25 px long with a 5 px stroke. It makes the icon read as a button that goes somewhere.
+- **A black outer glow on the arrow only where it needs one.** On a dark or mid-tone picture a plain white arrow is enough. Where the picture is light, or the arrow crosses bright detail, give the arrow a soft black glow (a blurred, widened black copy of it behind it) so its outline stays clear.
 - No text: there is no room for it.
 
 ## Making the images
@@ -112,7 +117,7 @@ The SDK can draw both images in the plugin's own look as a starting point:
 python tools/make_tile.py plugins/<Name> --preview plugins/<Name>/build/tile-grid.png
 ```
 
-It reads `plugin.json` and `ui.json` and writes `plugins/<Name>/browser_images/soundsmode.png` and `trackedit.png`. The background is a close-up slice of the plugin's first UI page: page 1's controls, drawn with the plugin's own UI kit theme and accent colour, lit by a glow in the accent colour, softened and darkened a little. The name is drawn bold and centred with a faint black glow, and the corners are rounded. The icon is a circle cut around the first knob of page 1, with the white arrow. `--preview` also writes the tile in a mock Sounds mode grid.
+It reads `plugin.json` and `ui.json` and writes `plugins/<Name>/browser_images/soundsmode.png` and `trackedit.png`. The background is a close-up slice of the plugin's first UI page: page 1's controls, drawn with the plugin's own UI kit theme and accent colour, lit by a glow in the accent colour, softened and darkened a little. The name is drawn bold and centred with a faint black glow, and the corners are rounded. The icon is the tile's picture without the name, cut to a circle, with the white arrow; the arrow gets a black glow only if the picture is light behind it, and if the circle's rim would be too grey to stand out from the Main mode panel the tool lights it with the accent colour (and says so). `--icon-zoom 1.5` cuts the circle closer. `--preview` also writes the tile in a mock Sounds mode grid.
 
 Other backgrounds:
 
@@ -135,16 +140,18 @@ The result is a sound default, not a design. A tile that really represents the p
 
 ### By hand
 
-Any image editor will do. Start from a 270 × 110 canvas (or 540 × 220, then scale by exactly a half), keep the name centred and large (60–80 % of the tile) with a soft dark glow, round the corners by 4 pixels, export as PNG. For the icon, work at 64 × 64 (or 256 × 256, then scale down), mask a circle, add the arrow. Put both in `plugins/<Name>/browser_images/` and rebuild.
+Any image editor will do. Start from a 270 × 110 canvas (or 540 × 220, then scale by exactly a half), keep the name centred and large (60–80 % of the tile) with a soft dark glow, round the corners by 4 pixels, export as PNG. For the icon, work at 256 × 256 and scale down to 64 × 64: fill the square with a picture in the tile's colours and motif, mask a circle (transparent outside), add the white arrow, with a black outer glow if the picture is light behind it. Put both in `plugins/<Name>/browser_images/` and rebuild.
+
+In a plugin's own art script (like `examples/Modal/art.py`), `skin_art.track_edit_icon(picture, path)` does the circle and the arrow for you, with the same rules as `make_tile.py`: give it any picture (a `Canvas` or a Pillow image) in the tile's look and it saves `trackedit.png`. `focus=(x, y)` and `zoom=` choose the part of the picture; `glow=True` or `False` overrides the automatic choice.
 
 ### Checking
 
 ```
 python tools/build.py plugins/<Name>       # copies browser_images/ and validates
-python tools/validate.py plugins/<Name>    # names, formats, sizes
+python tools/validate.py plugins/<Name>    # names, formats, sizes; the icon's shape, colour and arrow (with Pillow)
 ```
 
-Then look at the images at their real size, and in the grid preview. On the MPC: install the plugin, press **Sounds**, choose the Plugins view, and find the tile; load it on a track and look at the Main mode panel for the icon.
+With Pillow installed, the validator also warns when `trackedit.png` is not round, has no white arrow in the middle, or is too grey round its edge to stand out from the Main mode panel. Then look at the images at their real size, and in the grid preview; look at the icon on a dark grey background as well. On the MPC: install the plugin, press **Sounds**, choose the Plugins view, and find the tile; load it on a track and look at the Main mode panel for the icon.
 
 ## Other images the MPC does not take from SDK plugins
 
@@ -162,3 +169,4 @@ Then look at the images at their real size, and in the grid preview. On the MPC:
 | No name on the tile | Expected: a full-tile image replaces the name. Put the name in the image. |
 | Old image still shown after an update | The MPC keeps images it has loaded until it restarts; restart the MPC. |
 | Track Edit button shows the generic icon | `trackedit.png` missing or misnamed; or the track is not a plugin track. |
+| Icon hard to see on the Main mode panel | It is too dark or grey; give it the tile's colours, brighter. If the arrow is lost in the picture, give it a black outer glow. |

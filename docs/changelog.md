@@ -48,6 +48,12 @@ All notable changes to the MPC Plugin SDK are recorded here, newest first.
 
 ### Changed
 
+- **Track Edit icons look like the MPC's own.** `tools/make_tile.py` now makes the icon from the tile's picture
+  (not a dimmed close-up of a knob): a circle on a transparent background in the tile's colours, with a white
+  arrow pointing right that gets a black outer glow only where the picture is light. An icon too grey to stand
+  out from the Main mode panel is lit with the accent colour. `skin_art.track_edit_icon()` does the same for art
+  scripts, and `tools/validate.py` warns about an icon that is not round, has no arrow, or is too grey (with
+  Pillow). The examples' icons follow the new rules (`docs/plugin-images.md`).
 - **Easier to read and to touch.** Generated touch screens have larger choice buttons (at least 56 × 56 px) and
   easier-to-grab faders, control names are a lighter grey, and the MPE settings are easier to hit. Desktop
   plugin windows use 12 pt text with controls in proportion, so they stay readable when scaled down; the

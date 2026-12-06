@@ -381,16 +381,19 @@ def browser_images():
     tile.putalpha(Image.composite(tile.getchannel("A"), mask, mask))
     tile.save(os.path.join(out, "soundsmode.png"), optimize=True)
 
-    c = A.Canvas(64, 64)
-    c.panel((1, 1, 62, 62), radius=12, fill="ff2a1a5a", outline="90ff6a4d", width=1.0)
-    c.glow(46, 14, 40, "ffff6a4d", 0.6)
+    # Track Edit icon: the tile's night sky and orbits, close up, cut to a circle with the white arrow
+    # (skin_art.track_edit_icon; docs/plugin-images.md).
+    c = A.Canvas(128, 128)
+    c.gradient("ff3a2370", "ff0d0826")
+    c.glow(100, 24, 90, "ffff6a4d", 0.75)
+    c.glow(20, 120, 80, "ff4de0d0", 0.5)
+    stars(c, 128, 128, 14, 7, 170)
     for r in range(3):
-        R = 25 - r * 8
-        c.ellipse((32 - R, 32 - R * 0.62, 2 * R, 2 * R * 0.62), outline=A.with_alpha(RING_COL[r], 200), width=1.3)
+        R = 58 - r * 17
+        c.ellipse((64 - R, 64 - R * 0.62, 2 * R, 2 * R * 0.62), outline=A.with_alpha(RING_COL[r], 210), width=2.4)
         a = math.radians(-40 + r * 110)
-        c.dot(32 + R * math.cos(a), 32 + R * 0.62 * math.sin(a), 3.0, RING_COL[r], glow=2)
-    c.dot(32, 32, 4, "fffff0e8", glow=3)
-    c.save(os.path.join(out, "trackedit.png"))
+        c.dot(64 + R * math.cos(a), 64 + R * 0.62 * math.sin(a), 6.0, RING_COL[r], glow=4)
+    A.track_edit_icon(c, os.path.join(out, "trackedit.png"))
 
 
 if __name__ == "__main__":
