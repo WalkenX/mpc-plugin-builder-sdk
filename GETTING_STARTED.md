@@ -1,6 +1,6 @@
 # Getting started
 
-You will have a plugin running on your MPC in about half an hour. You need: a Mac, Windows or Linux computer with Python 3.9+ and an AI coding agent (Claude Code or OpenAI Codex), an MPC standalone running **MPC OS 3.10.1 or later** (earlier versions cannot load third-party plugins), and a USB stick or SD card.
+You will have a plugin running on your MPC in about half an hour. You need: a Mac, Windows or Linux computer with Python 3.9+ and an AI coding agent (Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI or OpenCode), an MPC standalone running **MPC OS 3.10.1 or later** (earlier versions cannot load third-party plugins), and a USB stick or SD card.
 
 ## 1. Get the SDK
 

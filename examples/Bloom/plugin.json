@@ -2,7 +2,7 @@
   "name": "Bloom",
   "manufacturer": "MPC SDK Examples",
   "version": "1.0.0",
-  "sdk-version": "1.2-dev",
+  "sdk-version": "1.2",
   "format": "vst2",
   "kind": "effect",
   "uid": "MxBl",
