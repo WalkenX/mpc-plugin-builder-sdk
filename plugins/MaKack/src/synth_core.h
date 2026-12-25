@@ -70,15 +70,28 @@ struct Timbre
     float lfoPitch = 0.0f, lfoCutoff = 0.0f, lfoPwm = 0.0f, lfoPan = 0.0f;
 };
 
+// The modulation matrix: each route adds source x amount to a destination, for one timbre or both.
+enum ModSource { kSrcOff = 0, kSrcLfo1, kSrcLfo2, kSrcFilterEnv, kSrcAmpEnv, kSrcVelocity, kSrcWheel, kSrcPressure,
+                 kSrcKey, kSrcRandom, kSrcWander, kNumSources };
+enum ModDest { kDstPitch = 0, kDstDetune, kDstPulseWidth, kDstNoise, kDstCutoff, kDstReso, kDstDrive, kDstLevel, kDstPan,
+               kDstWidth, kDstLfo1Rate, kDstLfo2Rate, kNumDests };
+constexpr int kRoutes = 8;
+struct ModRoute { int source = kSrcOff, dest = 0, timbres = 3; float amount = 0.0f; };
+
 // Values common to all slots for one stretch of audio.
-struct Performance { float bend = 0.0f, wheelVibrato = 0.0f, glideCoef = 1.0f; };
+struct Performance
+{
+    float bend = 0.0f, wheelVibrato = 0.0f, glideCoef = 1.0f, wheel = 0.0f, pressure = 0.0f;
+    ModRoute routes[kRoutes];       // only the first numRoutes are in use
+    int numRoutes = 0;
+};
 
 // One note of one timbre: 4 oscillators + noise -> drive -> stereo filter -> amp envelope.
 class Slot
 {
 public:
     int      note = -1, timbre = 0;
-    bool     held = false, sustained = false;
+    bool     held = false, sustained = false, arp = false;     // arp: started by the arpeggiator, not by a key
     uint32_t order = 0;
 
     void prepare(double sampleRate, uint32_t seed)
@@ -155,6 +168,8 @@ private:
             phase_[o] = rng_.nextFloat();          // free-running oscillators: every note is a little different
             driftNow_[o] = driftTarget_[o] = rng_.nextBipolar();
         }
+        random_ = rng_.nextBipolar(); wander_ = wanderTarget_ = rng_.nextBipolar();
+        lfoSpeed_[0] = lfoSpeed_[1] = 1.0f;
         lfo_[0].reset(0.0f);
         lfo_[1].reset(rng_.nextFloat());           // LFO 2 starts anywhere, so the notes of a chord move apart
         setEnvelopes(t);
@@ -165,28 +180,46 @@ private:
     // Everything that does not need to be computed for every sample.
     void tick(const Timbre& t, const Performance& perf)
     {
-        for (int i = 0; i < 2; ++i) { lfo_[i].setShape(t.lfoShape[i]); lfo_[i].setFrequency(t.lfoRate[i]); }
+        for (int i = 0; i < 2; ++i) { lfo_[i].setShape(t.lfoShape[i]); lfo_[i].setFrequency(t.lfoRate[i] * lfoSpeed_[i]); }
         const float l1 = lfo_[0].process(), l2 = lfo_[1].process();
         const float env = filtEnv_.process();
 
-        // Pitch of each oscillator.
-        pitch_ += perf.glideCoef * ((float)soundingNote_ - pitch_);
-        const float base = pitch_ + perf.bend + 12.0f * t.octave + l1 * (t.lfoPitch + perf.wheelVibrato) - 69.0f;
-        static const float kDetune[kOscs] = {-1.0f, 0.8f, 0.37f, -0.45f};
-        static const float kSpread[kOscs] = {-1.0f, 1.0f, -0.4f, 0.4f};
+        // Matrix.
         if (--driftCount_ <= 0)
         {
             driftCount_ = (int)(sr_ / kTick * (0.2f + 0.4f * rng_.nextFloat()));
             for (int o = 0; o < kOscs; ++o) driftTarget_[o] = rng_.nextBipolar();
+            wanderTarget_ = rng_.nextBipolar();
         }
+        wander_ += 0.002f * (wanderTarget_ - wander_);
+        float mod[kNumDests] = {0.0f};
+        if (perf.numRoutes > 0)
+        {
+            const float source[kNumSources] = {0.0f, l1, l2, env, ampEnv_.level(), velocity_, perf.wheel, perf.pressure,
+                                               (pitch_ - 60.0f) * (1.0f / 36.0f), random_, clamp(1.8f * wander_, -1.0f, 1.0f)};
+            for (int i = 0; i < perf.numRoutes; ++i)
+                if (perf.routes[i].timbres & (1 << sounding_)) mod[perf.routes[i].dest] += source[perf.routes[i].source] * perf.routes[i].amount;
+        }
+        lfoSpeed_[0] = mod[kDstLfo1Rate] != 0.0f ? fastPow2(clamp(4.0f * mod[kDstLfo1Rate], -6.0f, 6.0f)) : 1.0f;
+        lfoSpeed_[1] = mod[kDstLfo2Rate] != 0.0f ? fastPow2(clamp(4.0f * mod[kDstLfo2Rate], -6.0f, 6.0f)) : 1.0f;
+
+        // Pitch of each oscillator.
+        pitch_ += perf.glideCoef * ((float)soundingNote_ - pitch_);
+        const float base = pitch_ + perf.bend + 12.0f * t.octave + l1 * (t.lfoPitch + perf.wheelVibrato) - 69.0f
+                         + 12.0f * mod[kDstPitch];
+        static const float kDetune[kOscs] = {-1.0f, 0.8f, 0.37f, -0.45f};
+        static const float kSpread[kOscs] = {-1.0f, 1.0f, -0.4f, 0.4f};
         const float smooth = snapGains_ ? 1.0f : 0.15f;
         snapGains_ = false;
-        const float pan = clamp(t.pan + l2 * t.lfoPan, -1.0f, 1.0f);
-        const float level = t.level * 0.28f;
+        const float pan = clamp(t.pan + l2 * t.lfoPan + mod[kDstPan], -1.0f, 1.0f);
+        const float level = t.level * 0.28f * clamp(1.0f + mod[kDstLevel], 0.0f, 2.0f);
+        const float detune = t.detune + 0.5f * mod[kDstDetune], width = clamp(t.width + mod[kDstWidth], 0.0f, 1.0f);
+        const float noise = clamp(t.noise + mod[kDstNoise], 0.0f, 1.5f), reso = clamp(t.reso + mod[kDstReso], 0.0f, 1.0f);
+        const float drive = clamp(t.drive + mod[kDstDrive], 0.0f, 1.0f);
         for (int o = 0; o < kOscs; ++o)
         {
             driftNow_[o] += 0.003f * (driftTarget_[o] - driftNow_[o]);
-            const float p = base + t.semis[o] + kDetune[o] * t.detune + driftNow_[o] * t.drift;
+            const float p = base + t.semis[o] + kDetune[o] * detune + driftNow_[o] * t.drift;
             const float inc = clamp(440.0f * fastPow2(p * (1.0f / 12.0f)) / sr_, 1.0e-6f, 0.45f);
             inc_[o] = inc; invInc_[o] = 1.0f / inc;
 
@@ -198,30 +231,30 @@ private:
             approach(mixSaw_, o, w == 2 ? g * 0.8f : (w == 3 ? g * 0.7f : 0.0f), smooth);
             approach(mixSq_, o, w == 3 ? g * 0.7f : 0.0f, smooth);
 
-            const float where = clamp(pan + kSpread[o] * t.width, -1.0f, 1.0f);
+            const float where = clamp(pan + kSpread[o] * width, -1.0f, 1.0f);
             approach(gainL_, o, level * std::sqrt(1.0f - where), smooth);
             approach(gainR_, o, level * std::sqrt(1.0f + where), smooth);
         }
-        noiseL_ += smooth * (t.noise * level * std::sqrt(1.0f - pan) - noiseL_);
-        noiseR_ += smooth * (t.noise * level * std::sqrt(1.0f + pan) - noiseR_);
-        pwShift_ = 1.0f - clamp(t.pulseWidth + l2 * t.lfoPwm, 0.05f, 0.95f);
+        noiseL_ += smooth * (noise * level * std::sqrt(1.0f - pan) - noiseL_);
+        noiseR_ += smooth * (noise * level * std::sqrt(1.0f + pan) - noiseR_);
+        pwShift_ = 1.0f - clamp(t.pulseWidth + l2 * t.lfoPwm + 0.45f * mod[kDstPulseWidth], 0.05f, 0.95f);
 
         // Filter.
         cutoff_ += 0.08f * (t.cutoffLog2 - cutoff_);
         const float oct = cutoff_ + env * t.envOct + l1 * t.lfoCutoff + (pitch_ - 60.0f) * (1.0f / 12.0f) * t.keyTrack
-                        + (velocity_ - 1.0f) * t.velFilter;
+                        + (velocity_ - 1.0f) * t.velFilter + 5.0f * mod[kDstCutoff];
         const float hz = clamp(fastPow2(clamp(oct, 3.0f, 15.0f)), 16.0f, 0.45f * sr_);
         const float g = std::tan(kPi * hz / sr_);
         const bool four = t.type == Timbre::LP24;
-        kB_ = four ? 1.3f - 1.2f * t.reso : 1.8f - 1.7f * t.reso;
+        kB_ = four ? 1.3f - 1.2f * reso : 1.8f - 1.7f * reso;
         const float kA = 1.7f;
         gA1_ = 1.0f / (1.0f + g * (g + kA)); gA2_ = g * gA1_; gA3_ = g * gA2_;
         gB1_ = 1.0f / (1.0f + g * (g + kB_)); gB2_ = g * gB1_; gB3_ = g * gB2_;
         type_ = t.type;
-        const float d = 1.0f + 5.0f * t.drive;
-        driveIn_ = d; driven_ = t.drive > 0.001f;
+        const float d = 1.0f + 5.0f * drive;
+        driveIn_ = d; driven_ = drive > 0.001f;
         // Hold the loudness roughly steady as drive and resonance go up.
-        out_ = (driven_ ? 1.0f / std::sqrt(d) : 1.0f) * (1.0f - 0.45f * t.reso);
+        out_ = (driven_ ? 1.0f / std::sqrt(d) : 1.0f) * (1.0f - 0.45f * reso);
     }
 
     static void approach(Vec4& v, int i, float target, float amount) { v[i] += amount * (target - v[i]); }
@@ -314,6 +347,7 @@ private:
     float cutoff_ = 10.0f, pitch_ = 60.0f, velocity_ = 1.0f, velGain_ = 1.0f, fade_ = 1.0f, fadeStep_ = 0.01f;
     float nextVelocity_ = 1.0f, nextVelGain_ = 1.0f, nextGlideFrom_ = -1.0f;
     float driftNow_[kOscs] = {0}, driftTarget_[kOscs] = {0};
+    float random_ = 0.0f, wander_ = 0.0f, wanderTarget_ = 0.0f, lfoSpeed_[2] = {1.0f, 1.0f};
     int   driftCount_ = 0, ctrl_ = 0, sounding_ = 0, soundingNote_ = 60, type_ = 0;
     bool  pending_ = false, released_ = false, snapGains_ = true, driven_ = false;
     ADSR  ampEnv_, filtEnv_;

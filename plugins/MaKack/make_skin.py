@@ -3,7 +3,7 @@
 
 The MPC has six function keys and the simple ui.json format gives every page its own. This script runs the SDK's
 generator, then moves the "T1 ..." and "T2 ..." pages of the same name onto one key as sub-pages: press OSC once for
-timbre 1, again for timbre 2. Run it after changing ui.json or the parameters, then build:
+timbre 1, again for timbre 2. The matrix pages join the MOD key, and the ARP page gets its 4 x 4 pattern buttons. Run it after changing ui.json or the parameters, then build:
 
     python3 tools/build.py plugins/MaKack --target native     (refreshes build/params.json)
     python3 plugins/MaKack/make_skin.py
@@ -19,11 +19,36 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SDK = os.path.dirname(os.path.dirname(HERE))
 SKINS = os.path.join(HERE, "skins")
+sys.path.insert(0, os.path.join(SDK, "tools"))
+import gen_ui  # noqa: E402
+
+# Pages that share a function key with others, besides the T1 / T2 pairs.
+SECTION = {"MTX 1-4": "MOD", "MTX 5-8": "MOD"}
 # The knobs in the MPC's Program / Track Q-Link mode, top row first.
 PROGRAM_KNOBS = ["T1 Cutoff", "T1 Reso", "T1 Attack", "T1 Release",
                  "T2 Cutoff", "T2 Reso", "T2 Attack", "T2 Release",
                  "T1 Level", "T1 Detune", "T1 Width", "T1 Drift",
                  "T2 Level", "T2 Detune", "T2 Width", "T2 Drift"]
+
+
+def add_pattern_buttons(text, param):
+    """Put the 16 pattern buttons on the ARP page: one tap selects the pattern, the chosen one is lit."""
+    tui = json.loads(text, object_pairs_hook=gen_ui.Obj)      # an Obj keeps duplicate keys and their order
+
+    def get(o, key):
+        return next(v for k, v in o if k == key)
+    tab = next(t for t in get(get(tui, "pageData"), "tabs") if get(t, "tabName") == "ARP")
+    entries = get(get(tab, "componentDefinition"), "componentsData")
+    for i in range(16):
+        x, y = 655 + (i % 4) * 154, 37 + (i // 4) * 146
+        entries.append(gen_ui.entry("pattern %d" % i, "Button",
+                                    gen_ui.button_data("pat%02d_on.png" % i, "pat%02d_off.png" % i, i, 16),
+                                    "%d %d 146 138" % (x, y), "No", "Show", "Always", remap=[("Data", "Parameter %d" % param)]))
+    # Discrete parameters are described to the screen by their choices; no generated control shows this one.
+    with open(os.path.join(HERE, "build", "params.json"), encoding="utf-8") as f:
+        choices = json.load(f)["params"][param]["choices"]
+    get(get(tui, "pageData"), "replacementStrings").append(gen_ui.obj(("key", "Parameter %d" % param), ("value", choices)))
+    return gen_ui.dump_json(tui) + "\n"
 
 
 def main():
@@ -38,7 +63,7 @@ def main():
         names = [p["name"] for p in json.load(f)["pages"]]
     keys, place = [], {}              # page name -> (function key, sub-page)
     for name in names:
-        section = re.sub(r"^T[12] ", "", name)
+        section = SECTION.get(name) or re.sub(r"^T[12] ", "", name)
         if section not in keys:
             keys.append(section)
         key = keys.index(section)
@@ -54,6 +79,9 @@ def main():
                       lambda m: "%s%d%s%d" % (m[1], place[m[2]][0], m[3], place[m[2]][1]), text)
     if n != len(names):
         sys.exit("make_skin: moved %d of %d pages" % (n, len(names)))
+    with open(params_json, encoding="utf-8") as f:
+        index = {p["name"]: i for i, p in enumerate(json.load(f)["params"])}
+    text = add_pattern_buttons(text, index["Arp Pattern"])
     with open(tui, "w", encoding="utf-8") as f:
         f.write(text)
 
@@ -63,8 +91,8 @@ def main():
     for entry in q["Screen Mode Q-Links"]["map"]:
         key, sub = place[names[entry["Tab"] - 1]]
         entry["Tab"], entry["SubTab"] = key + 1, sub + 1
-    with open(params_json, encoding="utf-8") as f:
-        index = {p["name"]: i for i, p in enumerate(json.load(f)["params"])}
+        if key == place["ARP"][0]:
+            entry["Q-Links"]["Q-Link 15"] = index["Arp Pattern"]      # top knob of the third column
     for i, name in enumerate(PROGRAM_KNOBS):
         q["Program Mode Q-Links"]["Q-Link %d" % (13 + i % 4 - 4 * (i // 4))] = index[name]
     with open(qlinks, "w", encoding="utf-8") as f:

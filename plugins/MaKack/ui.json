@@ -63,6 +63,17 @@
      "widget": "knob"
     },
     "empty"
+   ],
+   "art": [
+    {
+     "image": "voices.png",
+     "x": 983,
+     "y": 346,
+     "w": 278,
+     "h": 258,
+     "param": "Voices",
+     "frames": 17
+    }
    ]
   },
   {
@@ -462,6 +473,257 @@
      "param": "T2 Drift",
      "widget": "knob"
     },
+    "empty"
+   ]
+  },
+  {
+   "name": "MTX 1-4",
+   "controls": [
+    {
+     "param": "M1 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M2 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M3 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M4 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M1 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M2 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M3 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M4 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M1 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M2 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M3 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M4 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M1 Timbre",
+     "widget": "switch"
+    },
+    {
+     "param": "M2 Timbre",
+     "widget": "switch"
+    },
+    {
+     "param": "M3 Timbre",
+     "widget": "switch"
+    },
+    {
+     "param": "M4 Timbre",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "MTX 5-8",
+   "controls": [
+    {
+     "param": "M5 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M6 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M7 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M8 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M5 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M6 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M7 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M8 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "M5 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M6 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M7 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M8 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "M5 Timbre",
+     "widget": "switch"
+    },
+    {
+     "param": "M6 Timbre",
+     "widget": "switch"
+    },
+    {
+     "param": "M7 Timbre",
+     "widget": "switch"
+    },
+    {
+     "param": "M8 Timbre",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "ARP",
+   "controls": [
+    {
+     "param": "Arp",
+     "widget": "switch"
+    },
+    {
+     "param": "Arp Rate",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Latch",
+     "widget": "switch"
+    },
+    {
+     "param": "Arp Octaves",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Arp Mode",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Gate",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Arp Timbre",
+     "widget": "switch"
+    },
+    {
+     "param": "Arp Swing",
+     "widget": "knob"
+    },
+    "empty",
+    "empty"
+   ]
+  },
+  {
+   "name": "FX",
+   "controls": [
+    {
+     "param": "Reverb Mix",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Send",
+     "widget": "fader"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Rev Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Send",
+     "widget": "fader"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Rev Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "Rev Low Cut",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Spring",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
     "empty"
    ]
   }
