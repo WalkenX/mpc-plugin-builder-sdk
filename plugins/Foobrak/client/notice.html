@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Notice Foobrak</title>
+<style>
+@font-face{font-family:T;src:url(FONTS/TitilliumWeb-Regular.ttf);font-weight:400}
+@font-face{font-family:T;src:url(FONTS/TitilliumWeb-SemiBold.ttf);font-weight:600}
+@page{size:A4;margin:16mm 17mm}
+body{font:400 10.5pt/1.45 T,sans-serif;color:#2a211c;margin:0}
+.head{background:#1e1916;border-radius:4mm;padding:9mm 11mm;margin-bottom:6mm;color:#f6ead0}
+.head img{width:104mm;display:block}.head p{margin:4mm 0 0;font-size:12pt}
+h2{font-size:15pt;line-height:1.2;color:#b83f28;margin:7mm 0 2mm;break-after:avoid}
+h3{font-size:11.5pt;margin:4mm 0 1mm;break-after:avoid}
+p,ol,ul{margin:0 0 2.5mm}ol,ul{padding-left:6mm}li{margin-bottom:1mm}b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:10pt}td{border-bottom:.3mm solid #ddcfb4;padding:1.4mm 2mm;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
+tr,li,figure{break-inside:avoid}figure{margin:3mm 0}figure img{width:100%;border-radius:2mm;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.note{background:#f6ead0;border-radius:2mm;padding:3mm 4mm;break-inside:avoid}
+.sounds{columns:4;column-gap:5mm;font-size:8.6pt;line-height:1.38}.sounds h3{margin:3mm 0 .8mm;color:#1f7068;break-after:avoid}
+.sounds div{break-inside:avoid}.sounds i{font-style:normal;color:#76675a;display:inline-block;width:8mm}
+.page{break-before:page}.legal{font-size:8pt;color:#6b5d52;margin-top:6mm}
+</style>
+<div class="head"><img src="LOGO"><p>Synthétiseur à deux timbres pour MPC autonome, par Blackchief. Version VERSION.</p></div>
+<p>Foobrak est fait pour les grandes nappes : lofi, musique de film, orchestral. Il joue 16 voix, avec 2 timbres de 4 oscillateurs chacun, un arpégiateur que vous programmez pas à pas, une réverb à ressort et 350 sons d'usine.</p>
+<h2>Installer</h2>
+<p>Il vous faut <b>MPC OS 3.10.1 ou plus récent</b>, sur MPC X, X SE, Live, Live II, Live III, One, One+, Key 37, Key 61, XL ou Force. Foobrak ne fonctionne pas sur la MPC Sample, ni dans le logiciel MPC sur ordinateur.</p>
+<ol><li>Copiez le dossier <b>Blackchief - VST - Foobrak</b>, sans le renommer, dans un dossier nommé exactement <b>VST2 Plugins</b>, à la racine d'une clé USB, d'une carte SD ou du disque interne de la MPC.</li>
+<li>Sur la MPC, ouvrez <b>Preferences &gt; Enhancements (Beta)</b> et activez <b>Enable Enhancements</b> et <b>External Plugin Support</b>.</li>
+<li>Branchez le disque et redémarrez la MPC.</li><li>Créez une piste Plugin et choisissez Foobrak parmi les plugins externes.</li></ol>
+<h2>Premiers pas</h2>
+<p>Au départ, vous entendez <b>Brume</b>, une nappe large et lente. Tenez un accord, puis essayez ceci :</p>
+<ul><li>Parcourez les presets : ils sont rangés en 11 dossiers de style.</li><li>Tournez la molette de modulation. Elle ajoute du vibrato et, sur presque tous les sons, ouvre le filtre.</li><li>Page ARP, activez <b>Arp</b> et touchez une des 16 séquences pendant que vous tenez l'accord.</li></ul>
+<figure><img src="SHOTS/TUI-1-MAIN.png"></figure>
+<h2 class="page">Les pages</h2>
+<table>
+<tr><td>MAIN</td><td>Volume, mode des timbres, point de split, glide. Niveau, pan, octave et largeur de chaque timbre. Compteur de voix en temps réel.</td></tr>
+<tr><td>OSC</td><td>Pour chacun des 4 oscillateurs : onde, demi-tons, accord fin, niveau.</td></tr>
+<tr><td>FILT</td><td>Filtre (LP24, LP12, BP, HP), résonance, drive, enveloppes du filtre et du volume.</td></tr>
+<tr><td>MOD</td><td>LFO 1 et 2, detune, largeur d'impulsion, bruit et drift. Les pressions suivantes ouvrent la matrice de modulation.</td></tr>
+<tr><td>ARP</td><td>Arpégiateur et choix des 16 séquences. Les pressions suivantes ouvrent STEPS, NOTES et OCTAVE.</td></tr>
+<tr><td>FX</td><td>Réverb à ressort et envoi de chaque timbre. Étendue du pitch bend et sensibilité à la vélocité.</td></tr>
+</table>
+<p style="margin-top:2.5mm">Sur OSC, FILT et MOD, une première pression montre le timbre 1, une deuxième le timbre 2.</p>
+<h2>Les deux timbres</h2>
+<p><b>T1</b> ou <b>T2</b> joue un seul timbre. <b>Layer</b> superpose les deux. <b>Split</b> place T1 sous le Split Point et T2 à partir de lui. Une note en Layer compte pour 2 voix : vous avez donc 8 notes en Layer, et 16 dans les autres modes.</p>
+<h2>Programmer une séquence</h2>
+<div class="two"><figure><img src="SHOTS/TUI-10-ARP.png"></figure><figure><img src="SHOTS/TUI-11-STEPS.png"></figure></div>
+<p>Les 16 séquences partent de rythmes d'usine et sont toutes modifiables, même pendant la lecture. Elles suivent le tempo de la MPC.</p>
+<ul><li><b>STEPS</b> : pour chaque pas, Accent, Note, Chord (tout l'accord), Hold (prolonge) ou Rest (silence). <b>Seq Length</b> règle la longueur, de 1 à 16 pas.</li>
+<li><b>NOTES</b> : Auto suit le mode de l'arpège. 1 à 6 choisit une note de l'accord tenu, 1 étant la plus grave.</li><li><b>OCTAVE</b> : décale un pas de -1 à +2 octaves.</li>
+<li><b>Factory pattern</b> rétablit le rythme d'usine. <b>Clear all steps</b> vide la séquence.</li></ul>
+<p class="note">Vos séquences sont enregistrées avec le projet. Choisir un son d'usine ne les efface pas. Un son que vous enregistrez vous-même après avoir modifié des séquences les contient.</p>
+<h2>La matrice de modulation</h2>
+<p>Huit liaisons, chacune avec une source, une destination, une quantité et un timbre. La source <b>Wander</b> est un mouvement lent et aléatoire, différent pour chaque note : idéale pour faire vivre une nappe.</p>
+<h2>En cas de problème</h2>
+<ul><li><b>Foobrak n'apparaît pas :</b> vérifiez la version de MPC OS, les deux options d'Enhancements, puis le nom et l'emplacement du dossier VST2 Plugins.</li>
+<li><b>La MPC ralentit :</b> utilisez moins de voix, raccourcissez le Release, ou passez du mode Layer à T1.</li><li><b>Mettre à jour :</b> remplacez l'ancien dossier par le nouveau, puis redémarrez.</li></ul>
+<p>Foobrak est un plugin tiers : inMusic et Akai n'en assurent pas le support. Enregistrez souvent votre travail et essayez vos morceaux avant de jouer sur scène. Pour toute question : <b>blackchief.art</b></p>
+<h2>Les 350 sons</h2>
+<div class="sounds">SOUNDS</div>
+<p class="legal">© 2026 Blackchief. Tous droits réservés. Akai Professional, MPC et Force sont des marques d'inMusic Brands, Inc. VST est une marque de Steinberg Media Technologies GmbH. Blackchief n'est affilié à aucune de ces sociétés.</p>
+</html>

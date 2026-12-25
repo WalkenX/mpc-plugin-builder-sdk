@@ -3,7 +3,7 @@
 Synthétiseur polyphonique à deux timbres pour MPC, par Blackchief. Pensé pour les grandes nappes : lofi, musique de film, orchestral.
 Création originale, inspirée des petits synthés analogiques virtuels classiques ; aucun code, son ou preset n'en provient.
 
-## Ce qui marche (version d'essai 0.5.0)
+## Ce qui marche (version 1.0.0)
 
 - 2 timbres, chacun avec 4 oscillateurs (Sine, Tri, Saw, Square), bruit, drive, filtre stéréo (LP24, LP12, BP, HP), 2 enveloppes et 2 LFO par note.
 - **Timbres** (page MAIN) : `T1` ou `T2` seul, `Layer` (les deux superposés), `Split` (T1 sous le Split Point, T2 à partir de lui).
@@ -18,13 +18,11 @@ Création originale, inspirée des petits synthés analogiques virtuels classiqu
 - 350 sons d'usine dans 11 dossiers de style : Lofi, Cinema, Orchestral, Ambient, Retro 80, Funk Disco 70, Hip Hop, Soul RnB, Techno House, Pop, Sequences. La liste est dans [SONS.md](SONS.md). Ils sont réglés à la même force sonore. Sur presque tous, la molette de modulation ouvre le filtre.
 - Choisir un son d'usine ne touche pas aux séquences que vous avez modifiées. Un son que vous enregistrez vous-même après avoir modifié des séquences les contient.
 
-## Ancien nom
+## Versions
 
-Jusqu'à la version 0.4.1, ce plugin s'appelait MaKack. Le réglage des sons, les paramètres et l'identifiant (`uid`) sont les mêmes. La MPC retrouve pourtant un plugin par son nom : un projet ou un son enregistré avec MaKack demande toujours MaKack.
+Le plugin est en vente depuis la version 1.0.0. Les identifiants et l'ordre des paramètres, l'`uid`, le nom et le fabricant ne doivent plus changer : les projets des acheteurs en dépendent. Un nouveau paramètre s'ajoute à la fin. Jusqu'à la version 0.4.1, le plugin s'appelait MaKack.
 
-## Pas encore fait
-
-Pas de MPE. Des paramètres peuvent encore changer avant la version finale : ne pas garder de projet important sur cette version.
+Pas de MPE.
 
 ## Pages
 
@@ -64,4 +62,10 @@ python3 plugins/Foobrak/presets/check_sounds.py --levels   # joue et mesure chaq
 python3 plugins/Foobrak/presets/make_presets.py            # écrit presets.json et SONS.md, puis refaire build.py
 ```
 
-Licence : MIT.
+Le zip à remettre aux acheteurs (dossier du plugin, notice PDF, installation en français et en anglais, licences) :
+
+```
+python3 plugins/Foobrak/client/make_client_zip.py         # après build.py et preview_ui.py ; écrit dist/Foobrak-<version>.zip
+```
+
+Licence : tous droits réservés, Blackchief. Le framework du SDK compilé dans le plugin est sous licence MIT (`client/LICENCES.txt`).

@@ -1,0 +1,79 @@
+FOOBRAK {version} - Blackchief
+========================================================================
+
+FRANÇAIS
+--------
+
+Il vous faut une MPC autonome ou une Force avec MPC OS 3.10.1 ou plus récent :
+MPC X, X SE, Live, Live II, Live III, One, One+, Key 37, Key 61, XL, Force.
+Foobrak ne fonctionne pas sur la MPC Sample, ni dans le logiciel MPC sur ordinateur.
+
+1. Décompressez le zip sur votre ordinateur.
+
+2. Copiez le dossier entier    Blackchief - VST - Foobrak
+   dans un dossier nommé exactement    VST2 Plugins
+   à la racine d'une clé USB, d'une carte SD ou du disque interne de la MPC.
+   Créez le dossier « VST2 Plugins » s'il n'existe pas. Ne renommez rien.
+
+       (disque) / VST2 Plugins / Blackchief - VST - Foobrak / plugin.json
+
+3. Sur la MPC, ouvrez Preferences > Enhancements (Beta) et activez
+   « Enable Enhancements » et « External Plugin Support ».
+
+4. Branchez le disque, puis redémarrez la MPC.
+
+5. Créez une piste Plugin et choisissez Foobrak parmi les plugins externes.
+
+Mise à jour : remplacez l'ancien dossier par le nouveau, puis redémarrez.
+Désinstallation : supprimez le dossier « Blackchief - VST - Foobrak ».
+
+Foobrak n'apparaît pas ? Vérifiez la version de MPC OS, les deux options de
+l'étape 3, puis le nom et l'emplacement du dossier « VST2 Plugins ».
+
+Bon à savoir : Foobrak est un plugin tiers. inMusic et Akai n'en assurent pas
+le support. Enregistrez souvent votre travail et essayez vos morceaux avant
+de jouer sur scène.
+
+Le mode d'emploi et la liste des 350 sons sont dans « Notice Foobrak.pdf ».
+Aide : https://blackchief.art
+
+
+ENGLISH
+-------
+
+You need a standalone MPC or a Force running MPC OS 3.10.1 or later:
+MPC X, X SE, Live, Live II, Live III, One, One+, Key 37, Key 61, XL, Force.
+Foobrak does not run on the MPC Sample or in the MPC software on a computer.
+
+1. Unzip the file on your computer.
+
+2. Copy the whole folder    Blackchief - VST - Foobrak
+   into a folder named exactly    VST2 Plugins
+   at the top level of a USB drive, an SD card or the MPC's internal drive.
+   Create the "VST2 Plugins" folder if it does not exist. Do not rename anything.
+
+       (drive) / VST2 Plugins / Blackchief - VST - Foobrak / plugin.json
+
+3. On the MPC, open Preferences > Enhancements (Beta) and switch on
+   "Enable Enhancements" and "External Plugin Support".
+
+4. Connect the drive, then restart the MPC.
+
+5. Create a Plugin track and choose Foobrak from the external plugins.
+
+Update: replace the old folder with the new one, then restart.
+Uninstall: delete the "Blackchief - VST - Foobrak" folder.
+
+Foobrak does not show up? Check the MPC OS version, the two options in step 3,
+and the name and place of the "VST2 Plugins" folder.
+
+Good to know: Foobrak is a third-party plugin and is not supported by inMusic
+or Akai. Save your work often, and try your songs before you play them live.
+
+Help: https://blackchief.art
+
+------------------------------------------------------------------------
+Akai Professional, MPC et/and Force sont des marques d'/are trademarks of
+inMusic Brands, Inc. VST est une marque de/is a trademark of Steinberg Media
+Technologies GmbH. Blackchief n'est affilié à aucune de ces sociétés / is not
+affiliated with either company.

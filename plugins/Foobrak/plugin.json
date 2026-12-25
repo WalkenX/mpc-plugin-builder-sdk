@@ -1,7 +1,7 @@
 {
   "name": "Foobrak",
   "manufacturer": "Blackchief",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "sdk-version": "1.2",
   "format": "vst2",
   "kind": "instrument",
@@ -13,6 +13,6 @@
   "file64": "VST/foobrak-arm64.so",
   "description": "Foobrak: a two-timbre, 16-voice synth with four oscillators per timbre, for lofi, film and orchestral pads.",
   "author": "Blackchief",
-  "url": "",
-  "license": "MIT"
+  "url": "https://blackchief.art/produit/foobrak/",
+  "license": "Proprietary"
 }

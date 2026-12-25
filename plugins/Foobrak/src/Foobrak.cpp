@@ -74,7 +74,7 @@ public:
         i.name = "Foobrak";
         i.vendor = "Blackchief";
         i.uniqueId = MPC_FOURCC('B', '1', '2', 'W');   // must match "uid" in plugin.json
-        i.version = 500;    // 0.5.0
+        i.version = 1000;   // 1.0.0
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
