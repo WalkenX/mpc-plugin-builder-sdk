@@ -1,0 +1,469 @@
+{
+ "kit": "amber",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "MAIN",
+   "controls": [
+    {
+     "param": "Volume",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "Bend Range",
+     "widget": "knob"
+    },
+    {
+     "param": "Timbres",
+     "widget": "switch"
+    },
+    {
+     "param": "T1 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "Split Point",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Octave",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Octave",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Width",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Width",
+     "widget": "knob"
+    },
+    "empty"
+   ]
+  },
+  {
+   "name": "T1 OSC",
+   "controls": [
+    {
+     "param": "T1 Wave 1",
+     "widget": "switch"
+    },
+    {
+     "param": "T1 Wave 2",
+     "widget": "switch"
+    },
+    {
+     "param": "T1 Wave 3",
+     "widget": "switch"
+    },
+    {
+     "param": "T1 Wave 4",
+     "widget": "switch"
+    },
+    {
+     "param": "T1 Semi 1",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T1 Semi 2",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T1 Semi 3",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T1 Semi 4",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T1 Fine 1",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Fine 2",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Fine 3",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Fine 4",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Level 1",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Level 2",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Level 3",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Level 4",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "T2 OSC",
+   "controls": [
+    {
+     "param": "T2 Wave 1",
+     "widget": "switch"
+    },
+    {
+     "param": "T2 Wave 2",
+     "widget": "switch"
+    },
+    {
+     "param": "T2 Wave 3",
+     "widget": "switch"
+    },
+    {
+     "param": "T2 Wave 4",
+     "widget": "switch"
+    },
+    {
+     "param": "T2 Semi 1",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T2 Semi 2",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T2 Semi 3",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T2 Semi 4",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T2 Fine 1",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Fine 2",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Fine 3",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Fine 4",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Level 1",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Level 2",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Level 3",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Level 4",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "T1 FILT",
+   "controls": [
+    {
+     "param": "T1 Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Env Amt",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T1 Flt Attack",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Attack",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Reso",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Key Track",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Flt Decay",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Decay",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Filter",
+     "widget": "switch"
+    },
+    {
+     "param": "T1 Vel>Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Flt Sustain",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Sustain",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Drive",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T1 Flt Release",
+     "widget": "fader"
+    },
+    {
+     "param": "T1 Release",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "T2 FILT",
+   "controls": [
+    {
+     "param": "T2 Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Env Amt",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T2 Flt Attack",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Attack",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Reso",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Key Track",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Flt Decay",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Decay",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Filter",
+     "widget": "switch"
+    },
+    {
+     "param": "T2 Vel>Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Flt Sustain",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Sustain",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Drive",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T2 Flt Release",
+     "widget": "fader"
+    },
+    {
+     "param": "T2 Release",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "T1 MOD",
+   "controls": [
+    {
+     "param": "T1 LFO1 Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "T1 LFO2 Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "T1 Detune",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T1 LFO1 Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 LFO2 Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Pulse W",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T1 LFO1>Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 LFO2>PulseW",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Noise",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T1 LFO1>Cutoff",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T1 LFO2>Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "T1 Drift",
+     "widget": "knob"
+    },
+    "empty"
+   ]
+  },
+  {
+   "name": "T2 MOD",
+   "controls": [
+    {
+     "param": "T2 LFO1 Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "T2 LFO2 Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "T2 Detune",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T2 LFO1 Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 LFO2 Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Pulse W",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T2 LFO1>Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 LFO2>PulseW",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Noise",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "T2 LFO1>Cutoff",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "T2 LFO2>Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "T2 Drift",
+     "widget": "knob"
+    },
+    "empty"
+   ]
+  }
+ ]
+}
