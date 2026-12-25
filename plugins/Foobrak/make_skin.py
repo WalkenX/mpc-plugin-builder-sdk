@@ -6,9 +6,9 @@ generator, then moves the "T1 ..." and "T2 ..." pages of the same name onto one 
 timbre 1, again for timbre 2. The matrix pages join the MOD key and the step
 editor pages the ARP key. It also adds what ui.json cannot describe: the sequence buttons and the step grid. Run it after changing ui.json or the parameters, then build:
 
-    python3 tools/build.py plugins/MaKack --target native     (refreshes build/params.json)
-    python3 plugins/MaKack/make_skin.py
-    python3 tools/build.py plugins/MaKack
+    python3 tools/build.py plugins/Foobrak --target native     (refreshes build/params.json)
+    python3 plugins/Foobrak/make_skin.py
+    python3 tools/build.py plugins/Foobrak
 """
 import json
 import os

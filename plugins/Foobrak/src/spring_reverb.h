@@ -6,13 +6,13 @@
 // Here a long chain of stretched allpass filters does that smearing, inside a feedback loop with a delay (the length
 // of the spring) and a lowpass (its dull tone). The four springs have different lengths; two feed each ear.
 
-#ifndef MAKACK_SPRING_REVERB_H
-#define MAKACK_SPRING_REVERB_H
+#ifndef FOOBRAK_SPRING_REVERB_H
+#define FOOBRAK_SPRING_REVERB_H
 
 #include "synth_core.h"
 #include <vector>
 
-namespace makack {
+namespace foobrak {
 
 class SpringReverb
 {
@@ -103,6 +103,6 @@ private:
     float mix_ = 0.0f, mixTarget_ = 0.0f;
 };
 
-} // namespace makack
+} // namespace foobrak
 
-#endif // MAKACK_SPRING_REVERB_H
+#endif // FOOBRAK_SPRING_REVERB_H

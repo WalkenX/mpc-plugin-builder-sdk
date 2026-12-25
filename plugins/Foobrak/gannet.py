@@ -1,4 +1,4 @@
-"""The MaKack mascot, a northern gannet ("fou de bassan") with sunglasses and headphones, in flat 1970s shapes.
+"""The Foobrak mascot, a northern gannet ("fou de bassan") with sunglasses and headphones, in flat 1970s shapes.
 
 draw(canvas, x, y, scale, sing) draws the bust in profile, looking left. The design box is 278 x 330; sing 0..1 opens
 the bill. An original drawing.

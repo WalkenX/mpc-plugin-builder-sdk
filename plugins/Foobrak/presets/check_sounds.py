@@ -13,7 +13,7 @@ import make_presets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
-SIM, LIB = os.path.join(ROOT, ".sdk-tools/host_sim"), os.path.join(HERE, "../build/native/makack.so")
+SIM, LIB = os.path.join(ROOT, ".sdk-tools/host_sim"), os.path.join(HERE, "../build/native/foobrak.so")
 OUT = os.path.join(HERE, "../build/sounds")
 TARGET, PEAK = -20.0, -2.0            # loudest 400 ms in LUFS, and the highest peak allowed in dBFS
 

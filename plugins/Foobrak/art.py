@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Draws all of MaKack's own pictures: page backgrounds, the gannet and voice counter, the sequencer cells, the
+"""Draws all of Foobrak's own pictures: page backgrounds, the gannet and voice counter, the sequencer cells, the
 Sounds mode tile and the Track Edit icon.
 
 The logo itself is logo/*.png; this script only places it.
 
-    python3 plugins/MaKack/art.py        (needs Pillow; only after changing the look or the factory patterns)
+    python3 plugins/Foobrak/art.py        (needs Pillow; only after changing the look or the factory patterns)
 """
 import math
 import os
@@ -18,7 +18,7 @@ from gannet import A, BACK, BRICK, CREAM, EDGE, INK, MUSTARD, MUTED, ORANGE, PAN
 
 ASSETS = os.path.join(HERE, "assets")
 VOICES = 16
-LOGO_STRIPES = (71.1, 73.9, 76.5, 79.0, 81.6)      # where the stripes of the logo fall on the Sounds mode tile
+LOGO_STRIPES = (70.2, 72.8, 75.45, 77.95, 80.44)      # where the stripes of the logo fall on the Sounds mode tile
 
 # The step editor's grid, also used by make_skin.py: 16 columns, one row per value (top row first).
 COL_X, COL_STEP, CELL_W = 116, 72, 64
@@ -227,7 +227,7 @@ def main_card():
         c.text("OF %d" % VOICES, 118, 58, 23, MUTED, "SemiBold", "lm")
         for i in range(VOICES):
             c.panel((21 + (i % 8) * 30, 84 + (i // 8) * 30, 25, 23), radius=6, fill=STRIPES[3 - i // 4] if i < n else UNLIT)
-        logo(c, "makack-logo-fond-fonce.png", 14, 156, 250)
+        logo(c, "foobrak-logo-fond-fonce.png", 14, 156, 250)
         counts.append(c)
     A.film_strip(birds, path("gannet.png"))
     A.film_strip(counts, path("voices.png"))
@@ -240,7 +240,7 @@ def browser_images():
     os.makedirs(out, exist_ok=True)
 
     c = A.Canvas(270, 110, BACK)
-    logo(c, "makack-logo-fond-fonce.png", 12, 25, 252)
+    logo(c, "foobrak-logo-fond-fonce.png", 12, 25, 252)
     for k, s in enumerate((TEAL, MUSTARD, ORANGE, BRICK)):      # the logo's stripes start at the tile's edge
         c.rect((0, LOGO_STRIPES[k], 13, LOGO_STRIPES[k + 1] - LOGO_STRIPES[k]), s)
     img = c.image()
@@ -249,7 +249,7 @@ def browser_images():
     img.putalpha(mask.resize((270, 110), Image.LANCZOS))
     img.save(os.path.join(out, "soundsmode.png"))
     icon = A.Canvas(256, 256, BRICK)
-    logo(icon, "makack-embleme.png", -16, 0, 274)
+    logo(icon, "foobrak-embleme.png", -16, 0, 274)
     _icon, info = A.track_edit_icon(icon, os.path.join(out, "trackedit.png"))
     print("art: icon", {k: v if isinstance(v, bool) else round(v, 1) for k, v in info.items()})
 

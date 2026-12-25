@@ -1,4 +1,4 @@
-// arp.h - the MaKack arpeggiator: held notes in, a rhythm pattern of note-ons and note-offs out.
+// arp.h - the Foobrak arpeggiator: held notes in, a rhythm pattern of note-ons and note-offs out.
 //
 // SPDX-License-Identifier: MIT
 //
@@ -8,15 +8,15 @@
 //
 // There are 16 sequences of up to 16 steps, all editable (SequenceBank). They start as the 16 factory patterns below.
 
-#ifndef MAKACK_ARP_H
-#define MAKACK_ARP_H
+#ifndef FOOBRAK_ARP_H
+#define FOOBRAK_ARP_H
 
 #include <cmath>
 #include <atomic>
 #include <cstdint>
 #include "dsp/noise.h"
 
-namespace makack {
+namespace foobrak {
 
 struct ArpPattern { const char* name; const char* steps; };
 
@@ -266,6 +266,6 @@ private:
     mpc::dsp::Xorshift32 rng_{0xB1ACCu};
 };
 
-} // namespace makack
+} // namespace foobrak
 
-#endif // MAKACK_ARP_H
+#endif // FOOBRAK_ARP_H

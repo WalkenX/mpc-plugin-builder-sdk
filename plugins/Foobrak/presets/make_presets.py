@@ -147,7 +147,7 @@ KINDS = {"N": "Nappe", "S": "Cordes", "V": "Voix, cuivres et bois", "K": "Clavie
 def write_list(sounds):
     """SONS.md: the list for the player."""
     with open(os.path.join(HERE, "../SONS.md"), "w") as f:
-        f.write("# MaKack : les %d sons d'usine\n" % len(sounds))
+        f.write("# Foobrak : les %d sons d'usine\n" % len(sounds))
         for style in dict.fromkeys(s["style"] for s in sounds):
             here = [(i, s) for i, s in enumerate(sounds) if s["style"] == style]
             f.write("\n## %s (%d)\n\n| N° | Son | Type |\n|---|---|---|\n" % (style, len(here)))

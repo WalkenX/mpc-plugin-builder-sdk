@@ -1,12 +1,12 @@
-// synth_core.h - the MaKack sound engine: four oscillators at a time, and one "slot" (one note of one timbre).
+// synth_core.h - the Foobrak sound engine: four oscillators at a time, and one "slot" (one note of one timbre).
 //
 // SPDX-License-Identifier: MIT
 //
 // The four oscillators of a slot are computed together in one SIMD register (NEON on the MPC, SSE on a computer),
 // using the GCC / Clang vector extensions. That is what makes 64 oscillators affordable on the MPC.
 
-#ifndef MAKACK_SYNTH_CORE_H
-#define MAKACK_SYNTH_CORE_H
+#ifndef FOOBRAK_SYNTH_CORE_H
+#define FOOBRAK_SYNTH_CORE_H
 
 #include <cmath>
 #include <cstdint>
@@ -16,7 +16,7 @@
 #include "dsp/lfo.h"
 #include "dsp/noise.h"
 
-namespace makack {
+namespace foobrak {
 
 using namespace mpc::dsp;
 
@@ -355,6 +355,6 @@ private:
     Xorshift32 rng_;
 };
 
-} // namespace makack
+} // namespace foobrak
 
-#endif // MAKACK_SYNTH_CORE_H
+#endif // FOOBRAK_SYNTH_CORE_H

@@ -1,4 +1,4 @@
-// MaKack - a two-timbre polyphonic synthesizer for the MPC, by Blackchief.
+// Foobrak - a two-timbre polyphonic synthesizer for the MPC, by Blackchief.
 //
 // SPDX-License-Identifier: MIT
 //
@@ -29,7 +29,7 @@
 #include <utility>
 #include <vector>
 
-using namespace makack;
+using namespace foobrak;
 
 namespace {
 
@@ -65,23 +65,23 @@ enum { Sine = 0, Tri, Saw, Square };
 
 } // namespace
 
-class MaKack : public mpc::Plugin
+class Foobrak : public mpc::Plugin
 {
 public:
     static mpc::PluginInfo makeInfo()
     {
         mpc::PluginInfo i;
-        i.name = "MaKack";
+        i.name = "Foobrak";
         i.vendor = "Blackchief";
         i.uniqueId = MPC_FOURCC('B', '1', '2', 'W');   // must match "uid" in plugin.json
-        i.version = 401;    // 0.4.1
+        i.version = 500;    // 0.5.0
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
         return i;
     }
 
-    MaKack() : mpc::Plugin(makeInfo())
+    Foobrak() : mpc::Plugin(makeInfo())
     {
         using namespace mpc;
         addParam(floatParam ("volume",   "Volume", -40.0f, 6.0f, -6.0f, "dB", 1));
@@ -105,7 +105,7 @@ public:
         voices.automatable = false;          // a display, not a control
         addParam(voices);
         addSequenceParams();
-        if (numParams() != kNumParams) mpc::log("MaKack: parameter count mismatch (%d vs %d)", numParams(), kNumParams);
+        if (numParams() != kNumParams) mpc::log("Foobrak: parameter count mismatch (%d vs %d)", numParams(), kNumParams);
         startWithBrume();
     }
 
@@ -619,4 +619,4 @@ private:
     uint32_t counter_ = 0;
 };
 
-MPC_PLUGIN_ENTRY(MaKack)
+MPC_PLUGIN_ENTRY(Foobrak)
