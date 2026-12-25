@@ -3,7 +3,7 @@
 Synthétiseur polyphonique à deux timbres pour MPC, par Blackchief. Pensé pour les grandes nappes : lofi, musique de film, orchestral.
 Création originale, inspirée des petits synthés analogiques virtuels classiques ; aucun code, son ou preset n'en provient.
 
-## Ce qui marche (version d'essai 0.4)
+## Ce qui marche (version d'essai 0.4.1)
 
 - 2 timbres, chacun avec 4 oscillateurs (Sine, Tri, Saw, Square), bruit, drive, filtre stéréo (LP24, LP12, BP, HP), 2 enveloppes et 2 LFO par note.
 - **Timbres** (page MAIN) : `T1` ou `T2` seul, `Layer` (les deux superposés), `Split` (T1 sous le Split Point, T2 à partir de lui).
@@ -37,7 +37,7 @@ Sur OSC, FILT et MOD, appuyer une fois donne le timbre 1, une deuxième fois le 
 
 Sur STEPS, NOTES et OCTAVE, les Q-Link modifient les 16 pas, quatre par quatre.
 
-Images : fonds de page, mascotte (`gannet.py`), vignette Sounds et icône Track Edit, toutes dessinées par `art.py`.
+Images : fonds de page, mascotte (`gannet.py`), vignette Sounds et icône Track Edit, toutes dessinées par `art.py`, avec le logo de `logo/`.
 
 ## Processeur
 

@@ -74,7 +74,7 @@ public:
         i.name = "MaKack";
         i.vendor = "Blackchief";
         i.uniqueId = MPC_FOURCC('B', '1', '2', 'W');   // must match "uid" in plugin.json
-        i.version = 400;    // 0.4.0
+        i.version = 401;    // 0.4.1
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;

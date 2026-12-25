@@ -2,6 +2,8 @@
 """Draws all of MaKack's own pictures: page backgrounds, the gannet and voice counter, the sequencer cells, the
 Sounds mode tile and the Track Edit icon.
 
+The logo itself is logo/*.png; this script only places it.
+
     python3 plugins/MaKack/art.py        (needs Pillow; only after changing the look or the factory patterns)
 """
 import math
@@ -16,6 +18,7 @@ from gannet import A, BACK, BRICK, CREAM, EDGE, INK, MUSTARD, MUTED, ORANGE, PAN
 
 ASSETS = os.path.join(HERE, "assets")
 VOICES = 16
+LOGO_STRIPES = (71.1, 73.9, 76.5, 79.0, 81.6)      # where the stripes of the logo fall on the Sounds mode tile
 
 # The step editor's grid, also used by make_skin.py: 16 columns, one row per value (top row first).
 COL_X, COL_STEP, CELL_W = 116, 72, 64
@@ -62,6 +65,14 @@ def sunburst(c, cx, cy, r, step):
         c.dot(cx, cy, r - k * step, s)
 
 
+def logo(c, name, x, y, w):
+    """One of the logo's pictures, w pixels wide."""
+    from PIL import Image
+    img = Image.open(os.path.join(HERE, "logo", name)).convert("RGBA")
+    img = img.resize((round(w * A.SS), round(w * A.SS * img.height / img.width)), Image.LANCZOS)
+    c.img.paste(img, (round(x * A.SS), round(y * A.SS)), img)
+
+
 def timbre_badge(c, number):
     """The free column of a MOD page: 1970s stripes turning a corner, with the timbre's number."""
     x, y, w, h = A.column_rect(3)
@@ -99,7 +110,7 @@ def bird_on_spring(c):
 
 
 def pages():
-    page(["MAKACK", "TIMBRE 1", "TIMBRE 2", ""]).save(path("bg_main.png"))
+    page(["MASTER", "TIMBRE 1", "TIMBRE 2", ""]).save(path("bg_main.png"))
     for t, colour in ((1, ORANGE), (2, TEAL)):
         page(["OSC 1", "OSC 2", "OSC 3", "OSC 4"], colour).save(path("bg_osc%d.png" % t))
         page(["FILTER", "RESPONSE", "FILTER ENV", "AMP ENV"], colour).save(path("bg_filt%d.png" % t))
@@ -211,10 +222,12 @@ def main_card():
         birds.append(c)
         c = A.Canvas(278, 229, PANEL)
         c.rect((0, 0, 278, 4), INK)
-        c.text(str(n), 139, 62, 84, ORANGE if n else CREAM, "Bold", "mm")
-        c.text("VOICES OF %d" % VOICES, 139, 122, 23, MUTED, "SemiBold", "mm")
+        c.text(str(n), 102, 45, 68, ORANGE if n else CREAM, "Bold", "rm")
+        c.text("VOICES", 118, 32, 23, CREAM, "SemiBold", "lm")
+        c.text("OF %d" % VOICES, 118, 58, 23, MUTED, "SemiBold", "lm")
         for i in range(VOICES):
-            c.panel((21 + (i % 8) * 30, 148 + (i // 8) * 32, 25, 24), radius=6, fill=STRIPES[3 - i // 4] if i < n else UNLIT)
+            c.panel((21 + (i % 8) * 30, 84 + (i // 8) * 30, 25, 23), radius=6, fill=STRIPES[3 - i // 4] if i < n else UNLIT)
+        logo(c, "makack-logo-fond-fonce.png", 14, 156, 250)
         counts.append(c)
     A.film_strip(birds, path("gannet.png"))
     A.film_strip(counts, path("voices.png"))
@@ -226,21 +239,18 @@ def browser_images():
     out = os.path.join(HERE, "browser_images")
     os.makedirs(out, exist_ok=True)
 
-    def picture(w, h, bird_x, bird_y, bird_scale, cx, cy, r, step):
-        c = A.Canvas(w, h, "ff2a4f4c")
-        for k, s in enumerate((TEAL, MUSTARD, ORANGE, BRICK)):
-            c.dot(cx, cy, r - k * step, s)
-        G.draw(c, bird_x, bird_y, bird_scale, 0.7)
-        return c
-    c = picture(270, 110, 178, 8, 0.36, 235, 62, 210, 38)
-    c.text("MaKack", 93, 57, 47, "d0000000", "Black", "mm", glow=4)
-    c.text("MaKack", 93, 56, 47, CREAM, "Black", "mm")
+    c = A.Canvas(270, 110, BACK)
+    logo(c, "makack-logo-fond-fonce.png", 12, 25, 252)
+    for k, s in enumerate((TEAL, MUSTARD, ORANGE, BRICK)):      # the logo's stripes start at the tile's edge
+        c.rect((0, LOGO_STRIPES[k], 13, LOGO_STRIPES[k + 1] - LOGO_STRIPES[k]), s)
     img = c.image()
     mask = Image.new("L", (1080, 440), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, 1079, 439), 16, fill=255)
     img.putalpha(mask.resize((270, 110), Image.LANCZOS))
     img.save(os.path.join(out, "soundsmode.png"))
-    _icon, info = A.track_edit_icon(picture(256, 256, -6, 6, 0.98, 150, 130, 178, 34), os.path.join(out, "trackedit.png"))
+    icon = A.Canvas(256, 256, BRICK)
+    logo(icon, "makack-embleme.png", -16, 0, 274)
+    _icon, info = A.track_edit_icon(icon, os.path.join(out, "trackedit.png"))
     print("art: icon", {k: v if isinstance(v, bool) else round(v, 1) for k, v in info.items()})
 
 
