@@ -69,6 +69,16 @@ public:
         for (int i = 0; i < kPatternSteps; ++i) setStep(seq, i, Step::fromChar(kArpPatterns[seq].steps[i]));
         setLength(seq, kPatternSteps);
     }
+    bool isFactory() const     // has no sequence been edited?
+    {
+        for (int seq = 0; seq < kPatterns; ++seq)
+        {
+            if (length(seq) != kPatternSteps) return false;
+            for (int i = 0; i < kPatternSteps; ++i)
+                if (step(seq, i).pack() != Step::fromChar(kArpPatterns[seq].steps[i]).pack()) return false;
+        }
+        return true;
+    }
     void clear(int seq) { for (int i = 0; i < kPatternSteps; ++i) setStep(seq, i, Step()); }
 
 private:

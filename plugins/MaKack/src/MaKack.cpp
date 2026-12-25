@@ -74,7 +74,7 @@ public:
         i.name = "MaKack";
         i.vendor = "Blackchief";
         i.uniqueId = MPC_FOURCC('B', '1', '2', 'W');   // must match "uid" in plugin.json
-        i.version = 300;    // 0.3.0
+        i.version = 400;    // 0.4.0
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -106,7 +106,7 @@ public:
         addParam(voices);
         addSequenceParams();
         if (numParams() != kNumParams) mpc::log("MaKack: parameter count mismatch (%d vs %d)", numParams(), kNumParams);
-        addPrograms();
+        startWithBrume();
     }
 
     bool formatValue(int index, float plain, std::string& out) override
@@ -125,6 +125,7 @@ public:
         reverb_.prepare(sampleRate);
         controllers_.prepare(sampleRate, 10.0f);
         volume_.setTime(10.0f, sampleRate);
+        offsetCoef_ = (float)(6.2832 * 4.0 / sampleRate);
     }
 
     void reset() override
@@ -135,13 +136,17 @@ public:
         lastNote_ = -1; pedal_ = false;
         arp_.reset();
         reverb_.reset();
+        offset_[0] = offset_[1] = 0.0f;
         for (float& v : keyVelocity_) v = 0.0f;
         shown_ = -1;                          // after loading, the bank is right and the 16 steps on screen follow it
     }
 
     // The 16 sequences are saved with the project: "SEQ1", then per sequence its length and 16 steps, 2 bytes each.
+    // A bank nobody has edited saves nothing. That is also what the factory sounds (presets/) contain, so choosing one
+    // of them keeps the sequences the player has made; a sound saved after editing them brings its own.
     void saveExtraState(std::vector<uint8_t>& out) override
     {
+        if (bank_.isFactory()) return;
         for (char c : {'S', 'E', 'Q', '1'}) out.push_back((uint8_t)c);
         auto put = [&out](int v) { out.push_back((uint8_t)(v & 255)); out.push_back((uint8_t)(v >> 8)); };
         for (int q = 0; q < kPatterns; ++q)
@@ -181,8 +186,13 @@ public:
         for (int i = 0; i < ctx.numFrames; ++i)
         {
             const float g = volume_.process();
-            ctx.outputs[0][i] = limit(ctx.outputs[0][i] * g);
-            ctx.outputs[1][i] = limit(ctx.outputs[1][i] * g);
+            for (int c = 0; c < 2; ++c)
+            {
+                // Drive on a narrow pulse wave leaves a constant offset: take it out (a high-pass at a few Hz).
+                const float x = ctx.outputs[c][i];
+                offset_[c] += offsetCoef_ * (x - offset_[c]);
+                ctx.outputs[c][i] = limit((x - offset_[c]) * g);
+            }
         }
         showVoices(ctx.numFrames, ctx.sampleRate);
         showStep();
@@ -288,71 +298,17 @@ private:
         }
     }
 
-    // A program is the default sound plus the listed changes (plain values).
-    void program(const char* name, const std::vector<std::pair<int, float>>& changes)
+    // A new instance starts with the first factory sound, "Brume": a wide, slow analogue pad with a soft square an octave
+    // up. All the sounds, this one included, are MPC preset files made from presets/ (so no addProgram() here).
+    void startWithBrume()
     {
-        std::vector<float> v;
-        for (int i = 0; i < kSteps; ++i) v.push_back(param(i).def);        // programs leave the 16 sequences alone
-        for (const auto& c : changes) v[(size_t)c.first] = c.second;
-        if (firstProgram_.empty()) firstProgram_ = v;
-        addProgram(name, v);
-    }
-
-    void addPrograms()
-    {
-        program("Brume", {      // the default: a wide, slow analogue pad, with a soft square an octave up
+        const std::pair<int, float> changes[] = {
             {T2 + pWave1, Square}, {T2 + pWave2, Square}, {T2 + pWave3, Tri}, {T2 + pWave4, Sine},
             {T2 + pSemi1, 12}, {T2 + pSemi2, 12}, {T2 + pSemi4, 0}, {T2 + pLevel, 55}, {T2 + pCutoff, 900},
             {T2 + pAAtk, 1200}, {T2 + pARel, 2200}, {T2 + pLfo2Pwm, 45}, {T2 + pLfo2Pan, 30},
             {kMatrix + 0, kSrcWander}, {kMatrix + 1, kDstCutoff}, {kMatrix + 2, 14}, {kMatrix + 3, 2},
-            {kMatrix + 4, kSrcWheel}, {kMatrix + 5, kDstCutoff}, {kMatrix + 6, 50}, {kMatrix + 7, 2}});
-        program("Cinema Strings", {
-            {kMode, kModeT1}, {T1 + pSemi3, 12}, {T1 + pLevel3, 45}, {T1 + pDetune, 14}, {T1 + pWidth, 90},
-            {T1 + pCutoff, 2200}, {T1 + pReso, 5}, {T1 + pEnvAmt, 12}, {T1 + pAAtk, 600}, {T1 + pARel, 1100},
-            {T1 + pLfo1Pitch, 0.06f}, {T1 + pLfo1Rate, 5.2f}, {T1 + pDrift, 45}, {T1 + pLevel, 90}, {kRevMix, 32}, {kRevDecay, 3.5f},
-            {kMatrix + 0, kSrcPressure}, {kMatrix + 1, kDstCutoff}, {kMatrix + 2, 35}, {kMatrix + 3, 2}});
-        program("Lofi Keys", {
-            {kMode, kModeT1}, {T1 + pWave1, Tri}, {T1 + pWave2, Sine}, {T1 + pWave3, Sine}, {T1 + pWave4, Tri},
-            {T1 + pSemi2, 12}, {T1 + pLevel2, 30}, {T1 + pSemi4, 0}, {T1 + pDetune, 6}, {T1 + pDrift, 100},
-            {T1 + pWidth, 40}, {T1 + pNoise, 5}, {T1 + pCutoff, 850}, {T1 + pEnvAmt, 25}, {T1 + pFAtk, 1}, {T1 + pFDec, 500},
-            {T1 + pFSus, 10}, {T1 + pAAtk, 3}, {T1 + pADec, 1800}, {T1 + pASus, 25}, {T1 + pARel, 350},
-            {T1 + pDrive, 25}, {T1 + pLfo1Rate, 0.7f}, {T1 + pLfo1Pitch, 0.12f}, {T1 + pLevel, 100}});
-        program("Orgue Lointain", {
-            {T1 + pWave1, Sine}, {T1 + pWave2, Sine}, {T1 + pWave3, Sine}, {T1 + pWave4, Tri}, {T1 + pSemi2, 12},
-            {T1 + pSemi3, 19}, {T1 + pLevel3, 35}, {T1 + pDetune, 4}, {T1 + pCutoff, 3000}, {T1 + pEnvAmt, 0},
-            {T1 + pAAtk, 150}, {T1 + pASus, 100}, {T1 + pLfo2Pan, 40},
-            {T2 + pDetune, 18}, {T2 + pCutoff, 500}, {T2 + pReso, 35}, {T2 + pEnvAmt, 30}, {T2 + pFAtk, 3500},
-            {T2 + pAAtk, 2500}, {T2 + pARel, 3500}, {T2 + pLevel, 55}});
-        program("Basse et Nappe", {    // bass below middle C, pad above
-            {kMode, kModeSplit}, {T1 + pWave1, Saw}, {T1 + pWave2, Square}, {T1 + pWave3, Sine}, {T1 + pSemi3, -12},
-            {T1 + pWave4, Sine}, {T1 + pSemi4, -12}, {T1 + pWidth, 10}, {T1 + pDetune, 5}, {T1 + pCutoff, 350},
-            {T1 + pReso, 30}, {T1 + pEnvAmt, 40}, {T1 + pDrive, 30}, {T1 + pFAtk, 1}, {T1 + pFDec, 350}, {T1 + pFSus, 15},
-            {T1 + pAAtk, 2}, {T1 + pADec, 600}, {T1 + pASus, 70}, {T1 + pARel, 150}, {T1 + pLevel, 85},
-            {T2 + pCutoff, 1600}, {T2 + pDetune, 13}, {T2 + pLfo2Pan, 25}});
-        program("Vent du Large", {     // breathy, slow band-pass wash
-            {T1 + pType, Timbre::BP}, {T1 + pCutoff, 700}, {T1 + pReso, 45}, {T1 + pNoise, 40}, {T1 + pEnvAmt, 35},
-            {T1 + pFAtk, 4000}, {T1 + pAAtk, 1800}, {T1 + pARel, 3500}, {T1 + pLfo1Shape, 1}, {T1 + pLfo1Rate, 0.13f},
-            {T1 + pLfo1Cutoff, 30}, {T1 + pDetune, 16}, {T1 + pLevel, 100},
-            {T2 + pWave1, Tri}, {T2 + pWave2, Tri}, {T2 + pWave3, Sine}, {T2 + pWave4, Sine}, {T2 + pCutoff, 1500},
-            {T2 + pAAtk, 900}, {T2 + pARel, 3000}, {T2 + pLfo2Pan, 60}, {T2 + pLevel, 70},
-            {kRevMix, 45}, {kRevDecay, 6}, {kMatrix + 0, kSrcWander}, {kMatrix + 1, kDstPan}, {kMatrix + 2, 60}, {kMatrix + 3, 0},
-            {kMatrix + 4, kSrcWander}, {kMatrix + 5, kDstNoise}, {kMatrix + 6, 25}, {kMatrix + 7, 0}});
-        program("Funk du Fou", {       // hold a chord: plucky arpeggio, funky pattern
-            {kVolume, 0}, {kMode, kModeT1}, {kArpOn, 1}, {kArpPattern, 7}, {kArpOctaves, 2}, {kArpGate, 45}, {kArpSwing, 18},
-            {T1 + pWave2, Square}, {T1 + pWave3, Square}, {T1 + pDetune, 7}, {T1 + pCutoff, 420}, {T1 + pReso, 55}, {T1 + pEnvAmt, 50},
-            {T1 + pFAtk, 1}, {T1 + pFDec, 260}, {T1 + pFSus, 5}, {T1 + pFRel, 200}, {T1 + pAAtk, 2}, {T1 + pADec, 500},
-            {T1 + pASus, 40}, {T1 + pARel, 180}, {T1 + pDrive, 35}, {T1 + pLevel, 100}, {kRevMix, 18}, {kRevSpring, 80},
-            {kMatrix + 0, kSrcRandom}, {kMatrix + 1, kDstCutoff}, {kMatrix + 2, 18}, {kMatrix + 3, 0}});
-        program("Pluie Lofi", {        // timbre 1 drips, timbre 2 holds the chord underneath
-            {kVolume, -2}, {kArpOn, 1}, {kArpTimbre, 0}, {kArpPattern, 6}, {kArpMode, ArpSettings::UpDown}, {kArpOctaves, 2}, {kArpGate, 70}, {kArpSwing, 30},
-            {T1 + pWave1, Tri}, {T1 + pWave2, Sine}, {T1 + pWave3, Sine}, {T1 + pWave4, Tri}, {T1 + pSemi2, 12}, {T1 + pSemi4, 0},
-            {T1 + pLevel2, 35}, {T1 + pDrift, 100}, {T1 + pCutoff, 1500}, {T1 + pFAtk, 1}, {T1 + pFDec, 400}, {T1 + pFSus, 10},
-            {T1 + pAAtk, 2}, {T1 + pADec, 700}, {T1 + pASus, 15}, {T1 + pARel, 500}, {T1 + pNoise, 6}, {T1 + pDrive, 20}, {T1 + pLevel, 100},
-            {T2 + pCutoff, 600}, {T2 + pAAtk, 900}, {T2 + pARel, 1800}, {T2 + pLevel, 60}, {kRevMix, 35}, {kRevTone, 2800},
-            {kMatrix + 0, kSrcRandom}, {kMatrix + 1, kDstPan}, {kMatrix + 2, 70}, {kMatrix + 3, 0}});
-
-        // Start from the first program, so a fresh instance sounds like the name it shows.
-        for (int i = 0; i < kSteps; ++i) set(i, firstProgram_[(size_t)i]);
+            {kMatrix + 4, kSrcWheel}, {kMatrix + 5, kDstCutoff}, {kMatrix + 6, 50}, {kMatrix + 7, 2}};
+        for (const auto& c : changes) set(c.first, c.second);
     }
 
     void readParameters(double sampleRate)
@@ -642,8 +598,8 @@ private:
         return x < 0.0f ? -y : y;
     }
 
-    std::vector<float> firstProgram_;     // constructor only
     Slot   slots_[kSlots];
+    float  offset_[2] = {}, offsetCoef_ = 0.0005f;
     Timbre timbres_[2];
     Performance perf_;
     MidiControllers controllers_;

@@ -1,0 +1,376 @@
+# The factory bank, one sound per line, in the order of the player's list.
+#   TYPE Name: patch changes + patch changes | whole-sound settings
+# TYPE: N pad, S strings, V voices and winds, K keys, O organ, C bells and plucks, B bass, L lead, A arpeggio, D split, E effect.
+# "[Style] c*1.2" opens the filter of every sound of that style except the basses.
+# Changes: "c*0.6" multiplies, "o+1" adds, "c=900" sets; A and F are the amp and filter envelopes; "at" and "rl" their attack and release.
+[Lofi]
+N Brume: =Brume
+N Pluie Lofi: =Pluie Lofi
+K Lofi Keys: =Lofi Keys
+N Nappe Cassette: tape
+N Nappe Vinyle: tape c*0.7 n=14 dr=80 + warm v=45 c*0.6 o-1
+N Dimanche Gris: warm dr=100 L1=Sine/0.7/0.14/0 + felt v=60
+N Vitre Embuee: hollow c*0.7 dr=95 + tape v=50 o-1
+N Couverture: warm c*0.55 dt=16 dr=80 + sub v=35 A=600/900/85/900
+N Lampe Orange: pwm c*0.6 d=20 dr=90 + warm v=55 o-1 c*0.7
+N Neige Lente: glass c*0.35 dr=100 n=5 + tape v=55
+N Cafe Froid: tape ft=LP12 c*0.8 pw=30 w=QTQT dr=100 + breath v=40 c*0.8
+N Fenetre Ouverte: breath n=26 dr=90 + tape v=65 c*0.9
+N Vieux Synthe: sweep c*1.4 e*0.5 dr=100 at=400 L1=Sine/0.5/0.22/0 | rs=70
+N Bande Usee: strings c*0.35 dr=100 d=30 L1=Triangle/0.8/0.25/0 n=8 | rt=2200
+N Sieste: choir c*0.8 dr=90 at=900 + warm v=55 c*0.7
+N Bruit de Rue: tape n=20 c*0.6 + drone v=45 o+1 c*1.5
+N Minuit Passe: dark c*1.2 at=700 dr=90 + epiano v=60 c*0.7
+N Souvenir Flou: glass c*0.5 wd=100 dr=100 L1=Sine/0.4/0.2/0 + celli v=50 dr=90
+S Cordes Delavees: strings c*0.45 dr=100 n=7 at=300 L1=Sine/0.9/0.16/0 | rt=2600
+S Violon Poussiere: violins c*0.4 o-1 dr=100 n=8 d=18 | rt=2600 rs=70
+K Piano Feutre: felt
+K Piano Use: felt dr=100 n=9 L1=Sine/0.8/0.14/0 d=16 c*1.2 + tape v=25 c*0.7
+K Rhodes Fatigue: epiano dr=100 c*0.6 L1=Sine/0.7/0.2/0 d=36 n=5 l=90/60/10/0 A=3/1200/10/280 | rt=2600
+K Rhodes de Pluie: epiano c*0.8 dr=80 n=6 + breath v=30 n=30 | rv=32
+K Wurli Cabossee: wurli dr=100 c*0.8 L1=Triangle/0.9/0.13/0
+K Boite a Souvenirs: musicbox c*0.45 dr=100 o-1 n=5
+K Clavier Carton: mallet c*0.7 dr=90 n=8 d=28 | rs=80
+K Accord Sample: stab c*0.8 n=10 d=32 dr=100 A=4/900/20/300 wd=40 | rt=2400
+K Orgue de Placard: organ c=1300 dr=100 d=30 n=6 wd=20
+C Marimba Brume: mallet c*0.9 dr=70 + warm v=40 c*0.6
+C Cloche Fanee: bell c*0.3 dr=100 o-1 n=4 L1=Sine/0.6/0.12/0
+C Goutte de The: drip c*0.8 o+1
+B Basse Coton: sub c*0.9 dr=60
+B Basse Goudron: rubber c*0.55 d=35 dr=60 r*0.5
+B Basse Cassette: moogbass c*0.7 e*0.6 r*0.4 dr=90 n=5 d=40
+L Flute Echantillon: flute c*0.5 dr=100 n=22 d=14 | rt=2600
+L Sifflet du Matin: whistle c*0.4 dr=100 n=16 o-1 gl=60
+L Theme Fragile: sine dr=100 L1=Sine/4.2/0.12/0 c*0.6 gl=60 n=5
+L Lead Transistor: lead c*0.45 dr=90 d=35 n=6 r*0.6
+A Boucle Lofi: epiano c*0.9 dr=80 | @Lofi,1/16,Up,1,55,38
+A Balcon: felt c*1.2 dr=80 + tape v=45 | @Syncope,1/8,Up/Down,2,70,20,T1
+A Tasse Vide: drip dr=100 + warm v=50 c*0.7 | @Goutte,1/16,Random,2,65,34,T1
+A Tete Baissee: mallet c*0.8 dr=80 n=6 | @Lofi,1/8,Played,1,60,40
+D Basse et Rhodes: sub c*1.1 v=85 + epiano dr=80 | split=54
+D Basse et Nappe: =Basse et Nappe
+
+[Cinema]
+N Orgue Lointain: =Orgue Lointain
+N Vent du Large: =Vent du Large
+N Generique: strings A*1.2 + horns v=65 at=500 rl=1200
+N Plan Large: strings wd=100 at=1200 rl=2400 + drone v=60 o+1
+N Horizon: fifths + glass v=50
+N Lever du Jour: sweep c*1.3 + violins v=50 at=1500 rl=2000
+N Nuit Bleue: dark + shimmer v=35
+N Desert: hollow at=1500 rl=3200 + wind v=35 | rv=52 rd=7
+N Ocean Noir: dark c*0.7 o-1 + breath v=50
+N Tension: drone c*1.6 L1=Triangle/5.5/0/18 + violins v=35 s=12/13/0/1 at=1800 rl=1500
+N Menace: drone d=30 r=45 + dark v=65 s=0/-12/1/-12
+N Apparition: glass at=2200 rl=4500 + choir v=55 at=1800 rl=3000 | rv=58 rd=8
+N Souvenir d Enfance: musicbox v=60 + violins v=60 c*0.6
+N Adieu: celli at=500 rl=1500 + warm v=50 | rv=42
+N Grand Retour: strings c*1.4 at=350 + brass v=55 at=350 rl=900
+N Foret Ancienne: breath c*0.7 + celli v=65 at=900 rl=1800
+N Espace Profond: drone + shimmer v=50 | rv=62 rd=9
+N Memoire: pwm at=900 rl=2200 c*0.8 + glass v=45 o+1
+N Cathedrale: choir at=900 rl=2600 + pipe v=45 at=600 rl=1500 | rv=60 rd=8
+N Ville la Nuit: sweep c*1.6 r*0.7 at=700 + pwm v=50
+N Orage au Loin: drone n=30 c*1.4 + dark v=55 L1=Triangle/0.11/0/30
+N Derniere Scene: strings c*0.7 at=1000 rl=2600 + felt v=60 c*1.3
+N Lumiere Froide: glass r=30 L1=Sine/0.13/0/18 + fifths v=45 o+1 c*1.4
+N Poursuite: strings at=60 rl=350 A*0.5 c*1.2 | mode=T1 rv=22 @Droit,1/16,Up,1,60,0
+S Cinema Strings: =Cinema Strings
+S Cordes Intimes: violins l=80/0/0/50 wd=40 + celli v=65 | rv=26
+S Cordes Glacees: violins c*1.5 L1=Sine/6.5/0.05/0 at=1600 rl=2400 ft=HP c=500 e=0 + glass v=45
+S Tremolo: violins L1=Triangle/7.5/0/0 L2=Triangle/7.2/0/25 m=LFO_1>Level:-80 c*0.8
+V Choeur d Ouverture: choir + strings v=50
+V Cuivres Heroiques: brass + horns v=75
+V Cor Solitaire: horns wd=25 dt=3 l=90/30/50/20 | rv=48 rd=5
+V Cuivres Sombres: horns o-1 c*0.8 e*1.2 + drone v=45
+K Piano de Film: felt c*2 A=2/2400/0/900 dr=20 + strings v=38 at=1200
+K Piano Lointain: felt c*1.1 A=3/2200/0/1100 | rv=62 rd=7
+C Cristal: bell c*1.2 + shimmer v=35
+C Cloche du Destin: bell o-2 A=1/4500/0/4500 + drone v=40 | rv=52 rd=8
+B Grondement: sub c*1.3 A=300/900/100/1200 n=8 d=25 + drone v=65 | rv=25
+B Pulsation Grave: moogbass c*0.8 A=3/240/15/200 + sub v=60 | rv=20 @Croches,1/8,Played,1,55,0
+A Compte a Rebours: pluck c*0.6 + dark v=55 | @Pointe,1/16,Played,1,40,0,T1
+A Infiltration: pizz o-1 + drone v=45 o+1 | @Syncope,1/16,Up,2,45,0,T1
+A Enquete: mallet c*0.8 + dark v=60 | @Vagues,1/8,Up/Down,2,60,0,T1
+A Voyage: pluck c*1.3 A*1.5 + strings v=60 | @Cinema,1/16,Up/Down,2,70,0,T1
+E Impact: stab o-2 A=1/2600/0/2800 F=1/1500/0/1500 n=45 d=40 | rv=60 rd=8
+E Montee: sweep n=30 A=6000/3000/100/900 F=8000/4000/100/900 c=140 e=85 r=50 m=Filt_Env>Pitch:75
+D Contrebasse et Cordes: celli o-1 v=85 + strings | split=55
+
+[Orchestral] c*1.25
+S Orchestre a Cordes: strings at=280 rl=800 + celli v=65
+S Violons Premiers: violins
+S Violons Seconds: violins o-1 c*0.75 dt=13 at=380
+S Altos: celli o+1 c*1.1 l=70/75/20/40 at=240
+S Violoncelles: celli
+S Contrebasses: celli o-1 c*0.8 at=200 wd=30
+S Cordes Pizzicato: pizz
+S Pizzicato Grave: pizz o-1 c*0.8 A*1.4
+S Spiccato: violins A=6/220/0/200 F=3/160/10/150 c*0.45 e=36 vf=45 o-1
+S Marcato: strings A=20/420/45/320 F=10/350/30/300 c*0.45 e=38 vf=45
+S Quatuor: violins wd=60 dt=4 l=80/0/35/30 at=140 rl=420 + celli v=70 dt=4 at=150 rl=420
+S Sourdines: violins c*0.38 o-1 at=500 r=20 + celli v=50 c*0.7
+S Harmoniques: violins w=TITI s=12/24/12/24 at=700 rl=1400 n=10 c*1.3 | rv=46
+S Cordes Legato: strings at=180 rl=600 gl=70 c*0.8
+S Cordes Expressives: strings c*0.55 m=Pressure>Cutoff:70;Mod_Wheel>Cutoff:70 L1=Sine/5.4/0.1/0
+S Tutti: strings at=110 c*1.6 rl=700 e*1.5 + brass v=85 at=70 rl=600 o-1
+V Cuivres Ensemble: brass at=70
+V Trompettes: brass w=SQSS s=0/0/12/0 pw=30 c*1.5 at=30 rl=220 wd=30
+V Trombones: brass o-1 c*1.1 at=65 wd=30
+V Cors en Fa: horns
+V Tuba: horns o-1 l=90/20/30/50 c*0.8 wd=5 rl=250
+V Fanfare: brass e*1.3 at=20 rl=260 + horns v=70 at=40 o-1
+V Flute Traversiere: flute
+V Piccolo: flute o+1 c*1.4 n=12
+V Clarinette: reed
+V Clarinette Basse: reed o-1 c*0.8
+V Hautbois: oboe
+V Basson: oboe o-1 c*0.55 pw=25
+V Bois Ensemble: flute v=80 wd=60 + reed v=65 wd=60 o-1
+V Petite Harmonie: oboe v=70 + horns v=65
+V Choeur Classique: choir
+V Choeur d Hommes: choirlow
+V Soprano: choir w=ITTI s=0/0/12/0 o+1 wd=20 dt=3 c*1.4 L1=Sine/5.6/0.25/0 n=7 at=220
+C Harpe: pluck w=TSTI s=0/0/12/0 l=80/22/18/60 c*1.4 r=8 e=35 A=1/1700/0/1500 dt=3 | rv=36
+C Celesta: musicbox o-1 w=IIIT s=0/12/24/0 l=90/30/10/18 c*1.6 r=2 dr=5 A=1/1500/0/1100
+C Glockenspiel: bell o+1 c*1.3 A=1/1300/0/1200
+C Timbales: mallet o-2 c*0.5 n=16 A=1/1100/0/900 l=90/70/0/50 m=Filt_Env>Pitch:60 | rv=40
+C Cloches Tubulaires: bell s=0/7/14/19 l=80/45/40/30 o-1 A=1/3800/0/3500 | rv=50
+O Grand Orgue: pipe l=80/75/60/50 + pipe o-1 v=70
+A Ostinato: violins A=8/260/10/200 F=4/180/10/160 c*0.45 e=34 o-1 + celli v=60 | @Tresillo,1/16,Played,1,50,0,T1
+
+[Ambient]
+N Aurore: shimmer v=70 + warm v=70 at=1800 rl=3000
+N Lichen: breath + hollow v=60
+N Maree: sweep L1=Triangle/0.08/0/30 e*0.5 c*1.6 rl=3200 + wind v=30 | rv=50 rd=7
+N Meduses: glass L1=Sine/0.18/0.12/14 + pwm v=45 c*0.7 at=1400 rl=2800
+N Flottaison: hollow at=1600 rl=3600 L2=Triangle/0.12/40/60 | mode=T1 rv=55
+N Poussiere d Etoiles: shimmer + glass v=55 | rv=64 rd=8
+N Nuage Bas: warm c*0.6 at=1800 rl=3400 n=8 + breath v=40 o-1
+N Ile Deserte: wind v=70 c*0.8 + fifths v=60
+N Sous la Glace: glass c*0.6 r=35 + dark v=55 | rv=60 rd=8
+N Respiration: breath m=LFO_1>Level:-60;LFO_1>Cutoff:30 L1=Sine/0.16/0/0 + warm v=50 at=1500 rl=2800
+N Mousse: tape at=1500 rl=3000 c*1.1 + shimmer v=30
+N Temps Suspendu: strings at=2600 rl=4200 c*0.6 + glass v=55 at=2600 | rv=56 rd=7
+N Lac Immobile: fifths c*1.2 dt=5 L2=Sine/0.1/0/45 + sub v=30 A=1200/1500/90/2500 o+1
+N Aquarelle: pwm at=1300 rl=2900 L2=Triangle/0.18/70/50 + choir v=40 at=1600 rl=2600
+N Sable: breath n=60 c*1.3 + hollow v=50 o-1
+N Constellation: glass s=0/12/24/19 + drone v=45 o+1
+N Vapeur: breath ft=HP c=900 r=20 n=30 at=1600 rl=3200 + warm v=60 at=1300 rl=2600
+N Reve Lucide: sweep ft=BP c*3 r=45 at=1600 rl=3000 L1=Triangle/0.11/0/24 + shimmer v=40
+N Infini: drone o+1 at=3000 rl=6000 + shimmer v=45 rl=6000 | rv=66 rd=10
+N Voile: choir at=1800 rl=3400 c*0.8 wd=100 + strings v=40 c*0.5 at=1800 rl=3000
+N Banquise: glass c*1.5 at=1800 rl=4000 + wind v=32 c*1.6 | rv=58 rd=8
+N Racines: drone c*1.2 + celli v=50 at=1500 rl=2600 dr=70
+N Clairiere: warm at=1100 rl=2400 c*1.3 + flute v=30 at=900 rl=1500 o+1
+N Bourdon: drone L1=Sine/0.05/0/30 s=-12/-5/0/-24 | mode=T1
+N Halo: shimmer o=0 s=0/12/19/24 v=75 c*0.7 + hollow v=50 at=2000 rl=3500
+C Pluie Fine: drip o+1 A*1.6 + breath v=35 | rv=52 rd=6
+C Lucioles: bell o+1 v=70 L2=Sine/0.4/0/70 m=Random>Pan:90 + shimmer v=35
+C Bol Tibetain: bell s=0/12/17/24 f=0/6/-9/4 at=30 A=30/6000/0/6000 F=1/3000/0/3000 c*0.7 L1=Sine/0.9/0/10 | rv=54 rd=8
+K Piano Noye: felt A=4/2600/0/2400 c*1.4 + shimmer v=35 | rv=60 rd=7
+A Ruisseau: drip A*1.4 + warm v=55 at=1200 rl=2400 | rv=48 @Vagues,1/16,Random,3,70,0,T1
+A Rosee: musicbox A*1.4 + glass v=50 | rv=50 @Goutte,1/8,Random,2,80,0,T1
+A Nappe Mouvante: sweep at=200 rl=1800 A*0.6 e*0.6 c*2 | mode=T1 rv=48 @Nappe,1/8,Up/Down,2,100,0
+E Vent Polaire: wind c*2 | mode=T1
+E Vagues: wind ft=LP24 c=700 r=12 L1=Sine/0.1/0/55 m=LFO_1>Level:-55 | mode=T1 rv=40
+E Grotte: wind c*0.45 r=75 + drip v=60 | rv=66 rd=9
+
+[Retro 80] c*1.35
+N Nappe Neon: strings w=SQSS pw=30 c*1.5 dt=20 at=250 rl=1000 e*2 L1=Sine/0.8/0.05/0 L2=Triangle/0.5/45/20
+N Cabriolet: pwm c*1.6 dt=13 + strings v=50
+N Coucher de Soleil: sweep c*1.8 e*0.7 at=600 + strings v=45 o+1
+N Verre Fumee: glass c*0.9 at=250 rl=1300 + pwm v=55
+N Nappe Digitale: glass w=IQTI pw=15 at=120 rl=1100 c*0.7 + bell v=35
+N Polysynthe: strings at=40 rl=700 c*0.7 e*2 F=40/900/45/800
+N Ordinateur: pwm pw=25 at=90 r=30 L1=Square/3/0/8
+N Autoroute de Nuit: strings c*0.6 at=500 + sub v=45 A=20/800/90/800
+S Machine a Cordes: strings w=SSSS s=0/12/0/12 c*1.6 dt=20 at=130 rl=700 L1=Sine/0.65/0.08/0 e=0
+S Cordes Disque Laser: violins at=100 c*1.2 dt=17 rl=800 + strings v=55 at=120
+V Cuivres de Synthe: brass at=12 rl=260 dt=14 c*1.2
+V Fanfare de Stade: brass at=8 rl=320 s=0/0/12/-12 dt=16 e*1.2 + strings v=45 at=80 rl=500
+V Choeur Numerique: choir at=140 rl=800 c*1.3 n=14 + glass v=35 at=120 rl=900
+K Piano Electrique DX: epiano w=IITI s=0/0/24/24 l=90/60/16/10 c*2.6 dr=5 d=0 dt=8
+K Piano et Cordes 86: epiano c*2.4 dr=5 d=0 + strings v=48
+K Clavecin de Synthe: clav w=SQSS s=0/12/0/12 c*2 r=12 A=1/800/0/200 d=0 wd=60
+K Synthe Pop: stab c*1.5 A=3/600/45/240 wd=85
+O Orgue de Salon: organ c*0.6 d=5 wd=80 L2=Sine/5.5/0/40
+C Cloche Digitale: bell c*1.4 A=1/1700/0/1500 + glass v=30 at=200
+C Marimba Digitale: mallet c*1.5 l=80/40/35/30 A=1/420/0/380
+C Pluck Neon: pluck c*1.4 wd=90
+C Cristaux: musicbox w=QIQI pw=12 s=0/12/19/24 c*1.8 r=22 dr=10 wd=95 A*1.9 L2=Sine/3/20/60
+B Basse Octave: moogbass s=0/0/-12/0 c*1.1 A=1/300/40/80
+B Basse FM: fmbass
+B Basse Poursuite: moogbass c*1.2 r*1.2 A=1/200/30/60 | @Octaves,1/16,Played,2,50,0
+B Basse Slap Synthe: fmbass c*1.4 e*1.2 r=34 A=1/330/15/70
+L Lead Synthwave: lead dt=16 wd=55 | rv=32
+L Lead Carre: lead w=QQQT pw=50 s=0/0/12/-12 c*1.1 r*0.7
+L Solo Hero: sync gl=60 | rv=30
+L Keytar: lead w=QQSS pw=18 s=0/7/12/0 d=48 c*1.5 r*1.4 gl=35 at=3 L2=Triangle/3/35/0
+L Sifflet Laser: whistle w=QIIS pw=12 n=0 c*1.6 gl=180 dr=10 L1=Sine/6.8/0.28/6
+A Sequence Neon: pluck c*1.2 + strings v=48 | @Droit,1/16,Up/Down,2,50,0,T1
+A Course de Nuit: pluck w=SSSQ c*0.8 r*1.3 + sub v=70 | @Galop,1/16,Up,2,45,0,T1
+A Arcade: chip | @Vagues,1/16,Up,3,45,0
+D Duo Synthwave: moogbass v=82 + strings c*1.1 dt=17 at=80 | split=55
+
+[Funk Disco 70] c*1.2
+A Funk du Fou: =Funk du Fou
+S Cordes Disco: strings w=SSSS s=0/12/12/0 at=70 rl=420 c*1.5 dt=17 e=5
+S Cordes Montantes: violins at=60 rl=350 c*1.2 m=Pressure>Pitch:41 + strings v=50 at=90 rl=400
+S Ensemble Solina: strings s=0/12/0/12 l=70/65/60/40 c*1.9 e=0 dt=22 at=110 rl=900 L1=Triangle/0.7/0.07/0
+N Boule a Facettes: sweep c*2 e*0.6 at=250 rl=1000 + strings v=50 at=150
+N Velours: warm at=150 rl=700 c*1.2 + epiano v=55
+V Section de Cuivres: brass w=SQSS s=0/0/12/-12 pw=22 at=6 A=6/300/60/130 rl=130 c*1.5 e*1.2 d=30 | rv=14
+V Cuivres Courts: stab w=SSSQ s=0/0/-12/0 A=5/220/0/110 c*1.1 e*1.1 wd=50
+V Flute Disco: flute w=IQIT pw=45 s=0/0/12/0 l=85/30/45/25 c*1.3 n=30 at=25 rl=150 L1=Sine/5.8/0.25/0
+K Clavinet: clav
+K Clavinet Wah: clav ft=BP c*1.3 r=48 e*1.2 vf=60 A=1/700/20/80 F=1/380/15/100 d=30
+K Clavinet Sale: clav w=SQSQ pw=12 d=75 c*0.7 r=62 e*1.3 n=6 | rs=80
+K Rhodes Soul: epiano d=18 vf=70 c*1.1 l=90/40/30/16
+K Rhodes Phase: epiano L1=Sine/0.45/0.05/18 L2=Sine/0.8/20/45 w=IQIT pw=45 dt=10
+K Wurli: wurli
+K Wurli Sale: wurli d=70 c*1.8 r*1.6 w=SQTI n=4 | rs=75
+O Orgue Funk: organ
+O Orgue Percussif: organ F=1/140/0/100 c=420 e=72 r=22 d=34 A=1/260/45/70 l=60/90/60/50
+B Basse Funk: moogbass
+B Basse Wah: rubber ft=BP c=300 r=40 e=52 d=40 vf=40 A=3/500/70/110 F=1/300/12/110
+B Basse Gomme: rubber
+B Basse Disco: moogbass c*1.1 A=2/240/30/70 r*0.8 | @Octaves,1/8,Played,2,55,0
+B Basse Talkbox: rubber w=SQSI ft=BP c=420 r=42 e=20 L1=Triangle/2.2/0/16 A=3/600/85/110 d=45
+L Lead Minimoog: lead l=85/70/30/60 dt=5 wd=5 gl=80
+L Lead Funky Worm: sine w=STII l=55/40/0/40 gl=180 c*0.9 r*2 at=6
+L Solo Clavier: lead w=QQTS pw=35 c*0.9 gl=30 d=32
+A Guitare Cocotte: clav A=1/150/0/50 c*0.9 | @Funky,1/16,Played,1,35,18
+A Wah Automatique: clav w=SSSQ ft=BP c=700 r=34 e=34 d=55 vf=20 A=1/700/40/110 F=1/260/10/100 | rv=20 @Clave,1/16,Up,2,65,16
+A Pompe Disco: stab A=2/240/20/110 + sub v=70 | @Pompe,1/16,Up,1,50,0,Both
+D Funk a Deux Mains: moogbass v=85 + clav | split=54
+
+[Hip Hop]
+N Nappe Boom Bap: tape c*0.9 d=30 + strings v=40 c*0.4
+N Nappe Drill: choirlow c*1.2 + dark v=60
+N Nappe Trap: dark ft=BP c*2.6 r=35 at=400 rl=1400 + glass v=65 at=600 o+1 c*0.7
+N Fumee: warm c*0.6 n=9 d=20 + choir v=45 o-1
+N Sous Sol: drone o+1 at=500 rl=1500 c*1.3 | mode=T1 rv=30
+S Cordes de Sample: strings c*0.5 at=40 rl=350 d=28 n=6 dr=70 | rt=2800
+S Cordes Dramatiques: violins at=30 rl=350 c*0.7 + celli v=70 at=40 rl=400
+S Pizz Boom Bap: pizz w=QTTS pw=28 s=0/0/0/12 d=45 n=16 c*1.5 e*0.8 dr=80 L1=Sine/0.8/0.1/0 | rs=80 rv=22
+V Cuivres de Sample: stab c*0.8 d=40 n=9 dr=70 A=6/700/45/200
+V Choeur Drill: choir at=90 rl=700 A=90/900/60/700 o+1 c*1.2 | rv=46
+V Flute Trap: flute dr=60 c*0.9 n=24 | rv=44 rd=4
+K Piano Boom Bap: felt w=TSTI s=0/0/12/0 l=85/28/25/50 c*2.4 A=2/900/0/220 d=40 n=10 dr=60 | rs=65 rv=18
+K Piano Sombre: felt o-1 c*1.5 A=2/2200/0/600 + drone v=35
+K Cle de Rue: epiano d=40 c*0.9 dr=50 + sub v=30
+K Accord de Rue: stab c*0.65 A=3/500/10/180 d=34 dr=70
+C Cloche Trap: bell s=0/7/12/24 f=0/14/-10/5 w=TITI c*0.55 A=1/900/0/800 o+1 d=15 L1=Sine/5/0.05/0 | rv=36 rs=20
+C Cloche Drill: bell s=0/12/19/24 o+1 c*0.9 dr=70 A=1/1000/0/900 L1=Sine/5/0.06/0
+C Boite a Musique Noire: musicbox c*0.8 dr=80 + dark v=40
+C Pluck Sombre: pluck c*0.6 r*0.6 A*1.3 | rv=36
+B Sub 808: sub w=IIII s=0/0/0/0 A=1/2600/0/220 F=1/90/0/90 e=20 d=22 m=Filt_Env>Pitch:80
+B 808 Saturee: sub w=IIII s=0/0/0/0 A=1/2400/0/240 d=70 c*3 m=Filt_Env>Pitch:80
+B 808 Glissante: sub w=IITI s=0/0/0/0 A=2/3200/20/260 d=32 c*1.4 gl=170
+B Basse G Funk: moogbass c*0.8 e*0.7 gl=70 dt=9
+B Basse Boom Bap: sub w=TITI d=30 c*0.8 A=3/500/60/90
+B Basse Reese: reese
+L Sirene Westcoast: sine w=STIS l=60/20/0/40 gl=130 c*1.2 r=12 | rv=26
+L Lead Trap: sine w=TQII pw=30 gl=70 c*0.8 | rv=36
+L Sifflement: whistle o-1 w=ITIQ pw=30 gl=130 n=4 L1=Sine/4.6/0.3/0 c*0.7 at=25 | rv=34
+A Boucle Sombre: mallet dr=60 d=20 + dark v=50 | @Clave,1/16,Played,1,60,14,T1
+A Hi Hat Melodique: pluck w=QTQT c*1.3 A*0.5 | @Galop,1/32,Up,2,40,0
+
+[Soul RnB]
+N Satin: warm w=QTQT pw=40 c*1.2 at=350 rl=1300 L2=Triangle/0.4/45/40 + glass v=55 c*0.6 at=300
+N Peau Doree: pwm c*0.7 L2=Triangle/0.35/40/35 + epiano v=50
+N Bougie: tape dr=50 c*0.9 at=400 rl=1300 + choir v=40
+N Nappe Neo Soul: hollow c*0.9 at=180 rl=900 + warm v=60 c*0.8 at=250
+N Draps de Soie: strings w=TSTS c*0.75 at=700 dt=6 L2=Sine/0.3/0/30 + breath v=60 | rv=36
+N Tard le Soir: dark at=500 rl=1500 c*1.5 r*0.5 + glass v=40 o-1
+S Cordes Soul: strings s=0/0/0/-12 at=90 rl=500 c*0.6 e*2 L1=Sine/5.8/0.12/0 dt=7 wd=55 + celli v=50 at=100 rl=450 o+1
+S Cordes et Rhodes: violins v=55 o-1 c*0.7 + epiano v=85
+V Choeurs de Gospel: choir at=120 rl=500 l=70/80/40/40 n=5 c*1.1 + organ v=40 c*0.4
+V Voix Ouh: choir w=ITTI ft=LP24 c*0.75 r=20 at=160 rl=600 L1=Sine/5.2/0.14/0
+V Cuivres Doux: horns at=45 rl=280 c*1.2 + brass v=45 at=60
+V Saxo de Velours: reed w=SQSQ s=0/0/0/-12 pw=35 c*0.8 n=9 d=15 L1=Sine/5.1/0.13/0
+K Rhodes Satin: epiano c*1.5 w=ITIS l=90/30/38/9 L2=Sine/3.8/0/45 dt=9 d=0 wd=80 + glass v=22 at=60 rl=700
+K Rhodes Cloche: epiano l=85/50/35/22 c*1.8 d=0 vf=70
+K Rhodes Tremolo: epiano L2=Triangle/5.8/0/90 c*0.7 e*1.3 d=20 l=95/70/12/6 A=2/2600/35/420 m=LFO_2>Level:-60
+K Neo Soul Keys: wurli c*0.8 d=16 dr=70 + warm v=30
+K Piano Ballade: felt c*2.4 A=2/2600/0/500 dr=15 n=2 + strings v=30 c*0.7
+O Orgue Gospel: organ l=85/75/55/75 L1=Sine/6.8/0.14/0 d=30
+O Orgue de Chapelle: organ c*0.45 d=6 L1=Sine/1.1/0.06/0 l=85/35/20/75
+C Pluck Miel: pluck c*0.8 r*0.5 w=TSTI
+B Basse Soul: sub w=TSII l=80/18/40/60 c*1.2 e*1.6 A=3/900/50/110
+B Basse Neo Soul: rubber c*0.75 r*0.6 gl=40 A*1.4
+B Basse Slow Jam: sub c*1.2 gl=90 w=TTII + moogbass v=70 c*0.9 | mode=Layer
+L Lead Soyeux: sine c*0.8 w=TIII l=80/40/10/40
+A Pluie de Rhodes: epiano c*1.1 + warm v=50 | @Vagues,1/16,Up/Down,2,60,24,T1
+
+[Techno House] c*1.3
+N Nappe Deep House: warm c*0.9 at=120 rl=700 s=0/3/7/10 l=75/60/60/60 dt=6 | mode=T1 rv=36
+N Nappe Dub: tape c*0.8 dr=30 n=12 at=60 rl=900 d=25 + drone v=40 o+1 at=600 | rv=48 rs=75
+N Nappe Trance: strings c*1.8 dt=20 at=200 rl=1200 + sweep v=45 c*2
+N Entrepot: drone r=55 d=28 L1=Triangle/0.12/0/34 n=12 at=900 rl=2000 | mode=T1 rv=40
+N Brouillard Laser: breath n=50 c*1.8 at=400 + strings v=50 c*0.6
+K Accord Dub: stab s=0/3/7/10 l=75/65/65/60 dt=4 A=2/380/0/260 c*0.8 r*1.3 | mode=T1 rv=50 rs=80 rd=4
+K Accord House: stab s=0/3/7/12 l=75/60/65/45 dt=5 A=2/420/10/160 c*1.4 | mode=T1
+K Orgue House: organ F=1/220/20/100 c=700 e=50 A=1/420/35/90 d=22
+K Piano Rave: felt w=SQTS s=0/12/0/0 l=55/30/80/40 c*4 A=1/1200/0/220 F=1/500/5/200 dr=10 n=0
+K Stab Rave: stab d=45 r*1.4 c*1.3 dt=20
+C Pluck Trance: pluck w=SSSS c*2 F*1.4 dt=14 A*1.2 | rv=36
+C Pluck Techno: pluck w=QIQI s=0/7/0/12 r*1.4 c*1.4 F*1.2 dt=2 d=20
+B Acide: acid
+B Acide Carre: acid w=QQQQ r=80 d=60 pw=50
+B Basse Techno: moogbass c*0.9 A=1/260/15/70 F=1/200/5/80 d=55 r*0.7
+B Basse Organ House: fmbass w=IIII s=0/12/19/-12 l=85/45/25/40 c*1.8 A=1/320/30/70 d=14
+B Basse Deep: sub c*1.2 A=2/360/35/80 d=20
+B Grondement Reese: reese r=30 L1=Triangle/0.4/0/30 d=50 dt=32
+L Lead Trance: lead w=SSSS s=0/0/12/0 dt=22 wd=85 c*2 gl=0 d=8 | rv=36
+L Lead Alarme: sync L1=Square/6/0.5/0 d=60
+A Sequence Acide: acid gl=60 | @Syncope,1/16,Random,2,45,0
+A Sequence Berlin: moogbass o+1 c*1.2 A=2/300/20/120 L1=Triangle/0.07/0/40 wd=40 | rv=28 @Droit,1/16,Played,2,50,0
+A Sequence Minimale: mallet c*1.2 d=22 m=Random>Cutoff:35 | @Tresillo,1/16,Random,2,35,0
+A Sequence Trance: pluck c*1.5 dt=16 + strings v=45 c*1.3 | @Droit,1/16,Up,3,55,0,T1
+A Basse Roulante: moogbass c*0.8 A=1/170/10/60 r*0.8 | @Croches,1/16,Played,1,55,0
+
+[Pop] c*1.4
+N Nappe Pop: strings at=180 rl=900 c*1.1 + glass v=40 at=300
+N Nappe Claire: glass at=200 rl=1200 c*1.4 + warm v=60
+N Nappe Refrain: strings c*1.6 dt=18 + brass v=35 at=250 rl=700
+N Nappe Acoustique: hollow at=250 rl=900 c*1.2 + celli v=50 c*1.2
+S Cordes Pop: violins at=110 rl=500 + celli v=60 at=120 rl=500
+V Voix Pop: choir at=60 rl=450 c*1.5 wd=95 o+1
+V Voix Hachee: choir A=4/420/25/160 F=2/400/30/160 c*1.2 r*0.7 e*1.8 o+1 n=12
+K Clavier Pop: epiano w=TIQI pw=40 c*2.2 d=0 dr=10 A=2/900/30/240 + pluck v=60 c*1.4
+K Piano Droit: felt c*4 w=TSTT s=0/0/12/12 A=1/1700/0/220 dr=45 n=2 l=85/45/30/25 dt=9
+K Synthe Bonbon: stab w=QQTQ pw=22 s=0/12/19/0 c*2.4 e*0.6 A=3/420/30/200 r*0.8 d=0
+O Orgue Garage: organ w=QIQI pw=50 l=50/70/25/60 c*0.5 d=30
+C Pluck Tropical: mallet w=TITS l=85/45/35/12 c*1.6 A=1/330/0/300 o+1
+C Kalimba: mallet s=0/12/0/24 f=0/0/0/45 l=90/20/40/14 c*1.4 A=1/650/0/560 dt=5
+C Steel Drum: mallet w=ITII s=0/12/24/19 f=0/7/-8/5 l=85/50/28/22 c*2 A=1/700/0/520 dt=6 L1=Sine/6/0.05/0
+B Basse Pop: moogbass w=QSIQ pw=35 s=0/0/0/-12 c*1.6 r*0.4 e*0.7 d=12 A=2/600/70/120
+B Basse Ronde: sub w=TITI c*1.3 A=3/700/70/110
+L Lead Refrain: lead c*1.4 dt=12 wd=50 | rv=30
+L Lead Siffle: whistle n=22 c*0.9 at=110 gl=40 + flute v=45 o+1
+A Pluie de Bonbons: chip A=1/200/0/90 c*0.6 + glass v=40 at=200 | @Vagues,1/16,Up/Down,2,50,0,T1
+A Refrain Dansant: stab A=2/200/10/120 c*1.3 + strings v=42 | @Clave,1/16,Up,1,50,0,T1
+
+[Sequences] c*1.2
+A Machine Lente: moogbass o+1 c*1.3 r*1.4 L1=Triangle/0.09/0/35 A=2/400/40/160 + dark v=45 | rv=32 @Droit,1/8,Up,2,75,0,T1
+A Horloge: mallet o+1 c*1.3 A*0.6 | @Pointe,1/16,Up/Down,2,30,0
+A Cascade: pluck A*1.4 c*1.1 | rv=40 @Droit,1/16,Down,3,70,0
+A Echo de Galop: pluck w=TSTS c*0.9 | rv=36 @Galop,1/16,Up,2,55,0
+A Chasse aux Notes: chip w=QTQT c*0.5 | @Funky,1/16,Random,3,45,0
+A Triolets: bell A=1/800/0/800 v=80 + warm v=50 | rv=40 @Droit,1/8T,Up,2,60,0,T1
+A Triolets Rapides: pluck c*1.2 w=QSQS | @Droit,1/16T,Up/Down,2,50,0
+A Octaves Folles: rubber o+1 c*1.3 r*1.2 | @Octaves,1/16,Random,2,45,10
+A Mecanique: clav c*0.9 A=1/160/0/60 r*1.2 + sub v=65 o+1 | @Syncope,1/16,Up,2,40,0,Both
+A Cordes Hachees: strings A=4/300/60/140 F=4/300/40/200 c*0.7 e=28 | mode=T1 @Tresillo,1/16,Up,1,50,0
+A Accords Rebondis: epiano c*1.2 | @Accords,1/8,Played,1,50,24
+A Pompe Reggae: organ c*0.35 A=2/200/20/70 d=20 + rubber v=60 | @Pompe,1/16,Up,1,40,0,T1
+A Clave Cubaine: mallet w=TSTI c*1.3 + sub v=60 | @Clave,1/16,Up,2,50,0,T1
+A Eclats: musicbox v=80 m=Random>Pan:80 + fifths v=45 | rv=46 @Goutte,1/16,Random,3,70,0,T1
+A Longue Spirale: glass A=60/700/40/900 c*1.1 | mode=T1 rv=48 @Nappe,1/16,Up/Down,4,90,0
+A Vague de Cordes: violins A=80/500/40/600 o-1 c*0.7 + celli v=55 | rv=40 @Vagues,1/8,Up/Down,2,85,0,T1
+A Chant de Baleine: sine gl=260 o-1 c*0.7 at=80 rl=900 + drone v=45 o+1 | rv=60 rd=8 @Cinema,1/4,Random,2,100,0,T1
+A Oiseau Marin: whistle A=4/200/0/160 L1=Triangle/9/0.8/0 n=6 gl=90 | rv=48 @Goutte,1/16,Random,3,45,20
+A Plongeon: pluck gl=140 c*1.2 r*1.2 | rv=38 @Droit,1/16,Down,4,55,0
+A Danse du Fou: clav w=SQSQ c*1.1 + moogbass v=70 o-1 | @Funky,1/16,Up/Down,2,45,22,Both

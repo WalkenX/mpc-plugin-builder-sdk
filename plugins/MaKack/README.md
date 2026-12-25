@@ -3,7 +3,7 @@
 Synthétiseur polyphonique à deux timbres pour MPC, par Blackchief. Pensé pour les grandes nappes : lofi, musique de film, orchestral.
 Création originale, inspirée des petits synthés analogiques virtuels classiques ; aucun code, son ou preset n'en provient.
 
-## Ce qui marche (version d'essai 0.3)
+## Ce qui marche (version d'essai 0.4)
 
 - 2 timbres, chacun avec 4 oscillateurs (Sine, Tri, Saw, Square), bruit, drive, filtre stéréo (LP24, LP12, BP, HP), 2 enveloppes et 2 LFO par note.
 - **Timbres** (page MAIN) : `T1` ou `T2` seul, `Layer` (les deux superposés), `Split` (T1 sous le Split Point, T2 à partir de lui).
@@ -15,11 +15,11 @@ Création originale, inspirée des petits synthés analogiques virtuels classiqu
 - Modes Up, Down, Up/Down, Random, Played ; 1 à 4 octaves, gate, swing, Latch ; sur T1, T2 ou les deux.
 - Matrice de modulation : 8 liaisons source, destination, quantité, timbre. La source **Wander** est un mouvement lent et aléatoire, différent pour chaque note.
 - Réverb à ressort : 4 ressorts, avec Mix, Decay, Tone, Spring (force du rebond), Low Cut et un envoi par timbre.
-- 8 sons de départ : Brume, Cinema Strings, Lofi Keys, Orgue Lointain, Basse et Nappe, Vent du Large, Funk du Fou, Pluie Lofi.
+- 350 sons d'usine dans 11 dossiers de style : Lofi, Cinema, Orchestral, Ambient, Retro 80, Funk Disco 70, Hip Hop, Soul RnB, Techno House, Pop, Sequences. La liste est dans [SONS.md](SONS.md). Ils sont réglés à la même force sonore. Sur presque tous, la molette de modulation ouvre le filtre.
+- Choisir un son d'usine ne touche pas aux séquences que vous avez modifiées. Un son que vous enregistrez vous-même après avoir modifié des séquences les contient.
 
 ## Pas encore fait
 
-Banque de sons complète.
 Pas de MPE. Des paramètres peuvent encore changer avant la version finale : ne pas garder de projet important sur cette version.
 
 ## Pages
@@ -51,6 +51,13 @@ python3 tools/build.py plugins/MaKack --target native
 python3 plugins/MaKack/art.py              # après un changement des patterns d'usine ou des images
 python3 plugins/MaKack/make_skin.py        # après un changement de ui.json ou des paramètres
 python3 tools/build.py plugins/MaKack
+```
+
+Les sons se modifient dans `presets/patches.txt` (les timbres de base) et `presets/sounds.txt` (les sons, un par ligne) :
+
+```
+python3 plugins/MaKack/presets/check_sounds.py --levels   # joue et mesure chaque son, règle son volume
+python3 plugins/MaKack/presets/make_presets.py            # écrit presets.json et SONS.md, puis refaire build.py
 ```
 
 Licence : MIT.
