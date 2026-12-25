@@ -3,7 +3,8 @@
 
 The MPC has six function keys and the simple ui.json format gives every page its own. This script runs the SDK's
 generator, then moves the "T1 ..." and "T2 ..." pages of the same name onto one key as sub-pages: press OSC once for
-timbre 1, again for timbre 2. The matrix pages join the MOD key, and the ARP page gets its 4 x 4 pattern buttons. Run it after changing ui.json or the parameters, then build:
+timbre 1, again for timbre 2. The matrix pages join the MOD key and the step
+editor pages the ARP key. It also adds what ui.json cannot describe: the sequence buttons and the step grid. Run it after changing ui.json or the parameters, then build:
 
     python3 tools/build.py plugins/MaKack --target native     (refreshes build/params.json)
     python3 plugins/MaKack/make_skin.py
@@ -20,10 +21,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SDK = os.path.dirname(os.path.dirname(HERE))
 SKINS = os.path.join(HERE, "skins")
 sys.path.insert(0, os.path.join(SDK, "tools"))
+sys.path.insert(0, HERE)
 import gen_ui  # noqa: E402
+import art  # noqa: E402
 
 # Pages that share a function key with others, besides the T1 / T2 pairs.
-SECTION = {"MTX 1-4": "MOD", "MTX 5-8": "MOD"}
+SECTION = {"MTX 1-4": "MOD", "MTX 5-8": "MOD", "STEPS": "ARP", "NOTES": "ARP", "OCTAVE": "ARP"}
 # The knobs in the MPC's Program / Track Q-Link mode, top row first.
 PROGRAM_KNOBS = ["T1 Cutoff", "T1 Reso", "T1 Attack", "T1 Release",
                  "T2 Cutoff", "T2 Reso", "T2 Attack", "T2 Release",
@@ -31,23 +34,51 @@ PROGRAM_KNOBS = ["T1 Cutoff", "T1 Reso", "T1 Attack", "T1 Release",
                  "T2 Level", "T2 Detune", "T2 Width", "T2 Drift"]
 
 
-def add_pattern_buttons(text, param):
-    """Put the 16 pattern buttons on the ARP page: one tap selects the pattern, the chosen one is lit."""
-    tui = json.loads(text, object_pairs_hook=gen_ui.Obj)      # an Obj keeps duplicate keys and their order
+def get(o, key):
+    return next(v for k, v in o if k == key)
 
-    def get(o, key):
-        return next(v for k, v in o if k == key)
-    tab = next(t for t in get(get(tui, "pageData"), "tabs") if get(t, "tabName") == "ARP")
-    entries = get(get(tab, "componentDefinition"), "componentsData")
+
+def button(name, on, off, choice, choices, box, param):
+    return gen_ui.entry(name, "Button", gen_ui.button_data(on, off, choice, choices), "%d %d %d %d" % tuple(box), "No", "Show",
+                        "Always", remap=[("Data", "Parameter %d" % param)])
+
+
+def add_sequencer(text, params, index):
+    """The 16 sequence buttons on the ARP page, and the step grids. Tapping a cell chooses that value for its step."""
+    tui = json.loads(text, object_pairs_hook=gen_ui.Obj)      # an Obj keeps duplicate keys and their order
+    data = get(tui, "pageData")
+    tabs = {get(t, "tabName"): t for t in get(data, "tabs")}
+    pattern = index["Arp Pattern"]
+
+    def entries(tab):
+        return get(get(tabs[tab], "componentDefinition"), "componentsData")
     for i in range(16):
-        x, y = 655 + (i % 4) * 154, 37 + (i // 4) * 146
-        entries.append(gen_ui.entry("pattern %d" % i, "Button",
-                                    gen_ui.button_data("pat%02d_on.png" % i, "pat%02d_off.png" % i, i, 16),
-                                    "%d %d 146 138" % (x, y), "No", "Show", "Always", remap=[("Data", "Parameter %d" % param)]))
-    # Discrete parameters are described to the screen by their choices; no generated control shows this one.
-    with open(os.path.join(HERE, "build", "params.json"), encoding="utf-8") as f:
-        choices = json.load(f)["params"][param]["choices"]
-    get(get(tui, "pageData"), "replacementStrings").append(gen_ui.obj(("key", "Parameter %d" % param), ("value", choices)))
+        entries("ARP").append(button("sequence %d" % (i + 1), "pat%02d_on.png" % i, "pat%02d_off.png" % i, i, 16,
+                                     (655 + (i % 4) * 154, 37 + (i // 4) * 146, 146, 138), pattern))
+    used = {pattern}
+    for tab, (part, pitch, slots_y, rows) in art.EDITORS.items():
+        h = pitch - 8
+        for i in range(16):
+            x, param = art.COL_X + i * art.COL_STEP, index["Step %d %s" % (i + 1, part)]
+            used.add(param)
+            for r, (value, label, kind) in enumerate(rows):
+                on = "cell_%s_%d.png" % (kind.replace("+", "p").replace("-", "m"), h)
+                entries(tab).append(button("step %d %s" % (i + 1, label), on, "cell_off_%d.png" % h, value, len(rows),
+                                           (x, art.ROW_Y + r * pitch, art.CELL_W, h), param))
+            entries(tab).append(button("sequence %d" % (i + 1), "slot%02d_on.png" % i, "slot%02d_off.png" % i, i, 16,
+                                       (x, slots_y, art.CELL_W, art.SLOT_H), pattern))
+        # Knobs 1-4 of a bank edit four neighbouring steps, so a bank's rectangle encloses one beat.
+        boxes = ["%d %d %d %d" % (art.COL_X - 4 + b * 4 * art.COL_STEP, art.ROW_Y - 4, 4 * art.COL_STEP, pitch * len(rows))
+                 for b in range(4)]
+        t = tabs[tab]
+        t[[k for k, _ in t].index("qlinkBoundsData")] = ("qlinkBoundsData", boxes)
+    for name, param, box in (("reset", "Seq Reset", art.RESET_BOX), ("clear", "Seq Clear", art.CLEAR_BOX)):
+        used.add(index[param])
+        entries("STEPS").append(button(name, name + "_on.png", name + "_off.png", 1, 2, box, index[param]))
+    # Discrete parameters are described to the screen by their choices; no generated control shows these.
+    strings = get(data, "replacementStrings")
+    for p in sorted(used):
+        strings.append(gen_ui.obj(("key", "Parameter %d" % p), ("value", params[p].get("choices") or ["Off", "On"])))
     return gen_ui.dump_json(tui) + "\n"
 
 
@@ -80,8 +111,9 @@ def main():
     if n != len(names):
         sys.exit("make_skin: moved %d of %d pages" % (n, len(names)))
     with open(params_json, encoding="utf-8") as f:
-        index = {p["name"]: i for i, p in enumerate(json.load(f)["params"])}
-    text = add_pattern_buttons(text, index["Arp Pattern"])
+        params = json.load(f)["params"]
+    index = {p["name"]: i for i, p in enumerate(params)}
+    text = add_sequencer(text, params, index)
     with open(tui, "w", encoding="utf-8") as f:
         f.write(text)
 
@@ -89,9 +121,14 @@ def main():
     with open(qlinks, encoding="utf-8") as f:
         q = json.load(f)
     for entry in q["Screen Mode Q-Links"]["map"]:
-        key, sub = place[names[entry["Tab"] - 1]]
+        name = names[entry["Tab"] - 1]
+        key, sub = place[name]
         entry["Tab"], entry["SubTab"] = key + 1, sub + 1
-        if key == place["ARP"][0]:
+        if name in art.EDITORS:                                       # steps 1-4 on the top row of knobs, then 5-8 ...
+            entry["Bank Direction"] = "RowTopDown"
+            for i in range(16):
+                entry["Q-Links"]["Q-Link %d" % (13 + i % 4 - 4 * (i // 4))] = index["Step %d %s" % (i + 1, art.EDITORS[name][0])]
+        if name == "ARP":
             entry["Q-Links"]["Q-Link 15"] = index["Arp Pattern"]      # top knob of the third column
     for i, name in enumerate(PROGRAM_KNOBS):
         q["Program Mode Q-Links"]["Q-Link %d" % (13 + i % 4 - 4 * (i // 4))] = index[name]

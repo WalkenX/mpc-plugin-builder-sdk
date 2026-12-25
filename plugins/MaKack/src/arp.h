@@ -3,13 +3,16 @@
 // SPDX-License-Identifier: MIT
 //
 // The step number comes from the song position while the MPC plays, and from a free-running clock when it is stopped.
-// The pattern is only looked up when a step is played, so changing it takes effect on the very next step, at the same
-// place in the bar, and never cuts a sounding note.
+// A sequence is only looked up when a step is played, so choosing or editing one takes effect on the very next step, at
+// the same place in the bar, and never cuts a sounding note.
+//
+// There are 16 sequences of up to 16 steps, all editable (SequenceBank). They start as the 16 factory patterns below.
 
 #ifndef MAKACK_ARP_H
 #define MAKACK_ARP_H
 
 #include <cmath>
+#include <atomic>
 #include <cstdint>
 #include "dsp/noise.h"
 
@@ -25,6 +28,53 @@ static const ArpPattern kArpPatterns[kPatterns] = {
     {"Octaves",  "x.o.x.o.x.o.x.o."}, {"Pointe",   "X--x--x--x--x-x-"}, {"Vagues",   "x---x---x--x--x-"}, {"Goutte",   "x.....o...x....."},
     {"Accords",  "c...c..c..c.c..."}, {"Pompe",    "x.c.x.c.x.c.x.cc"}, {"Cinema",   "X-x-x-X-x-x-X-x-"}, {"Nappe",    "c-------c-------"}};
 
+// One step. note 0 = the next note in the arpeggio's own order; 1..6 = that note of the held chord, counted from the
+// lowest (past the top of the chord it carries on an octave up).
+struct Step
+{
+    enum Type { Rest = 0, Note, Accent, Chord, Hold, kNumTypes };
+    static constexpr int kMaxNote = 6, kMinOctave = -1, kMaxOctave = 2;
+    int type = Rest, note = 0, octave = 0;
+
+    uint16_t pack() const { return (uint16_t)(type | (note << 4) | ((octave - kMinOctave) << 8)); }
+    static Step unpack(uint16_t v)
+    {
+        Step s;
+        s.type = v & 15; s.note = (v >> 4) & 15; s.octave = (v >> 8) + kMinOctave;
+        if (s.type >= kNumTypes) s.type = Rest;
+        if (s.note > kMaxNote) s.note = 0;
+        if (s.octave > kMaxOctave) s.octave = 0;
+        return s;
+    }
+    static Step fromChar(char c)
+    {
+        Step s;
+        s.type = c == 'x' || c == 'o' ? Note : c == 'X' ? Accent : c == 'c' ? Chord : c == '-' ? Hold : Rest;
+        s.octave = c == 'o' ? 1 : 0;
+        return s;
+    }
+};
+
+// The 16 sequences. Atomics, because the audio thread plays them while the screen edits or a project loads.
+class SequenceBank
+{
+public:
+    SequenceBank() { for (int i = 0; i < kPatterns; ++i) restore(i); }
+    Step step(int seq, int i) const { return Step::unpack(steps_[seq][i].load(std::memory_order_relaxed)); }
+    void setStep(int seq, int i, Step s) { steps_[seq][i].store(s.pack(), std::memory_order_relaxed); }
+    int  length(int seq) const { return length_[seq].load(std::memory_order_relaxed); }
+    void setLength(int seq, int n) { length_[seq].store((uint16_t)(n < 1 ? 1 : n > kPatternSteps ? kPatternSteps : n), std::memory_order_relaxed); }
+    void restore(int seq)       // back to the factory pattern
+    {
+        for (int i = 0; i < kPatternSteps; ++i) setStep(seq, i, Step::fromChar(kArpPatterns[seq].steps[i]));
+        setLength(seq, kPatternSteps);
+    }
+    void clear(int seq) { for (int i = 0; i < kPatternSteps; ++i) setStep(seq, i, Step()); }
+
+private:
+    std::atomic<uint16_t> steps_[kPatterns][kPatternSteps], length_[kPatterns];
+};
+
 struct ArpSettings
 {
     enum Mode { Up = 0, Down, UpDown, Random, Played };
@@ -36,6 +86,8 @@ struct ArpSettings
 class Arp
 {
 public:
+    explicit Arp(const SequenceBank& bank) : bank_(bank) {}
+
     void reset() { numKeys_ = 0; numPlaying_ = 0; pos_ = 0.0; last_ = -1; counter_ = 0; catchUp_ = false; wasPlaying_ = false; pedal_ = false; }
 
     // Once per block, before any note.
@@ -98,6 +150,8 @@ public:
         findStep();
         return n;
     }
+    // The step being played (0..15), or -1 when nothing is held.
+    int currentStep() const { return numKeys_ > 0 && s_.on ? stepAt(last_) : -1; }
     void advance(int n)
     {
         pos_ += n * beatsPerSample_;
@@ -127,21 +181,31 @@ private:
         while (time(last_) >= pos_ - eps) --last_;
     }
 
+    int stepAt(long long k) const
+    {
+        const int size = bank_.length(s_.pattern);
+        return (int)(((k % size) + size) % size);
+    }
+
     template <class Host> int play(long long k, int n, Host& host)
     {
         if (numKeys_ == 0) return n;
-        const char* steps = kArpPatterns[s_.pattern].steps;
-        const int at = (int)(((k % kPatternSteps) + kPatternSteps) % kPatternSteps);
-        const char c = steps[at];
-        if (c == '.' || c == '-') return n;
+        const int seq = s_.pattern, size = bank_.length(seq), at = stepAt(k);
+        const Step step = bank_.step(seq, at);
+        if (step.type == Step::Rest || step.type == Step::Hold) return n;
         int ties = 0;
-        while (ties < kPatternSteps - 1 && steps[(at + 1 + ties) % kPatternSteps] == '-') ++ties;
+        while (ties < size - 1 && bank_.step(seq, (at + 1 + ties) % size).type == Step::Hold) ++ties;
         const int length = (int)((ties + s_.gate) * s_.stepBeats / beatsPerSample_) + 1;
-        const float level = c == 'X' ? 1.15f : 0.85f;
+        const float level = step.type == Step::Accent ? 1.15f : 0.85f;
 
-        if (c == 'c')
+        if (step.type == Step::Chord)
         {
-            for (int i = 0; i < numKeys_; ++i) sound(keys_[i], 0, level, length, host);
+            for (int i = 0; i < numKeys_; ++i) sound(keys_[i], step.octave, level, length, host);
+        }
+        else if (step.note > 0)
+        {
+            const int i = step.note - 1;
+            sound(keyByPitch(i % numKeys_), i / numKeys_ + step.octave, level, length, host);
         }
         else
         {
@@ -156,7 +220,7 @@ private:
             else if (s_.mode == ArpSettings::Random) i = (int)(rng_.next() % (uint32_t)total);
             counter_ = (counter_ + 1) & 0xffffff;
             const int rank = i % numKeys_;
-            sound(s_.mode == ArpSettings::Played ? keys_[rank] : keyByPitch(rank), i / numKeys_ + (c == 'o' ? 1 : 0), level, length, host);
+            sound(s_.mode == ArpSettings::Played ? keys_[rank] : keyByPitch(rank), i / numKeys_ + step.octave, level, length, host);
         }
         return n < length ? n : length;
     }
@@ -174,12 +238,14 @@ private:
     {
         int note = key.note + 12 * octave;
         while (note > 127) note -= 12;
+        while (note < 0) note += 12;
         if (numPlaying_ >= kMaxPlaying) return;
         const float v = key.velocity * level;
         host.arpNoteOn(note, v > 1.0f ? 1.0f : v, key.timbres);
         playing_[numPlaying_++] = {note, length};
     }
 
+    const SequenceBank& bank_;
     ArpSettings s_;
     Key keys_[kMaxKeys];
     Sounding playing_[kMaxPlaying];

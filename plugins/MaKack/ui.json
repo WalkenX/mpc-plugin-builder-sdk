@@ -1,5 +1,8 @@
 {
- "kit": "amber",
+ "kit": {
+  "theme": "amber",
+  "accent": "ffee8a30"
+ },
  "qlinkGroups": "columns",
  "pages": [
   {
@@ -17,10 +20,7 @@
      "param": "T2 Level",
      "widget": "fader"
     },
-    {
-     "param": "Bend Range",
-     "widget": "knob"
-    },
+    "empty",
     {
      "param": "Timbres",
      "widget": "switch"
@@ -33,10 +33,7 @@
      "param": "T2 Pan",
      "widget": "knob"
     },
-    {
-     "param": "Velocity",
-     "widget": "knob"
-    },
+    "empty",
     {
      "param": "Split Point",
      "widget": "knob"
@@ -66,15 +63,25 @@
    ],
    "art": [
     {
+     "image": "gannet.png",
+     "x": 983,
+     "y": 45,
+     "w": 278,
+     "h": 330,
+     "param": "Voices",
+     "frames": 17
+    },
+    {
      "image": "voices.png",
      "x": 983,
-     "y": 346,
+     "y": 375,
      "w": 278,
-     "h": 258,
+     "h": 229,
      "param": "Voices",
      "frames": 17
     }
-   ]
+   ],
+   "background": "bg_main.png"
   },
   {
    "name": "T1 OSC",
@@ -147,7 +154,8 @@
      "param": "T1 Level 4",
      "widget": "fader"
     }
-   ]
+   ],
+   "background": "bg_osc1.png"
   },
   {
    "name": "T2 OSC",
@@ -220,7 +228,8 @@
      "param": "T2 Level 4",
      "widget": "fader"
     }
-   ]
+   ],
+   "background": "bg_osc2.png"
   },
   {
    "name": "T1 FILT",
@@ -287,7 +296,8 @@
      "param": "T1 Release",
      "widget": "fader"
     }
-   ]
+   ],
+   "background": "bg_filt1.png"
   },
   {
    "name": "T2 FILT",
@@ -354,7 +364,8 @@
      "param": "T2 Release",
      "widget": "fader"
     }
-   ]
+   ],
+   "background": "bg_filt2.png"
   },
   {
    "name": "T1 MOD",
@@ -414,7 +425,8 @@
      "widget": "knob"
     },
     "empty"
-   ]
+   ],
+   "background": "bg_mod1.png"
   },
   {
    "name": "T2 MOD",
@@ -474,7 +486,8 @@
      "widget": "knob"
     },
     "empty"
-   ]
+   ],
+   "background": "bg_mod2.png"
   },
   {
    "name": "MTX 1-4",
@@ -555,7 +568,8 @@
      "param": "M4 Timbre",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "bg_mtx1.png"
   },
   {
    "name": "MTX 5-8",
@@ -636,7 +650,8 @@
      "param": "M8 Timbre",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "bg_mtx5.png"
   },
   {
    "name": "ARP",
@@ -683,6 +698,76 @@
     },
     "empty",
     "empty"
+   ],
+   "background": "bg_arp.png"
+  },
+  {
+   "name": "STEPS",
+   "background": "bg_steps.png",
+   "controls": [
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Seq Length",
+     "widget": "knob"
+    }
+   ],
+   "art": [
+    {
+     "image": "playing.png",
+     "x": 116,
+     "y": 6,
+     "w": 1144,
+     "h": 10,
+     "param": "Playing Step",
+     "frames": 17
+    }
+   ]
+  },
+  {
+   "name": "NOTES",
+   "background": "bg_notes.png",
+   "controls": [
+    "empty"
+   ],
+   "art": [
+    {
+     "image": "playing.png",
+     "x": 116,
+     "y": 6,
+     "w": 1144,
+     "h": 10,
+     "param": "Playing Step",
+     "frames": 17
+    }
+   ]
+  },
+  {
+   "name": "OCTAVE",
+   "background": "bg_octave.png",
+   "controls": [
+    "empty"
+   ],
+   "art": [
+    {
+     "image": "playing.png",
+     "x": 116,
+     "y": 6,
+     "w": 1144,
+     "h": 10,
+     "param": "Playing Step",
+     "frames": 17
+    }
    ]
   },
   {
@@ -696,7 +781,10 @@
      "param": "T1 Send",
      "widget": "fader"
     },
-    "empty",
+    {
+     "param": "Bend Range",
+     "widget": "knob"
+    },
     "empty",
     {
      "param": "Rev Decay",
@@ -706,7 +794,10 @@
      "param": "T2 Send",
      "widget": "fader"
     },
-    "empty",
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
     "empty",
     {
      "param": "Rev Tone",
@@ -725,7 +816,14 @@
     "empty",
     "empty",
     "empty"
-   ]
+   ],
+   "background": "bg_fx.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff1e1916",
+  "text": "fff5e9d0",
+  "muted": "ffb9a88f",
+  "accent": "ffe8b83e"
+ }
 }

@@ -53,6 +53,9 @@ enum SecondPartParam      // added after the two timbres
     kMatrix,                                                              // kRoutes x (source, dest, amount, timbre)
     kRevMix = kMatrix + 4 * kRoutes, kRevDecay, kRevTone, kRevSpring, kRevSend1, kRevSend2, kRevLowCut,
     kVoices,                                                              // written by the plugin: slots in use
+    kSteps,                                                               // the chosen sequence: 16 x (type, note, octave)
+    kSeqLength = kSteps + 3 * kPatternSteps, kSeqReset, kSeqClear,
+    kPlayStep,                                                            // written by the plugin: 0 = stopped, 1..16
     kNumParams
 };
 constexpr int T1 = kNumGlobals, T2 = kNumGlobals + kTimbreSize;   // T1 + pCutoff is timbre 1's cutoff
@@ -71,7 +74,7 @@ public:
         i.name = "MaKack";
         i.vendor = "Blackchief";
         i.uniqueId = MPC_FOURCC('B', '1', '2', 'W');   // must match "uid" in plugin.json
-        i.version = 200;    // 0.2.0
+        i.version = 300;    // 0.3.0
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -101,6 +104,7 @@ public:
         Param voices = intParam("voices", "Voices", 0, kSlots, 0);
         voices.automatable = false;          // a display, not a control
         addParam(voices);
+        addSequenceParams();
         if (numParams() != kNumParams) mpc::log("MaKack: parameter count mismatch (%d vs %d)", numParams(), kNumParams);
         addPrograms();
     }
@@ -132,11 +136,36 @@ public:
         arp_.reset();
         reverb_.reset();
         for (float& v : keyVelocity_) v = 0.0f;
+        shown_ = -1;                          // after loading, the bank is right and the 16 steps on screen follow it
+    }
+
+    // The 16 sequences are saved with the project: "SEQ1", then per sequence its length and 16 steps, 2 bytes each.
+    void saveExtraState(std::vector<uint8_t>& out) override
+    {
+        for (char c : {'S', 'E', 'Q', '1'}) out.push_back((uint8_t)c);
+        auto put = [&out](int v) { out.push_back((uint8_t)(v & 255)); out.push_back((uint8_t)(v >> 8)); };
+        for (int q = 0; q < kPatterns; ++q)
+        {
+            put(bank_.length(q));
+            for (int i = 0; i < kPatternSteps; ++i) put(bank_.step(q, i).pack());
+        }
+    }
+    void loadExtraState(const uint8_t* data, size_t size) override
+    {
+        if (size < 4 + (size_t)kPatterns * (kPatternSteps + 1) * 2 || std::memcmp(data, "SEQ1", 4) != 0) return;
+        data += 4;
+        auto take = [&data]() { const int v = data[0] | (data[1] << 8); data += 2; return v; };
+        for (int q = 0; q < kPatterns; ++q)
+        {
+            bank_.setLength(q, take());
+            for (int i = 0; i < kPatternSteps; ++i) bank_.setStep(q, i, Step::unpack((uint16_t)take()));
+        }
     }
 
     void process(mpc::ProcessContext& ctx) override
     {
         readParameters(ctx.sampleRate);
+        followSequence(ctx.numFrames, ctx.sampleRate);
         updateArp(ctx);
 
         // Split the block at each MIDI event, so notes start on the right sample.
@@ -156,6 +185,8 @@ public:
             ctx.outputs[1][i] = limit(ctx.outputs[1][i] * g);
         }
         showVoices(ctx.numFrames, ctx.sampleRate);
+        showStep();
+        tellHost();
     }
 
 private:
@@ -221,6 +252,27 @@ private:
         addParam(choiceParam("arp_pattern", "Arp Pattern", patterns, 0));
     }
 
+    // The 16 steps on screen are parameters, so they can be touched, turned and automated. They are a view of the chosen
+    // sequence in bank_; followSequence() keeps the two the same.
+    void addSequenceParams()
+    {
+        using namespace mpc;
+        for (int i = 1; i <= kPatternSteps; ++i)
+        {
+            const std::string id = "st" + std::to_string(i) + "_", name = "Step " + std::to_string(i) + " ";
+            addParam(choiceParam((id + "type").c_str(), (name + "Type").c_str(), {"Rest", "Note", "Accent", "Chord", "Hold"},      // == Step::Type
+                     Step::Note));
+            addParam(choiceParam((id + "note").c_str(), (name + "Note").c_str(), {"Auto", "1", "2", "3", "4", "5", "6"}, 0));
+            addParam(choiceParam((id + "oct").c_str(),  (name + "Oct").c_str(),  {"-1", "0", "+1", "+2"}, 1));
+        }
+        addParam(intParam ("seq_len",   "Seq Length", 1, kPatternSteps, kPatternSteps));
+        addParam(boolParam("seq_reset", "Seq Reset", false));     // back to the factory pattern; springs back to Off
+        addParam(boolParam("seq_clear", "Seq Clear", false));     // all steps to Rest; springs back to Off
+        Param play = intParam("seq_play", "Playing Step", 0, kPatternSteps, 0);
+        play.automatable = false;            // a display, not a control
+        addParam(play);
+    }
+
     void addMatrixParams()
     {
         using namespace mpc;
@@ -240,7 +292,7 @@ private:
     void program(const char* name, const std::vector<std::pair<int, float>>& changes)
     {
         std::vector<float> v;
-        for (int i = 0; i < numParams(); ++i) v.push_back(param(i).def);
+        for (int i = 0; i < kSteps; ++i) v.push_back(param(i).def);        // programs leave the 16 sequences alone
         for (const auto& c : changes) v[(size_t)c.first] = c.second;
         if (firstProgram_.empty()) firstProgram_ = v;
         addProgram(name, v);
@@ -300,7 +352,7 @@ private:
             {kMatrix + 0, kSrcRandom}, {kMatrix + 1, kDstPan}, {kMatrix + 2, 70}, {kMatrix + 3, 0}});
 
         // Start from the first program, so a fresh instance sounds like the name it shows.
-        for (int i = 0; i < numParams(); ++i) set(i, firstProgram_[(size_t)i]);
+        for (int i = 0; i < kSteps; ++i) set(i, firstProgram_[(size_t)i]);
     }
 
     void readParameters(double sampleRate)
@@ -454,6 +506,59 @@ private:
         s.start(n, timbre, velocity, lerp(1.0f, velocity, velocitySens_), from, timbres_[timbre]);
     }
 
+    // ----- sequences --------------------------------------------------------
+    // Choosing a sequence brings its steps to the screen; touching a step changes the chosen sequence.
+    void followSequence(int numFrames, double sampleRate)
+    {
+        const int seq = getInt(kArpPattern);
+        if (seq != wanted_) { wanted_ = seq; settle_ = 0; }
+        if (getBool(kSeqReset)) { bank_.restore(seq); shown_ = -1; settle_ = 1 << 30; write(kSeqReset, 0.0f); }
+        if (getBool(kSeqClear)) { bank_.clear(seq); shown_ = -1; settle_ = 1 << 30; write(kSeqClear, 0.0f); }
+
+        if (shown_ == seq)
+        {
+            for (int i = 0; i < kPatternSteps; ++i) bank_.setStep(seq, i, screenStep(i));
+            bank_.setLength(seq, getInt(kSeqLength));
+            return;
+        }
+        // Wait a moment first: while a project loads, parameters arrive one by one, and the bank last.
+        if (settle_ < (int)(0.02 * sampleRate)) { settle_ += numFrames; return; }
+        for (int i = 0; i < kPatternSteps; ++i)
+        {
+            const Step s = bank_.step(seq, i);
+            write(kSteps + 3 * i, (float)s.type);
+            write(kSteps + 3 * i + 1, (float)s.note);
+            write(kSteps + 3 * i + 2, (float)(s.octave - Step::kMinOctave));
+        }
+        write(kSeqLength, (float)bank_.length(seq));
+        shown_ = seq;
+    }
+    Step screenStep(int i) const
+    {
+        Step s;
+        s.type = getInt(kSteps + 3 * i); s.note = getInt(kSteps + 3 * i + 1); s.octave = getInt(kSteps + 3 * i + 2) + Step::kMinOctave;
+        return s;
+    }
+    void showStep()
+    {
+        const int now = arp_.currentStep() + 1;
+        if (now != getInt(kPlayStep)) write(kPlayStep, (float)now);
+    }
+
+    // Set one of our own parameters and remember to tell the MPC, a few per block.
+    void write(int index, float plain)
+    {
+        if (get(index) == plain) return;
+        set(index, plain);
+        changed_[index] = true;
+    }
+    void tellHost()
+    {
+        int budget = 8;
+        for (int i = kSteps; i < kNumParams && budget > 0; ++i)
+            if (changed_[i]) { changed_[i] = false; notifyHostParameterChanged(i); --budget; }
+    }
+
     // ----- arpeggiator ------------------------------------------------------
     void updateArp(const mpc::ProcessContext& ctx)
     {
@@ -543,7 +648,10 @@ private:
     Performance perf_;
     MidiControllers controllers_;
     Smoother volume_;
-    Arp      arp_;
+    SequenceBank bank_;
+    Arp      arp_{bank_};
+    int      shown_ = -1, wanted_ = -1, settle_ = 0;      // the sequence on screen, the one asked for, samples since
+    bool     changed_[kNumParams] = {false};
     SpringReverb reverb_;
     static constexpr int kChunk = 64;
     float    keyVelocity_[128] = {0.0f};      // keys physically down (0 = up)
