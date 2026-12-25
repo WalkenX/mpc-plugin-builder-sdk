@@ -3,7 +3,7 @@
 Synthétiseur polyphonique à deux timbres pour MPC, par Blackchief. Pensé pour les grandes nappes : lofi, musique de film, orchestral.
 Création originale, inspirée des petits synthés analogiques virtuels classiques ; aucun code, son ou preset n'en provient.
 
-## Ce qui marche (version 1.0.0)
+## Ce qui marche (version 1.0.1)
 
 - 2 timbres, chacun avec 4 oscillateurs (Sine, Tri, Saw, Square), bruit, drive, filtre stéréo (LP24, LP12, BP, HP), 2 enveloppes et 2 LFO par note.
 - **Timbres** (page MAIN) : `T1` ou `T2` seul, `Layer` (les deux superposés), `Split` (T1 sous le Split Point, T2 à partir de lui).

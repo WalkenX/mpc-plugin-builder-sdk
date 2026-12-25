@@ -35,7 +35,7 @@ le support. Enregistrez souvent votre travail et essayez vos morceaux avant
 de jouer sur scène.
 
 Le mode d'emploi et la liste des 350 sons sont dans « Notice Foobrak.pdf ».
-Aide : https://blackchief.art
+Une question ? info@blackchief.art ou https://blackchief.art
 
 
 ENGLISH
@@ -70,7 +70,7 @@ and the name and place of the "VST2 Plugins" folder.
 Good to know: Foobrak is a third-party plugin and is not supported by inMusic
 or Akai. Save your work often, and try your songs before you play them live.
 
-Help: https://blackchief.art
+Questions? info@blackchief.art or https://blackchief.art
 
 ------------------------------------------------------------------------
 Akai Professional, MPC et/and Force sont des marques d'/are trademarks of

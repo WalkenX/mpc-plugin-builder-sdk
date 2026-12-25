@@ -1,5 +1,6 @@
 FOOBRAK
 Copyright (c) 2026 Blackchief. Tous droits réservés. All rights reserved.
+info@blackchief.art - https://blackchief.art
 
 Foobrak contient du code du MPC Plugin SDK, distribué sous la licence ci-dessous.
 Foobrak contains code from the MPC Plugin SDK, distributed under the licence below.

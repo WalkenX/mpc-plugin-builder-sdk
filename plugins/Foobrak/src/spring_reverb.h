@@ -1,6 +1,6 @@
 // spring_reverb.h - a tank of four springs, computed together in one SIMD register.
 //
-// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Blackchief. All rights reserved.
 //
 // In a real spring, high notes travel more slowly than low ones, so every echo is smeared into the "boing" chirp.
 // Here a long chain of stretched allpass filters does that smearing, inside a feedback loop with a delay (the length

@@ -1,6 +1,6 @@
 // Foobrak - a two-timbre polyphonic synthesizer for the MPC, by Blackchief.
 //
-// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Blackchief. All rights reserved.
 //
 // Inspired by the classic compact virtual analogue synths; an original design that contains no code, samples or
 // presets from any of them.
@@ -74,7 +74,7 @@ public:
         i.name = "Foobrak";
         i.vendor = "Blackchief";
         i.uniqueId = MPC_FOURCC('B', '1', '2', 'W');   // must match "uid" in plugin.json
-        i.version = 1000;   // 1.0.0
+        i.version = 1001;   // 1.0.1
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;

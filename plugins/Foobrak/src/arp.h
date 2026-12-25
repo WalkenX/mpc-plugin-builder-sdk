@@ -1,6 +1,6 @@
 // arp.h - the Foobrak arpeggiator: held notes in, a rhythm pattern of note-ons and note-offs out.
 //
-// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Blackchief. All rights reserved.
 //
 // The step number comes from the song position while the MPC plays, and from a free-running clock when it is stopped.
 // A sequence is only looked up when a step is played, so choosing or editing one takes effect on the very next step, at

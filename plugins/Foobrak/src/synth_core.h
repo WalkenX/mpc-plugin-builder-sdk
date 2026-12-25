@@ -1,6 +1,6 @@
 // synth_core.h - the Foobrak sound engine: four oscillators at a time, and one "slot" (one note of one timbre).
 //
-// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Blackchief. All rights reserved.
 //
 // The four oscillators of a slot are computed together in one SIMD register (NEON on the MPC, SSE on a computer),
 // using the GCC / Clang vector extensions. That is what makes 64 oscillators affordable on the MPC.

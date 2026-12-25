@@ -313,7 +313,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Lofi Keys",
+   "name": "Touches de Sel",
    "values": {
     "volume": -7.1,
     "mode": "T1",
@@ -468,7 +468,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Nappe Cassette",
+   "name": "Ruban Tiede",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -521,7 +521,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Nappe Vinyle",
+   "name": "Sillon Creux",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -1233,7 +1233,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Vieux Synthe",
+   "name": "Grenier Electrique",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -1827,7 +1827,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Piano Feutre",
+   "name": "Piano sous la Laine",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -1877,7 +1877,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Piano Use",
+   "name": "Piano des Greves",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -1967,7 +1967,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Rhodes Fatigue",
+   "name": "Clavier Insomnie",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -2025,7 +2025,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Rhodes de Pluie",
+   "name": "Touches Mouillees",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -2116,7 +2116,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Wurli Cabossee",
+   "name": "Clavier Cabosse",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -2274,7 +2274,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Accord Sample",
+   "name": "Accord Retrouve",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -2678,7 +2678,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Basse Cassette",
+   "name": "Basse Ruban",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -2728,7 +2728,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Flute Echantillon",
+   "name": "Flute au Grenier",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -2893,7 +2893,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Lead Transistor",
+   "name": "Radio de Cuisine",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -2952,7 +2952,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Boucle Lofi",
+   "name": "Boucle du Mardi",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -3264,7 +3264,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Basse et Rhodes",
+   "name": "Marche de Nuit",
    "values": {
     "bend": 2,
     "mode": "Split",
@@ -3352,7 +3352,7 @@
   },
   {
    "folder": "Lofi",
-   "name": "Basse et Nappe",
+   "name": "Terre et Ciel",
    "values": {
     "volume": -2.5,
     "mode": "Split",
@@ -3817,7 +3817,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Generique",
+   "name": "Generique de Fin",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -5836,7 +5836,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Cinema Strings",
+   "name": "Cordes Grand Ecran",
    "values": {
     "volume": -5.8,
     "mode": "T1",
@@ -5991,7 +5991,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Cordes Intimes",
+   "name": "Cordes Confidence",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -6084,7 +6084,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Cordes Glacees",
+   "name": "Cordes de Givre",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -6178,7 +6178,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Tremolo",
+   "name": "Archets Frissons",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -6337,7 +6337,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Cuivres Heroiques",
+   "name": "Cuivres du Phare",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -6432,7 +6432,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Cor Solitaire",
+   "name": "Cor sur la Falaise",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -6486,7 +6486,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Cuivres Sombres",
+   "name": "Cuivres de Cale",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -6584,7 +6584,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Piano de Film",
+   "name": "Piano Dernier Plan",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -6674,7 +6674,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Piano Lointain",
+   "name": "Piano Outre Mer",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -7598,7 +7598,7 @@
   },
   {
    "folder": "Cinema",
-   "name": "Contrebasse et Cordes",
+   "name": "Fosse et Balcon",
    "values": {
     "bend": 2,
     "mode": "Split",
@@ -7693,7 +7693,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Orchestre a Cordes",
+   "name": "Cordes du Grand Fou",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -7786,7 +7786,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Violons Premiers",
+   "name": "Violons de la Crete",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -7843,7 +7843,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Violons Seconds",
+   "name": "Violons d Automne",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -7900,7 +7900,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Altos",
+   "name": "Altos de Brume",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -7953,7 +7953,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Violoncelles",
+   "name": "Violoncelles d Ambre",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8006,7 +8006,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Contrebasses",
+   "name": "Contrebasses du Fond",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8059,7 +8059,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Cordes Pizzicato",
+   "name": "Pizzicati de Galets",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8109,7 +8109,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Pizzicato Grave",
+   "name": "Pizzicati de Cave",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8159,7 +8159,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Spiccato",
+   "name": "Spiccato Eclaireur",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8217,7 +8217,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Marcato",
+   "name": "Marcato Tempete",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8275,7 +8275,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Quatuor",
+   "name": "Quatuor des Iles",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -8368,7 +8368,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Sourdines",
+   "name": "Sourdines de Neige",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -8461,7 +8461,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Harmoniques",
+   "name": "Harmoniques d Argent",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8518,7 +8518,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Cordes Legato",
+   "name": "Legato des Dunes",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8576,7 +8576,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Cordes Expressives",
+   "name": "Archets a Fleur de Peau",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8641,7 +8641,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Tutti",
+   "name": "Tutti Deferlante",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -8739,7 +8739,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Cuivres Ensemble",
+   "name": "Cuivres de l Aube",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8797,7 +8797,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Trompettes",
+   "name": "Trompettes du Cap",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8855,7 +8855,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Trombones",
+   "name": "Trombones de Brise",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8913,7 +8913,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Cors en Fa",
+   "name": "Cors du Fjord",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -8967,7 +8967,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Tuba",
+   "name": "Tuba Baleinier",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9021,7 +9021,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Fanfare",
+   "name": "Fanfare des Quais",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -9116,7 +9116,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Flute Traversiere",
+   "name": "Flute de Roseau Clair",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9173,7 +9173,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Piccolo",
+   "name": "Piccolo Hirondelle",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9230,7 +9230,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Clarinette",
+   "name": "Clarinette Bleu Nuit",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9283,7 +9283,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Clarinette Basse",
+   "name": "Clarinette des Abysses",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9336,7 +9336,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Hautbois",
+   "name": "Hautbois des Landes",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9390,7 +9390,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Basson",
+   "name": "Basson Bourru",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9444,7 +9444,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Bois Ensemble",
+   "name": "Bois de Lisiere",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -9537,7 +9537,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Petite Harmonie",
+   "name": "Harmonie du Kiosque",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -9628,7 +9628,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Choeur Classique",
+   "name": "Choeur des Embruns",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9682,7 +9682,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Choeur d Hommes",
+   "name": "Choeur des Marins",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9736,7 +9736,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Soprano",
+   "name": "Soprano Lointaine",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9790,7 +9790,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Harpe",
+   "name": "Harpe de Rosee",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9844,7 +9844,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Celesta",
+   "name": "Celesta Minuit",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9894,7 +9894,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Glockenspiel",
+   "name": "Carillon de Verre",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -9948,7 +9948,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Timbales",
+   "name": "Timbales d Orage",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -10002,7 +10002,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Cloches Tubulaires",
+   "name": "Cloches du Large",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -10056,7 +10056,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Grand Orgue",
+   "name": "Orgue des Falaises",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -10137,7 +10137,7 @@
   },
   {
    "folder": "Orchestral",
-   "name": "Ostinato",
+   "name": "Ostinato des Vagues",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -13331,7 +13331,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Nappe Neon",
+   "name": "Neon Mouille",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -13663,7 +13663,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Nappe Digitale",
+   "name": "Vitrine Bleue",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -13753,7 +13753,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Polysynthe",
+   "name": "Six Voix de Velours",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -13956,7 +13956,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Machine a Cordes",
+   "name": "Cordes de Satellite",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14013,7 +14013,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Cordes Disque Laser",
+   "name": "Cordes Arc en Ciel",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -14110,7 +14110,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Cuivres de Synthe",
+   "name": "Cuivres Chromes",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14266,7 +14266,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Choeur Numerique",
+   "name": "Choeur de Pixels",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -14356,7 +14356,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Piano Electrique DX",
+   "name": "Piano Cristal Liquide",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14410,7 +14410,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Piano et Cordes 86",
+   "name": "Slow de Minuit",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -14504,7 +14504,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Clavecin de Synthe",
+   "name": "Clavecin Cosmique",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14554,7 +14554,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Synthe Pop",
+   "name": "Epaulettes",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14604,7 +14604,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Orgue de Salon",
+   "name": "Orgue Formica",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14661,7 +14661,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Cloche Digitale",
+   "name": "Cloche Holographe",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -14751,7 +14751,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Marimba Digitale",
+   "name": "Marimba Pastel",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14801,7 +14801,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Pluck Neon",
+   "name": "Etincelle Neon",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14909,7 +14909,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Basse Octave",
+   "name": "Basse Jambieres",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -14959,7 +14959,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Basse FM",
+   "name": "Basse Chrome",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15009,7 +15009,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Basse Poursuite",
+   "name": "Basse Quatre Voies",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15067,7 +15067,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Basse Slap Synthe",
+   "name": "Basse Claquette",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15117,7 +15117,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Lead Synthwave",
+   "name": "Lead Horizon Rose",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15176,7 +15176,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Lead Carre",
+   "name": "Lead Cube",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15235,7 +15235,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Solo Hero",
+   "name": "Solo Coupe de Vent",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15289,7 +15289,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Keytar",
+   "name": "Solo en Bandouliere",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15659,7 +15659,7 @@
   },
   {
    "folder": "Retro 80",
-   "name": "Duo Synthwave",
+   "name": "Moteur et Horizon",
    "values": {
     "bend": 2,
     "mode": "Split",
@@ -15906,7 +15906,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Cordes Disco",
+   "name": "Cordes a Paillettes",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -15963,7 +15963,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Cordes Montantes",
+   "name": "Cordes Escalator",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -16064,7 +16064,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Ensemble Solina",
+   "name": "Cordes Pattes d Elephant",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16300,7 +16300,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Section de Cuivres",
+   "name": "Cuivres du Trottoir",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16358,7 +16358,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Cuivres Courts",
+   "name": "Cuivres Coup de Coude",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16408,7 +16408,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Flute Disco",
+   "name": "Flute Boule de Gomme",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16465,7 +16465,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Clavinet",
+   "name": "Clavier Canaille",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16515,7 +16515,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Clavinet Wah",
+   "name": "Canard Mecanique",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16566,7 +16566,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Clavinet Sale",
+   "name": "Clavier Cambouis",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16616,7 +16616,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Rhodes Soul",
+   "name": "Clavier Caramel",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16670,7 +16670,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Rhodes Phase",
+   "name": "Clavier Tourbillon",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16728,7 +16728,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Wurli",
+   "name": "Clavier Moutarde",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16782,7 +16782,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Wurli Sale",
+   "name": "Clavier Moutarde Forte",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16836,7 +16836,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Orgue Funk",
+   "name": "Orgue du Garage Vert",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16893,7 +16893,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Orgue Percussif",
+   "name": "Orgue a Ressort",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -16950,7 +16950,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Basse Funk",
+   "name": "Basse Col Pelle",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17000,7 +17000,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Basse Wah",
+   "name": "Basse Grenouille",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17101,7 +17101,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Basse Disco",
+   "name": "Basse Piste Lumineuse",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17159,7 +17159,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Basse Talkbox",
+   "name": "Basse Bavarde",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17214,7 +17214,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Lead Minimoog",
+   "name": "Lead Rouflaquettes",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17273,7 +17273,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Lead Funky Worm",
+   "name": "Lead Asticot",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17327,7 +17327,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Solo Clavier",
+   "name": "Solo Mirador",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17386,7 +17386,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Guitare Cocotte",
+   "name": "Cocotte Minute",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17444,7 +17444,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Wah Automatique",
+   "name": "Canard Presse",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -17503,7 +17503,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Pompe Disco",
+   "name": "Pompe a Paillettes",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -17593,7 +17593,7 @@
   },
   {
    "folder": "Funk Disco 70",
-   "name": "Funk a Deux Mains",
+   "name": "Deux Mains Gauches",
    "values": {
     "bend": 2,
     "mode": "Split",
@@ -17678,7 +17678,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Nappe Boom Bap",
+   "name": "Bitume Mouille",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -17771,7 +17771,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Nappe Drill",
+   "name": "Couloir Froid",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -17861,7 +17861,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Nappe Trap",
+   "name": "Etage Treize",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -17951,7 +17951,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Fumee",
+   "name": "Fumee sans Feu",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -18041,7 +18041,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Sous Sol",
+   "name": "Niveau Moins Deux",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18102,7 +18102,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Cordes de Sample",
+   "name": "Cordes de Brocante",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18159,7 +18159,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Cordes Dramatiques",
+   "name": "Cordes Dernier Mot",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -18252,7 +18252,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Pizz Boom Bap",
+   "name": "Pizzicati du Bloc",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18306,7 +18306,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Cuivres de Sample",
+   "name": "Cuivres de Brocante",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18356,7 +18356,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Choeur Drill",
+   "name": "Choeur Beton",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18410,7 +18410,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Flute Trap",
+   "name": "Flute du Toit",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18467,7 +18467,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Piano Boom Bap",
+   "name": "Piano du Sous Sol",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18517,7 +18517,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Piano Sombre",
+   "name": "Piano sans Fenetre",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -18747,7 +18747,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Cloche Trap",
+   "name": "Cloche de Verre Noir",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18805,7 +18805,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Cloche Drill",
+   "name": "Cloche Couteau",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -18949,7 +18949,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Pluck Sombre",
+   "name": "Corde de Minuit",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19003,7 +19003,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Sub 808",
+   "name": "Sub du Large",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19056,7 +19056,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "808 Saturee",
+   "name": "Sub Beton Arme",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19109,7 +19109,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "808 Glissante",
+   "name": "Sub Glissade",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19159,7 +19159,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Basse G Funk",
+   "name": "Basse Suspension",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19210,7 +19210,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Basse Boom Bap",
+   "name": "Basse Sac de Sable",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19259,7 +19259,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Basse Reese",
+   "name": "Basse Maree Noire",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19312,7 +19312,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Sirene Westcoast",
+   "name": "Sirene des Palmiers",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19366,7 +19366,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Lead Trap",
+   "name": "Lead Capuche",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19568,7 +19568,7 @@
   },
   {
    "folder": "Hip Hop",
-   "name": "Hi Hat Melodique",
+   "name": "Grelots Presses",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -19903,7 +19903,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Nappe Neo Soul",
+   "name": "Lin Froisse",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -20179,7 +20179,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Cordes Soul",
+   "name": "Cordes de Velours",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -20272,7 +20272,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Cordes et Rhodes",
+   "name": "Lettre d Amour",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -20366,7 +20366,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Choeurs de Gospel",
+   "name": "Choeur du Dimanche",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -20460,7 +20460,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Voix Ouh",
+   "name": "Voix a l Oreille",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -20662,7 +20662,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Rhodes Satin",
+   "name": "Clavier Satin",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -20752,7 +20752,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Rhodes Cloche",
+   "name": "Clavier Champagne",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -20806,7 +20806,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Rhodes Tremolo",
+   "name": "Clavier Papillon",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -20864,7 +20864,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Neo Soul Keys",
+   "name": "Clavier Cannelle",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -20954,7 +20954,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Piano Ballade",
+   "name": "Piano Derniere Danse",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -21044,7 +21044,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Orgue Gospel",
+   "name": "Orgue du Dimanche",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -21212,7 +21212,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Basse Soul",
+   "name": "Basse Chocolat",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -21261,7 +21261,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Basse Neo Soul",
+   "name": "Basse Pantoufle",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -21312,7 +21312,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Basse Slow Jam",
+   "name": "Basse Lumiere Basse",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -21449,7 +21449,7 @@
   },
   {
    "folder": "Soul RnB",
-   "name": "Pluie de Rhodes",
+   "name": "Pluie de Caramel",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -21547,7 +21547,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Nappe Deep House",
+   "name": "Quai Numero Neuf",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -21600,7 +21600,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Nappe Dub",
+   "name": "Vapeur de Docks",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -21697,7 +21697,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Nappe Trance",
+   "name": "Lever de Bras",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -21941,7 +21941,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Accord Dub",
+   "name": "Accord de Brume",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -21991,7 +21991,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Accord House",
+   "name": "Accord Rez de Jardin",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22041,7 +22041,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Orgue House",
+   "name": "Orgue de Hangar",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22098,7 +22098,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Piano Rave",
+   "name": "Piano Terrain Vague",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22148,7 +22148,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Stab Rave",
+   "name": "Alerte au Hangar",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22198,7 +22198,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Pluck Trance",
+   "name": "Corde Stroboscope",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22252,7 +22252,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Pluck Techno",
+   "name": "Corde de Cuivre",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22306,7 +22306,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Acide",
+   "name": "Citron Vert",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22357,7 +22357,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Acide Carre",
+   "name": "Citron Cube",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22408,7 +22408,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Basse Techno",
+   "name": "Basse Marteau Pilon",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22458,7 +22458,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Basse Organ House",
+   "name": "Basse Tuyau",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22508,7 +22508,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Basse Deep",
+   "name": "Basse Sous Marine",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22557,7 +22557,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Grondement Reese",
+   "name": "Basse Transformateur",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22610,7 +22610,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Lead Trance",
+   "name": "Lead Mains en l Air",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22723,7 +22723,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Sequence Acide",
+   "name": "Citron Presse",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22782,7 +22782,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Sequence Berlin",
+   "name": "Sequence Longue Nuit",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22844,7 +22844,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Sequence Minimale",
+   "name": "Sequence Epure",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -22906,7 +22906,7 @@
   },
   {
    "folder": "Techno House",
-   "name": "Sequence Trance",
+   "name": "Sequence Lever de Soleil",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -23066,7 +23066,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Nappe Pop",
+   "name": "Ciel de Refrain",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -23159,7 +23159,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Nappe Claire",
+   "name": "Matin Clair",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -23248,7 +23248,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Nappe Refrain",
+   "name": "Grand Refrain",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -23346,7 +23346,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Nappe Acoustique",
+   "name": "Chalet de Bois",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -23435,7 +23435,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Cordes Pop",
+   "name": "Cordes de Printemps",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -23528,7 +23528,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Voix Pop",
+   "name": "Voix Limonade",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -23582,7 +23582,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Voix Hachee",
+   "name": "Voix en Confettis",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -23636,7 +23636,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Clavier Pop",
+   "name": "Clavier Grenadine",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -23727,7 +23727,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Piano Droit",
+   "name": "Piano Bastringue",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -23827,7 +23827,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Orgue Garage",
+   "name": "Orgue Tournesol",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -23884,7 +23884,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Pluck Tropical",
+   "name": "Noix de Coco",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -23934,7 +23934,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Kalimba",
+   "name": "Pouces de Bois",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -23988,7 +23988,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Steel Drum",
+   "name": "Tambour des Alizes",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -24046,7 +24046,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Basse Pop",
+   "name": "Basse Rebond",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -24096,7 +24096,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Basse Ronde",
+   "name": "Basse Mandarine",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -24145,7 +24145,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Lead Refrain",
+   "name": "Lead Haut Parleur",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -24204,7 +24204,7 @@
   },
   {
    "folder": "Pop",
-   "name": "Lead Siffle",
+   "name": "Lead Siffleur",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -24826,7 +24826,7 @@
   },
   {
    "folder": "Sequences",
-   "name": "Triolets",
+   "name": "Trois par Trois",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -24924,7 +24924,7 @@
   },
   {
    "folder": "Sequences",
-   "name": "Triolets Rapides",
+   "name": "Trois a la Course",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -25199,7 +25199,7 @@
   },
   {
    "folder": "Sequences",
-   "name": "Accords Rebondis",
+   "name": "Accords Trampoline",
    "values": {
     "bend": 2,
     "mode": "T1",
@@ -25261,7 +25261,7 @@
   },
   {
    "folder": "Sequences",
-   "name": "Pompe Reggae",
+   "name": "Hamac a Ressort",
    "values": {
     "bend": 2,
     "mode": "Layer",
@@ -25359,7 +25359,7 @@
   },
   {
    "folder": "Sequences",
-   "name": "Clave Cubaine",
+   "name": "Clave du Malecon",
    "values": {
     "bend": 2,
     "mode": "Layer",
