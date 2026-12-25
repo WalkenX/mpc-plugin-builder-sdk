@@ -24,7 +24,7 @@ Foobrak ne fonctionne pas sur la MPC Sample, ni dans le logiciel MPC sur ordinat
 
 5. Créez une piste Plugin et choisissez Foobrak parmi les plugins externes.
 
-Mise à jour : remplacez l'ancien dossier par le nouveau, puis redémarrez.
+Mise à jour : supprimez l'ancien dossier, copiez le nouveau, puis redémarrez.
 Désinstallation : supprimez le dossier « Blackchief - VST - Foobrak ».
 
 Foobrak n'apparaît pas ? Vérifiez la version de MPC OS, les deux options de
@@ -61,7 +61,7 @@ Foobrak does not run on the MPC Sample or in the MPC software on a computer.
 
 5. Create a Plugin track and choose Foobrak from the external plugins.
 
-Update: replace the old folder with the new one, then restart.
+Update: delete the old folder, copy the new one, then restart.
 Uninstall: delete the "Blackchief - VST - Foobrak" folder.
 
 Foobrak does not show up? Check the MPC OS version, the two options in step 3,
